@@ -230,16 +230,16 @@
             </div>
 
             <!-- 10-Second Gentle Task Add -->
-            <form onsubmit="quickAddRoutineTask(event)" class="mt-5 flex flex-col xl:flex-row gap-2.5">
-              <input id="routine-quick-input" type="text" required placeholder="Naya kaam likhein (e.g., PSIR Plato Notes 1 hr)..." class="touch-target w-full min-w-0 xl:flex-1 px-4 py-2.5 rounded-2xl bg-oatmeal-50 text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
-              <div class="flex gap-2 shrink-0">
-                <select id="routine-quick-zone" class="touch-target flex-1 xl:flex-initial min-w-0 px-3 py-2.5 rounded-2xl bg-sage-800/90 text-oatmeal-50 border border-white/15 text-xs sm:text-sm font-semibold focus:outline-none">
+            <form onsubmit="quickAddRoutineTask(event)" class="mt-5 space-y-2.5">
+              <input id="routine-quick-input" type="text" required placeholder="Naya kaam likhein (e.g., PSIR Plato Notes 1 hr)..." class="touch-target w-full px-4 py-2.5 rounded-2xl bg-oatmeal-50 text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
+              <div class="flex gap-2.5">
+                <select id="routine-quick-zone" class="touch-target flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-sage-800/90 text-oatmeal-50 border border-white/15 text-xs sm:text-sm font-semibold focus:outline-none">
                   <option value="peak">🌿 Peak (5–9:30 AM)</option>
                   <option value="active">🏫 Active (9:30–3 PM)</option>
                   <option value="medium">🌤️ Medium (3:30–7:30 PM)</option>
                   <option value="low">🌙 Calm (7:30–10:30 PM)</option>
                 </select>
-                <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm shadow-sm transition shrink-0">
+                <button type="submit" class="touch-target px-6 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm shadow-sm transition shrink-0">
                   + Add
                 </button>
               </div>
@@ -737,8 +737,22 @@
       </div>
 
       <!-- Linked Task / Topic Selector -->
-      <div class="mt-3 text-left">
+      <div class="mt-2 text-left">
         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Abhi Kis Topic Par Focus Karna Hai?</label>
+        <select id="focus-topic-select" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-oatmeal-50 focus:outline-none"></select>
+      </div>
+
+      <!-- Countdown Timer Display & Duration Presets -->
+      <div class="my-4 py-4 px-4 rounded-3xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200/80 dark:border-sage-800">
+        <div id="focus-timer-display" class="font-display font-extrabold text-5xl sm:text-6xl tracking-tight text-sage-800 dark:text-oatmeal-50 tabular-nums">25:00</div>
+        <p id="focus-status-text" class="text-xs text-slate-500 dark:text-sage-200/70 mt-1.5">Shanti se ek kaam par dhyan lagayein.</p>
+        <div class="flex justify-center gap-2 mt-3">
+          <button type="button" onclick="setFocusDuration(15)" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-900 hover:bg-sage-200 text-slate-700 dark:text-sage-200 transition">15m</button>
+          <button type="button" onclick="setFocusDuration(25)" class="px-3 py-1 rounded-xl text-xs font-bold bg-sage-600 text-white transition">25m</button>
+          <button type="button" onclick="setFocusDuration(50)" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-900 hover:bg-sage-200 text-slate-700 dark:text-sage-200 transition">50m</button>
+        </div>
+      </div>
+
       <!-- Offline Web Audio Ambient Soundscape Selector (7 Moods + Volume) -->
       <div class="p-4 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300/80 dark:border-sage-800 mb-5 text-left">
         <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -2566,9 +2580,11 @@
     function resetToCleanEmpty() {
       const today = getTodayStr(0);
       state = {
-        activeTab: state.activeTab,
-        darkMode: state.darkMode,
+        activeTab: state.activeTab || 'routine',
+        darkMode: !!state.darkMode,
         focusMinutesToday: 0,
+        ambientSound: state.ambientSound || 'rain',
+        ambientVolume: state.ambientVolume !== undefined ? state.ambientVolume : 55,
         morningRitual: { date: today, water: false, sattu: false, topPriority: '' },
         consistencyHistory: { [today]: 0 },
         nextWeekFocus: '',
@@ -2583,13 +2599,14 @@
         studyTopics: [],
         weeklyTests: [],
         transactions: [],
-        bills: [{ id: 'b1', name: 'Mobile Recharge', amount: 349, paid: false }],
+        bills: [],
         brainItems: []
       };
-      saveState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateNetworkAndClock();
       renderAll();
       closeSyncModal();
-      showToast('Fresh start ready hai!');
+      showToast('Saara demo data saaf ho gaya — ab bilkul fresh start hai!');
     }
 
     function restoreSampleData() {
