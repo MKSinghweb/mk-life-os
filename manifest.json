@@ -1,0 +1,19 @@
+{
+  "name": "MK Sir — Personal Life OS",
+  "short_name": "Life OS",
+  "description": "Calm, offline-first Personal Life OS, Study Tracker & Routine Hub",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5F0",
+  "theme_color": "#4A6B5D",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
