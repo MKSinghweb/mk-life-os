@@ -230,17 +230,19 @@
             </div>
 
             <!-- 10-Second Gentle Task Add -->
-            <form onsubmit="quickAddRoutineTask(event)" class="mt-5 flex flex-col sm:flex-row gap-2.5">
-              <input id="routine-quick-input" type="text" required placeholder="Naya kaam likhein (e.g., PSIR Plato Notes 1 hr)..." class="touch-target flex-1 px-4 py-2.5 rounded-2xl bg-oatmeal-50 text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
-              <select id="routine-quick-zone" class="touch-target px-3.5 py-2.5 rounded-2xl bg-sage-800/90 text-oatmeal-50 border border-white/15 text-xs sm:text-sm font-semibold focus:outline-none">
-                <option value="peak">🌿 Peak (5–9:30 AM)</option>
-                <option value="active">🏫 Active (9:30–3 PM)</option>
-                <option value="medium">🌤️ Medium (3:30–7:30 PM)</option>
-                <option value="low">🌙 Calm (7:30–10:30 PM)</option>
-              </select>
-              <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm shadow-sm transition shrink-0">
-                + Add
-              </button>
+            <form onsubmit="quickAddRoutineTask(event)" class="mt-5 flex flex-col xl:flex-row gap-2.5">
+              <input id="routine-quick-input" type="text" required placeholder="Naya kaam likhein (e.g., PSIR Plato Notes 1 hr)..." class="touch-target w-full min-w-0 xl:flex-1 px-4 py-2.5 rounded-2xl bg-oatmeal-50 text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
+              <div class="flex gap-2 shrink-0">
+                <select id="routine-quick-zone" class="touch-target flex-1 xl:flex-initial min-w-0 px-3 py-2.5 rounded-2xl bg-sage-800/90 text-oatmeal-50 border border-white/15 text-xs sm:text-sm font-semibold focus:outline-none">
+                  <option value="peak">🌿 Peak (5–9:30 AM)</option>
+                  <option value="active">🏫 Active (9:30–3 PM)</option>
+                  <option value="medium">🌤️ Medium (3:30–7:30 PM)</option>
+                  <option value="low">🌙 Calm (7:30–10:30 PM)</option>
+                </select>
+                <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm shadow-sm transition shrink-0">
+                  + Add
+                </button>
+              </div>
             </form>
           </div>
 
