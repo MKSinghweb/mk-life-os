@@ -2350,7 +2350,7 @@
         prev.classList.add('hidden');
         ph.classList.remove('hidden');
       }
-      document.getElementById('student-form-modal').classList.remove('hidden');
+      pushModalHistoryState('student-form'); document.getElementById('student-form-modal').classList.remove('hidden');
     }
 
     function closeStudentFormModal() {
@@ -2652,14 +2652,27 @@
 
       const [yr, mo] = ym.split('-').map(Number);
       const daysInMonth = new Date(yr, mo, 0).getDate();
+      const firstWeekdayOffset = (new Date(yr, mo - 1, 1).getDay() + 6) % 7; // Mon=0 ... Sun=6
       let monthP = 0, monthA = 0, calCells = '';
+      for (let pad = 0; pad < firstWeekdayOffset; pad++) {
+        calCells += `<div class="p-1.5 rounded-xl opacity-0 pointer-events-none"></div>`;
+      }
       for (let d = 1; d <= daysInMonth; d++) {
         const dKey = `${ym}-${String(d).padStart(2, '0')}`;
-        const st = attMap[dKey] || '-';
-        if (st === 'P') monthP++;
-        else if (st === 'A') monthA++;
-        const cls = st === 'P' ? 'bg-sage-600 text-white' : st === 'A' ? 'bg-rose-600 text-white' : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-500';
-        calCells += `<button type="button" onclick="cycleStudentDayAttendance('${stu.id}','${dKey}','${ym}')" title="Tap to toggle P / A / -" class="p-1.5 rounded-xl text-center text-[10px] font-bold transition hover:opacity-85 ${cls}">${d}<br>${st}</button>`;
+        const isMondayHoliday = new Date(yr, mo - 1, d).getDay() === 1;
+        const rawSt = attMap[dKey] || '';
+        const st = rawSt || (isMondayHoliday ? 'H' : '-');
+        if (rawSt === 'P') monthP++;
+        else if (rawSt === 'A') monthA++;
+        const cls = rawSt === 'P'
+          ? 'bg-sage-600 text-white'
+          : rawSt === 'A'
+          ? 'bg-rose-600 text-white'
+          : isMondayHoliday
+          ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/70'
+          : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-500';
+        const titleTxt = isMondayHoliday && !rawSt ? 'Monday Weekly Holiday (H) — Tap to mark P/A' : 'Tap to toggle P / A / -';
+        calCells += `<button type="button" onclick="cycleStudentDayAttendance('${stu.id}','${dKey}','${ym}')" title="${titleTxt}" class="p-1.5 rounded-xl text-center text-[10px] font-bold transition hover:opacity-85 ${cls}">${d}<br>${st}</button>`;
       }
 
       const monthOptions = availableMonths.map(mKey => `<option value="${mKey}" ${mKey === ym ? 'selected' : ''}>${mKey}</option>`).join('');
@@ -2669,72 +2682,70 @@
 
       const cleanPhone = (stu.phone || '').replace(/[^0-9]/g, '');
 
+      const subTab = detailProfileSubtab || 'overview';
       document.getElementById('student-detail-body').innerHTML = `
-        <div id="student-swipe-zone" class="space-y-4 select-none">
-          <!-- Prev / Next Swipe Bar -->
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <button type="button" onclick="navigateStudentProfile(-1)" class="px-3 py-1.5 rounded-xl bg-oatmeal-200 dark:bg-forest-950 font-bold">← Prev</button>
-            <span class="text-[11px] text-slate-400 font-semibold">Swipe Left / Right for Next Student</span>
-            <button type="button" onclick="navigateStudentProfile(1)" class="px-3 py-1.5 rounded-xl bg-oatmeal-200 dark:bg-forest-950 font-bold">Next →</button>
-          </div>
-
-          <!-- Premium ID Card Banner -->
-          <div class="p-4 sm:p-5 rounded-3xl bg-sage-800 text-oatmeal-50 flex items-center gap-4 shadow-sanctuary">
-            ${getAvatarHtml(stu, 'w-20 h-20 text-2xl ring-4 ring-white/20')}
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-white/20 text-white">${stu.active !== false ? 'Roll ' + stu.rollNo : 'Left List'}</span>
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-sage-600 text-white">${escapeHtml(stu.cls || '-')}</span>
-                ${isPaidUp ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-white">✓ PAID</span>` : ''}
+        <div id="student-swipe-zone" class="space-y-3 select-none">
+          <!-- Compact ID Card Banner (Full Details, No Truncation) -->
+          <div class="p-3.5 rounded-3xl bg-sage-800 text-oatmeal-50 flex items-center gap-3.5 shadow-sanctuary">
+            ${getAvatarHtml(stu, 'w-16 h-16 text-xl ring-2 ring-white/25')}
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-white/20 text-white">${stu.active !== false ? 'Roll ' + stu.rollNo : 'Left'}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sage-600 text-white">${escapeHtml(stu.cls || '-')}</span>
+                ${isPaidUp ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-white">✓ PAID</span>` : ''}
               </div>
-              <h3 class="font-display font-extrabold text-xl mt-1.5 truncate">${escapeHtml(stu.name)}</h3>
-              <p class="text-xs text-sage-100/85 truncate">Father: <strong>${escapeHtml(stu.fatherName || '-')}</strong> • Mother: <strong>${escapeHtml(stu.motherName || '-')}</strong></p>
-              <p class="text-xs text-sage-200/80 mt-0.5">Join: <strong>${formatDisplayDate(stu.startDate)}</strong> • Next Cycle: <strong>${formatDisplayDate(cyc.nextDueStr)}</strong></p>
+              <h3 class="font-display font-extrabold text-lg leading-tight">${escapeHtml(stu.name)}</h3>
+              <p class="text-[11px] text-sage-100/90"><strong>Father:</strong> ${escapeHtml(stu.fatherName || '-')} • <strong>Mother:</strong> ${escapeHtml(stu.motherName || '-')}</p>
+              <p class="text-[11px] text-sage-200/85"><strong>Join:</strong> ${formatDisplayDate(stu.startDate)} • <strong>Next:</strong> ${formatDisplayDate(cyc.nextDueStr)}</p>
             </div>
           </div>
 
-          <!-- Contact Quick Actions -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-200 dark:border-sage-900 text-xs">
-            <span>📞 <strong>${escapeHtml(stu.phone || 'No Number')}</strong> ${stu.notes ? '• ' + escapeHtml(stu.notes) : ''}</span>
-            <div class="flex items-center gap-2">
-              ${cleanPhone ? `<a href="tel:${cleanPhone}" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white font-bold">Call</a>` : ''}
-              <button type="button" onclick="sendWhatsAppReminder('${stu.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">WhatsApp</button>
-            </div>
+          <!-- Compact Sub-Tabs (No Long Scrolling) -->
+          <div class="grid grid-cols-2 gap-1.5 bg-oatmeal-200/80 dark:bg-forest-950 p-1 rounded-2xl">
+            <button type="button" onclick="setDetailProfileSubtab('overview')" class="py-1.5 rounded-xl text-xs font-bold transition ${subTab === 'overview' ? 'bg-sage-600 text-white' : 'text-slate-600 dark:text-sage-200'}">📅 Attendance & Info</button>
+            <button type="button" onclick="setDetailProfileSubtab('fees')" class="py-1.5 rounded-xl text-xs font-bold transition ${subTab === 'fees' ? 'bg-sage-600 text-white' : 'text-slate-600 dark:text-sage-200'}">💰 Fee History (${payments.length})</button>
           </div>
 
-          <!-- Stats Strip -->
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="p-3 rounded-2xl bg-sage-50 dark:bg-sage-950/60"><span class="text-[11px] text-slate-500">Attendance (${attPct}%)</span><p class="font-bold text-sm text-sage-700 dark:text-sage-200">${pCount} P / ${aCount} A</p></div>
-            <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40"><span class="text-[11px] text-slate-500">Total Paid</span><p class="font-bold text-sm text-emerald-700 dark:text-emerald-400">₹${paidSum.toLocaleString('en-IN')}</p></div>
-            <div class="p-3 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/10"><span class="text-[11px] text-slate-500">Total Due</span><p class="font-bold text-sm text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</p></div>
-          </div>
-
-          <!-- Month Switcher & Calendar -->
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <p class="text-xs font-bold">Attendance (${ym}) • <span class="text-sage-700 dark:text-sage-300">${monthP} P / ${monthA} A</span></p>
+          ${subTab === 'overview' ? `
+            <!-- Contact Quick Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-200 dark:border-sage-900 text-xs">
+              <span>📞 <strong>${escapeHtml(stu.phone || 'No Number')}</strong> ${stu.notes ? '• ' + escapeHtml(stu.notes) : ''}</span>
               <div class="flex items-center gap-1.5">
-                <select onchange="openStudentDetailModal('${stu.id}', this.value)" class="px-2.5 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">${monthOptions}</select>
-                <input type="month" value="${ym}" onchange="openStudentDetailModal('${stu.id}', this.value)" class="px-2 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+                ${cleanPhone ? `<a href="tel:${cleanPhone}" class="px-2.5 py-1 rounded-xl bg-sage-600 text-white font-bold">Call</a>` : ''}
+                <button type="button" onclick="sendWhatsAppReminder('${stu.id}')" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-bold">WhatsApp</button>
               </div>
             </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
-              <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+
+            <!-- Compact Stats Strip -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-2xl bg-sage-50 dark:bg-sage-950/60"><span class="text-[10px] text-slate-500">Att (${attPct}%)</span><p class="font-bold text-xs text-sage-700 dark:text-sage-200">${pCount} P / ${aCount} A</p></div>
+              <div class="p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40"><span class="text-[10px] text-slate-500">Total Paid</span><p class="font-bold text-xs text-emerald-700 dark:text-emerald-400">₹${paidSum.toLocaleString('en-IN')}</p></div>
+              <div class="p-2.5 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/10"><span class="text-[10px] text-slate-500">Total Due</span><p class="font-bold text-xs text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</p></div>
             </div>
-            <div class="grid grid-cols-7 gap-1.5">${calCells}</div>
-          </div>
 
-          <!-- Fee History -->
-          <div>
-            <p class="text-xs font-bold mb-2">Fee Payment History</p>
-            <div class="space-y-1.5">${payRows}</div>
-          </div>
+            <!-- Month Switcher & Compact Calendar -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <p class="text-xs font-bold">${ym} • <span class="text-sage-700 dark:text-sage-300">${monthP} P / ${monthA} A</span></p>
+                <div class="flex items-center gap-1">
+                  <select onchange="openStudentDetailModal('${stu.id}', this.value)" class="px-2 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-[11px] font-bold">${monthOptions}</select>
+                  <input type="month" value="${ym}" onchange="openStudentDetailModal('${stu.id}', this.value)" class="px-1.5 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-[11px] font-bold" />
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold mb-1">
+                <span class="text-amber-700 dark:text-amber-300">M</span><span class="text-slate-400">T</span><span class="text-slate-400">W</span><span class="text-slate-400">T</span><span class="text-slate-400">F</span><span class="text-slate-400">S</span><span class="text-slate-400">S</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1">${calCells}</div>
+            </div>
+          ` : `
+            <div class="space-y-1.5 max-h-60 overflow-y-auto">${payRows}</div>
+          `}
 
-          <!-- Actions -->
-          <div class="flex flex-wrap gap-2 pt-2">
-            <button onclick="closeStudentDetailModal(); openStudentProfileModal('${stu.id}')" class="px-4 py-2 rounded-xl bg-oatmeal-200 dark:bg-sage-900 text-xs font-bold">✏️ Edit Profile</button>
-            <button onclick="closeStudentDetailModal(); openFeePaymentModal('${stu.id}')" class="px-4 py-2 rounded-xl bg-terracotta-500 text-white text-xs font-bold">+ Fee Jama</button>
-            <button onclick="printStudentReceipt('${stu.id}')" class="px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">🖨 Print Receipt</button>
+          <!-- Bottom Actions -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="closeStudentDetailModal(); openStudentProfileModal('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-oatmeal-200 dark:bg-sage-900 text-xs font-bold">✏️ Edit</button>
+            <button onclick="closeStudentDetailModal(); openFeePaymentModal('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-terracotta-500 text-white text-xs font-bold">+ Fee</button>
+            <button onclick="printStudentReceipt('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">🖨 Receipt</button>
           </div>
         </div>
       `;
@@ -2743,16 +2754,60 @@
       zone.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
       zone.addEventListener('touchend', (e) => {
         const dx = e.changedTouches[0].screenX - touchStartX;
-        if (dx < -60) navigateStudentProfile(1);
-        else if (dx > 60) navigateStudentProfile(-1);
+        if (dx < -55) navigateStudentProfile(1);
+        else if (dx > 55) navigateStudentProfile(-1);
       }, { passive: true });
 
+      pushModalHistoryState('student-detail');
       document.getElementById('student-detail-modal').classList.remove('hidden');
     }
 
     function closeStudentDetailModal() {
       document.getElementById('student-detail-modal').classList.add('hidden');
     }
+
+    let detailProfileSubtab = 'overview';
+    let modalHistoryDepth = 0;
+    let handlingPopState = false;
+
+    function setDetailProfileSubtab(tab) {
+      detailProfileSubtab = tab;
+      if (activeDetailStuId) openStudentDetailModal(activeDetailStuId, detailModalMonth);
+    }
+
+    function pushModalHistoryState(name) {
+      if (handlingPopState) return;
+      try {
+        history.pushState({ mkModal: name, d: ++modalHistoryDepth }, '');
+      } catch {}
+    }
+
+    window.addEventListener('popstate', () => {
+      handlingPopState = true;
+      const detailEl = document.getElementById('student-detail-modal');
+      const formEl = document.getElementById('student-form-modal');
+      const feeEl = document.getElementById('fee-pay-modal');
+      const bulkEl = document.getElementById('bulk-import-modal');
+      const attEl = document.getElementById('att-import-modal');
+      const promoEl = document.getElementById('promote-class-modal');
+      const syncEl = document.getElementById('sync-modal');
+      const ritualEl = document.getElementById('ritual-modal');
+      const dumpEl = document.getElementById('quick-dump-modal');
+      const focusEl = document.getElementById('focus-modal');
+
+      if (formEl && !formEl.classList.contains('hidden')) formEl.classList.add('hidden');
+      else if (feeEl && !feeEl.classList.contains('hidden')) feeEl.classList.add('hidden');
+      else if (detailEl && !detailEl.classList.contains('hidden')) detailEl.classList.add('hidden');
+      else if (bulkEl && !bulkEl.classList.contains('hidden')) bulkEl.classList.add('hidden');
+      else if (attEl && !attEl.classList.contains('hidden')) attEl.classList.add('hidden');
+      else if (promoEl && !promoEl.classList.contains('hidden')) promoEl.classList.add('hidden');
+      else if (syncEl && !syncEl.classList.contains('hidden')) syncEl.classList.add('hidden');
+      else if (ritualEl && !ritualEl.classList.contains('hidden')) ritualEl.classList.add('hidden');
+      else if (dumpEl && !dumpEl.classList.contains('hidden')) dumpEl.classList.add('hidden');
+      else if (focusEl && !focusEl.classList.contains('hidden')) focusEl.classList.add('hidden');
+      handlingPopState = false;
+    });
+
 
     function cutStudentFromMainList(stuId) {
       const stu = state.tuitionStudents.find(s => s.id === stuId);
@@ -2825,7 +2880,7 @@
       if (preselectId) sel.value = preselectId;
       document.getElementById('fee-date-input').value = getTodayStr(0);
       onFeeStudentChange();
-      document.getElementById('fee-pay-modal').classList.remove('hidden');
+      pushModalHistoryState('fee-pay'); document.getElementById('fee-pay-modal').classList.remove('hidden');
     }
 
     function closeFeePaymentModal() { document.getElementById('fee-pay-modal').classList.add('hidden'); }
