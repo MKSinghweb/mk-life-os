@@ -369,6 +369,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">+ New Student Profile</button>
+            <button onclick="openBulkImportModal()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📋 Bulk Import (Paste/CSV)</button>
             <button onclick="exportAttendanceCSV()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">⬇ Sheet CSV</button>
             <button onclick="printBulkDueList()" class="touch-target px-3.5 py-2 rounded-2xl bg-terracotta-100 hover:bg-terracotta-500/20 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100 font-bold text-xs transition">🖨 Bulk Due Print</button>
           </div>
@@ -1030,6 +1031,35 @@
     </div>
   </div>
 
+  <!-- MODAL 3E: SMART BULK STUDENT IMPORT (COPY-PASTE FROM GOOGLE SHEETS / CSV) -->
+  <div id="bulk-import-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-xl w-full p-6 shadow-sanctuary-lg animate-view max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-lg">📋 Smart Bulk Student Import</h3>
+        <button onclick="closeBulkImportModal()" class="p-2 rounded-xl text-slate-400 hover:bg-oatmeal-200 dark:hover:bg-sage-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-sage-200/75 mb-3 leading-relaxed">
+        Apni purani Google Sheet ya Excel se rows copy karke neeche paste karein (ya CSV file upload karein). Ek click me sabhi students ke profile aur Roll No. (1 se) ban jayenge.
+      </p>
+      <div class="p-3 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 text-[11px] text-sage-800 dark:text-sage-200 mb-3">
+        <strong>Format (Comma ya Tab se alag):</strong><br>
+        <code>Name, Class, Father Name, Mother Name, Phone, Join Date (DD-MM-YYYY ya YYYY-MM-DD), Monthly Fee</code><br>
+        <em>Example:</em> <code>Arjun Kumar, 5th, Prakash Singh, Arti Devi, 7870032649, 20-11-2026, 600</code>
+      </div>
+      <div class="mb-3">
+        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-oatmeal-200 dark:bg-forest-950 text-xs font-bold cursor-pointer">
+          <span>📂 Upload .CSV File</span>
+          <input type="file" accept=".csv,.txt" onchange="handleBulkCsvFile(event)" class="hidden" />
+        </label>
+      </div>
+      <textarea id="bulk-paste-area" rows="6" placeholder="Yahan Google Sheet ki rows paste karein...&#10;Arjun Kumar, 5th, Prakash Singh, Arti Devi, 7870032649, 20-11-2026, 600&#10;Aman Kumar, 7th, Oshim Singh, Tetli Devi, 8084268063, 22-11-2026, 600" class="w-full p-3.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sage-600"></textarea>
+      <div class="flex justify-end gap-2 pt-3">
+        <button type="button" onclick="closeBulkImportModal()" class="touch-target px-4 py-2 rounded-2xl text-xs font-bold text-slate-500">Cancel</button>
+        <button type="button" onclick="processBulkStudentImport()" class="touch-target px-5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm">Import All Students</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 4: DATA & SYNC VAULT (BACKUP, RESTORE & CLOUD SYNC) -->
   <!-- ========================================================= -->
   <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1202,7 +1232,7 @@
             dp: '',
             active: true,
             leftDate: '',
-            startDate: getTodayStr(-28),
+            startDate: '2026-11-19',
             monthlyFee: 600,
             attendance: { [getTodayStr(-1)]: 'P', [today]: 'P' }
           },
@@ -1231,7 +1261,7 @@
             studentName: 'Aryan Kumar',
             cls: 'Class 8',
             amount: 600,
-            date: getTodayStr(-28),
+            date: '2026-12-19',
             cycleLabel: 'Cycle 1',
             mode: 'Cash'
           }
@@ -2114,16 +2144,41 @@
       });
     }
 
+    function addExactMonths(dateStr, monthsToAdd) {
+      const parts = (dateStr || '').split('-').map(Number);
+      if (parts.length !== 3 || isNaN(parts[0])) return dateStr;
+      const [y, m, d] = parts;
+      const targetMonthIndex = (m - 1) + monthsToAdd;
+      const targetYear = y + Math.floor(targetMonthIndex / 12);
+      const targetMonth = ((targetMonthIndex % 12) + 12) % 12;
+      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const clampedDay = Math.min(d, lastDay);
+      return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr || '-';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
     function computeStudentCycle(startDateStr) {
-      const start = new Date(startDateStr + 'T00:00:00');
-      const now = new Date(getTodayStr(0) + 'T00:00:00');
-      if (isNaN(start.getTime())) return { cycleNum: 1, cycleEndStr: startDateStr, isDue: false };
-      const diffDays = Math.max(0, Math.floor((now - start) / 86400000));
-      const cycleNum = Math.floor(diffDays / 30) + 1;
-      const cycleStart = new Date(start.getTime() + (cycleNum - 1) * 30 * 86400000);
-      const cycleEnd = new Date(cycleStart.getTime() + 29 * 86400000);
-      const daysIntoCycle = Math.floor((now - cycleStart) / 86400000) + 1;
-      return { cycleNum, cycleEndStr: cycleEnd.toISOString().split('T')[0], isDue: daysIntoCycle >= 28 };
+      const todayStr = getTodayStr(0);
+      if (!startDateStr || startDateStr.length < 10) {
+        return { completedMonths: 0, cycleNum: 1, nextDueStr: startDateStr, isMonthCompleted: false };
+      }
+      let completedMonths = 0;
+      while (addExactMonths(startDateStr, completedMonths + 1) <= todayStr) {
+        completedMonths++;
+        if (completedMonths > 120) break;
+      }
+      const nextDueStr = addExactMonths(startDateStr, completedMonths + 1);
+      return {
+        completedMonths,
+        cycleNum: completedMonths,
+        nextDueStr,
+        isMonthCompleted: completedMonths >= 1
+      };
     }
 
     function getAvatarHtml(stu, sizeClass = 'w-12 h-12 text-base') {
@@ -2193,6 +2248,80 @@
       document.getElementById('student-form-modal').classList.add('hidden');
     }
 
+    function openBulkImportModal() {
+      document.getElementById('bulk-paste-area').value = '';
+      document.getElementById('bulk-import-modal').classList.remove('hidden');
+    }
+
+    function closeBulkImportModal() {
+      document.getElementById('bulk-import-modal').classList.add('hidden');
+    }
+
+    function normalizeImportedDate(raw) {
+      const s = (raw || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return getTodayStr(0);
+    }
+
+    function handleBulkCsvFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('bulk-paste-area').value = ev.target.result || '';
+      };
+      reader.readAsText(file);
+    }
+
+    function processBulkStudentImport() {
+      const raw = document.getElementById('bulk-paste-area').value.trim();
+      if (!raw) { showToast('Pehle student rows paste karein ya CSV chunein.', 'error'); return; }
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach((line, idx) => {
+        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+        const clean = cols.map(c => c.replace(/^"|"$/g, '').trim());
+        if (idx === 0 && /student|name/i.test(clean[0])) return;
+        const name = clean[0];
+        if (!name) return;
+        const cls = clean[1] || 'General';
+        const fatherName = clean[2] || '';
+        const motherName = clean[3] || '';
+        const phone = clean[4] || '';
+        const startDate = normalizeImportedDate(clean[5]);
+        const monthlyFee = Math.max(0, parseFloat((clean[6] || '0').replace(/[^0-9.]/g, '')) || 0);
+        state.tuitionStudents.push({
+          id: 'stu_' + Date.now() + '_' + idx,
+          rollNo: 1,
+          name,
+          cls,
+          fatherName,
+          motherName,
+          phone,
+          notes: '',
+          dp: '',
+          active: true,
+          leftDate: '',
+          startDate,
+          monthlyFee,
+          attendance: {}
+        });
+        added++;
+      });
+      if (added > 0) {
+        reindexStudentRollNumbers();
+        saveState();
+        renderWorkModule();
+        closeBulkImportModal();
+        showToast(`${added} students ek saath import ho gaye (Roll 1 se set)!`);
+      } else {
+        showToast('Koi valid student row nahi mili.', 'error');
+      }
+    }
+
+
     function saveStudentProfile(e) {
       e.preventDefault();
       const id = document.getElementById('edit-stu-id').value;
@@ -2239,7 +2368,7 @@
       const aCount = Object.values(attMap).filter(v => v === 'A').length;
       const payments = state.feePayments.filter(p => p.studentId === stu.id);
       const paidSum = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      const dueAmt = stu.active !== false ? Math.max(0, stu.monthlyFee * cyc.cycleNum - paidSum) : 0;
+      const dueAmt = stu.active !== false ? Math.max(0, stu.monthlyFee * cyc.completedMonths - paidSum) : 0;
 
       // Current month 1..31 attendance strip
       const now = new Date();
@@ -2345,7 +2474,7 @@
       if (!stu) return;
       document.getElementById('fee-amount-input').value = stu.monthlyFee || '';
       const cyc = computeStudentCycle(stu.startDate);
-      document.getElementById('fee-cycle-input').value = `Cycle ${cyc.cycleNum}`;
+      document.getElementById('fee-cycle-input').value = cyc.completedMonths > 0 ? `Month ${cyc.completedMonths} (${formatDisplayDate(addExactMonths(stu.startDate, cyc.completedMonths))})` : `Advance Month 1`;
     }
 
     function openFeePaymentModal(preselectId = '') {
@@ -2414,12 +2543,12 @@
       const dueRows = state.tuitionStudents.filter(s => s.active !== false).map(s => {
         const cyc = computeStudentCycle(s.startDate);
         const paid = state.feePayments.filter(p => p.studentId === s.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-        const due = Math.max(0, s.monthlyFee * cyc.cycleNum - paid);
+        const due = Math.max(0, s.monthlyFee * cyc.completedMonths - paid);
         return { ...s, cyc, paid, due };
       }).filter(r => r.due > 0);
 
       if (!dueRows.length) { showToast('Kisi bhi active student ka fee due nahi hai!', 'info'); return; }
-      const trs = dueRows.map(r => `<tr><td style="border:1px solid #ccc;padding:6px;">${r.rollNo}</td><td style="border:1px solid #ccc;padding:6px;">${escapeHtml(r.name)} (${escapeHtml(r.cls)})</td><td style="border:1px solid #ccc;padding:6px;">${escapeHtml(r.phone || '-')}</td><td style="border:1px solid #ccc;padding:6px;">${r.cyc.cycleEndStr}</td><td style="border:1px solid #ccc;padding:6px;color:#B07544;"><strong>₹${r.due}</strong></td></tr>`).join('');
+      const trs = dueRows.map(r => `<tr><td style="border:1px solid #ccc;padding:6px;">${r.rollNo}</td><td style="border:1px solid #ccc;padding:6px;">${escapeHtml(r.name)} (${escapeHtml(r.cls)})</td><td style="border:1px solid #ccc;padding:6px;">${escapeHtml(r.phone || '-')}</td><td style="border:1px solid #ccc;padding:6px;">${formatDisplayDate(r.cyc.nextDueStr)}</td><td style="border:1px solid #ccc;padding:6px;color:#B07544;"><strong>₹${r.due}</strong></td></tr>`).join('');
       const w = window.open('', '_blank');
       if (!w) { showToast('Popup allow karein print ke liye.', 'error'); return; }
       w.document.write(`<html><head><title>Bulk Due List</title></head><body style="font-family:Arial,sans-serif;padding:20px;"><h2>MK Sir Tuition — Pending Fees (Bulk Due List)</h2><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#4A6B5D;color:#fff;"><th style="padding:8px;">Roll</th><th style="padding:8px;">Student</th><th style="padding:8px;">Phone</th><th style="padding:8px;">Cycle End</th><th style="padding:8px;">Due ₹</th></tr></thead><tbody>${trs}</tbody></table><script>window.print();<\/script></body></html>`);
@@ -2475,10 +2604,14 @@
           const totalMarked = Object.values(attMap).filter(v => v === 'P' || v === 'A').length;
           const statusToday = attMap[attDate] || '';
           const paidSum = state.feePayments.filter(p => p.studentId === stu.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-          const dueAmt = Math.max(0, stu.monthlyFee * cyc.cycleNum - paidSum);
+          const totalEarnedFee = stu.monthlyFee * cyc.completedMonths;
+          const dueAmt = Math.max(0, totalEarnedFee - paidSum);
+          const isPaidUp = cyc.completedMonths > 0 && dueAmt === 0;
+          const hasUnpaidCompletedMonth = cyc.completedMonths > 0 && dueAmt > 0;
+          const firstCompletedEnd = addExactMonths(stu.startDate, 1);
 
           return `
-            <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border ${isPaidUp ? 'border-emerald-500/40' : hasUnpaidCompletedMonth ? 'border-terracotta-500/50' : 'border-oatmeal-300/80 dark:border-sage-900'} p-4 sm:p-5 shadow-sanctuary flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div onclick="openStudentDetailModal('${stu.id}')" class="flex items-start gap-3.5 cursor-pointer min-w-0 flex-1">
                 ${getAvatarHtml(stu)}
                 <div class="space-y-1 min-w-0">
@@ -2486,20 +2619,23 @@
                     <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-sage-700 text-white">Roll ${stu.rollNo}</span>
                     <h4 class="font-display font-bold text-base underline decoration-sage-400/50">${escapeHtml(stu.name)}</h4>
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200">${escapeHtml(stu.cls)}</span>
-                    ${cyc.isDue ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-600">Month Ending</span>` : ''}
+                    ${isPaidUp ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">✓ PAID (${cyc.completedMonths} Mo)</span>` : ''}
+                    ${hasUnpaidCompletedMonth ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-terracotta-500 text-white">🔔 ${cyc.completedMonths} Month Pura (${formatDisplayDate(firstCompletedEnd)})</span>` : ''}
+                    ${cyc.completedMonths === 0 ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-oatmeal-200 dark:bg-forest-950 text-slate-600 dark:text-sage-200">Running (Pura: ${formatDisplayDate(cyc.nextDueStr)})</span>` : ''}
                   </div>
                   <p class="text-xs text-slate-500 dark:text-sage-200/75 truncate">
-                    ${stu.fatherName ? `S/o ${escapeHtml(stu.fatherName)} • ` : ''}Start: <strong>${escapeHtml(stu.startDate)}</strong> • End: <strong>${cyc.cycleEndStr}</strong> • Att: <strong>${pCount}/${totalMarked} P</strong>
+                    ${stu.fatherName ? `S/o ${escapeHtml(stu.fatherName)} • ` : ''}Join: <strong>${formatDisplayDate(stu.startDate)}</strong> • Next Cycle: <strong>${formatDisplayDate(cyc.nextDueStr)}</strong> • Att: <strong>${pCount}/${totalMarked} P</strong>
                   </p>
                   <p class="text-xs font-semibold">
-                    Paid: <span class="text-emerald-700 dark:text-emerald-400">₹${paidSum.toLocaleString('en-IN')}</span> • Due: <span class="text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</span> (₹${stu.monthlyFee}/mo)
+                    Paid: <span class="px-2 py-0.5 rounded-md ${paidSum > 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold' : 'text-slate-500'}">₹${paidSum.toLocaleString('en-IN')}</span>
+                    • Due (Completed Months): <span class="${dueAmt > 0 ? 'text-terracotta-600 font-bold' : 'text-emerald-700 dark:text-emerald-400'}">₹${dueAmt.toLocaleString('en-IN')}</span> (₹${stu.monthlyFee}/mo)
                   </p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button onclick="setStudentAttendance('${stu.id}','P')" class="px-3 py-2 rounded-xl text-xs font-bold border ${statusToday === 'P' ? 'bg-sage-600 text-white border-sage-600' : 'bg-oatmeal-100 dark:bg-forest-950 border-oatmeal-300 dark:border-sage-800'}">P</button>
                 <button onclick="setStudentAttendance('${stu.id}','A')" class="px-3 py-2 rounded-xl text-xs font-bold border ${statusToday === 'A' ? 'bg-rose-600 text-white border-rose-600' : 'bg-oatmeal-100 dark:bg-forest-950 border-oatmeal-300 dark:border-sage-800'}">A</button>
-                <button onclick="openFeePaymentModal('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-terracotta-500 hover:bg-terracotta-600 text-white">+ Fee</button>
+                <button onclick="openFeePaymentModal('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold ${isPaidUp ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-terracotta-500 hover:bg-terracotta-600'} text-white">+ Fee</button>
                 <button onclick="printStudentReceipt('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200">Receipt</button>
                 <button onclick="cutStudentFromMainList('${stu.id}')" title="Naam Kaatein (Left List)" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-800">Naam Kaatein</button>
               </div>
@@ -2569,16 +2705,16 @@
       const totalStudentDue = activeStudents.reduce((sum, s) => {
         const cyc = computeStudentCycle(s.startDate);
         const paid = state.feePayments.filter(p => p.studentId === s.id).reduce((pSum, p) => pSum + (Number(p.amount) || 0), 0);
-        return sum + Math.max(0, s.monthlyFee * cyc.cycleNum - paid);
+        return sum + Math.max(0, s.monthlyFee * cyc.completedMonths - paid);
       }, 0);
       const feesPending = totalStudentDue + items.filter(i => i.type === 'fee' && !i.done).reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const pendingAdmin = items.filter(i => (i.type === 'admin' || i.type === 'class') && !i.done).length;
       const projects = items.filter(i => i.type === 'project');
       const projectPct = projects.length ? Math.round((projects.filter(p => p.done).length / projects.length) * 100) : 0;
-      const dueCycles = activeStudents.filter(s => computeStudentCycle(s.startDate).isDue).length;
+      const dueCycles = activeStudents.filter(s => { const c = computeStudentCycle(s.startDate); const p = state.feePayments.filter(fp => fp.studentId === s.id).reduce((a, b) => a + (Number(b.amount) || 0), 0); return c.completedMonths > 0 && (s.monthlyFee * c.completedMonths - p) > 0; }).length;
 
       document.getElementById('work-stat-students').textContent = activeStudents.length;
-      document.getElementById('work-stat-due-cycles').textContent = `${leftStudents.length} Left • ${dueCycles} Due Soon`;
+      document.getElementById('work-stat-due-cycles').textContent = `${leftStudents.length} Left • ${dueCycles} Month Pura (Due)`;
       document.getElementById('work-stat-classes').textContent = classesTaken;
       document.getElementById('work-stat-fees-collected').textContent = `₹${feesCollected.toLocaleString('en-IN')}`;
       document.getElementById('work-stat-fees-pending').textContent = `₹${feesPending.toLocaleString('en-IN')} Pending`;
