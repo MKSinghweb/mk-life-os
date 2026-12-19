@@ -339,9 +339,9 @@
         <!-- Auto-Rollup Live Metrics Strip -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
-            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Tuition Students</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Active Students</span>
             <p id="work-stat-students" class="font-display font-extrabold text-2xl sm:text-3xl text-sage-700 dark:text-sage-200 mt-1.5">0</p>
-            <span id="work-stat-due-cycles" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">0 Month Cycles Due</span>
+            <span id="work-stat-due-cycles" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">0 Left • 0 Due Soon</span>
           </div>
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
             <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Tuition Fees Collected</span>
@@ -360,74 +360,78 @@
           </div>
         </div>
 
-        <!-- Sub-Mode Switcher + Export Tools -->
+        <!-- Unified Sub-Tabs & Action Strip -->
         <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
-            <button onclick="switchWorkSubtab('tuition')" id="wsub-tuition" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sage-600 text-white transition">🎓 Tuition Students & Fees</button>
-            <button onclick="switchWorkSubtab('records')" id="wsub-records" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">📋 Classes & Admin Hub</button>
+            <button onclick="switchWorkSubtab('tuition')" id="wsub-tuition" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sage-600 text-white transition">🎓 Active Students & Attendance</button>
+            <button onclick="switchWorkSubtab('left')" id="wsub-left" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">🗂️ Kate Gaye Students (<span id="left-count-tab">0</span>)</button>
+            <button onclick="switchWorkSubtab('records')" id="wsub-records" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">🏫 School & Admin</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="exportAttendanceCSV()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">⬇ Attendance CSV</button>
-            <button onclick="printAllReceipts()" class="touch-target px-3.5 py-2 rounded-2xl bg-terracotta-100 hover:bg-terracotta-500/20 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100 font-bold text-xs transition">🖨 All Fee Receipts</button>
+            <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">+ New Student Profile</button>
+            <button onclick="exportAttendanceCSV()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">⬇ Sheet CSV</button>
+            <button onclick="printBulkDueList()" class="touch-target px-3.5 py-2 rounded-2xl bg-terracotta-100 hover:bg-terracotta-500/20 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100 font-bold text-xs transition">🖨 Bulk Due Print</button>
           </div>
         </div>
 
-        <!-- SUB-TAB A: TUITION STUDENTS, CYCLE DATES, ATTENDANCE & FEES -->
+        <!-- SUB-TAB A: ACTIVE STUDENTS (AUTO ROLL NO 1+, DP PROFILE, ATTENDANCE & FEES) -->
         <div id="work-subview-tuition" class="space-y-6">
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
-            <h3 class="font-display font-bold text-base sm:text-lg mb-3.5">Naya Tuition Student Add Karein (Auto 30-Day Cycle)</h3>
-            <form onsubmit="addTuitionStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <input id="stu-name" type="text" required placeholder="Student Name (e.g. Aryan Kumar)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <input id="stu-class" type="text" required placeholder="Class / Batch (e.g. Class 8)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <input id="stu-start-date" type="date" required class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <input id="stu-monthly-fee" type="number" required min="0" placeholder="Monthly Fee ₹ (e.g. 600)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm transition shadow-sm">
-                + Add Student
-              </button>
-            </form>
-          </div>
-
+          <!-- Attendance Date, Search & Bulk Actions -->
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
-              <label class="text-xs font-bold text-slate-500 dark:text-sage-200/70">Attendance Date:</label>
+              <label class="text-xs font-bold text-slate-500 dark:text-sage-200/70">Date:</label>
               <input id="tuition-att-date" type="date" onchange="renderTuitionStudents()" class="px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
-              <input id="tuition-search" type="text" oninput="renderTuitionStudents()" placeholder="Naam ya Class search..." class="px-3.5 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
+              <input id="tuition-search" type="text" oninput="renderTuitionStudents()" placeholder="Roll No, Naam, Father ya Class..." class="px-3.5 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <button onclick="markAllStudentsAttendance('P')" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">✓ Sabhi Present</button>
               <button onclick="openFeePaymentModal('')" class="px-3.5 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs transition">+ Fee Jama Karein</button>
             </div>
           </div>
 
+          <!-- Active Student Cards with DP, Auto Roll No, 30-Day Cycle & Attendance -->
           <div id="tuition-students-list" class="space-y-3"></div>
 
+          <!-- Fee Ledger History -->
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-display font-bold text-base sm:text-lg">Fees Jama History (Ledger)</h3>
-              <span id="fee-ledger-count" class="text-xs font-bold text-slate-400">0 Receipts</span>
+              <h3 class="font-display font-bold text-base sm:text-lg">Fees Jama History (Payment Records)</h3>
+              <div class="flex items-center gap-2">
+                <span id="fee-ledger-count" class="text-xs font-bold text-slate-400">0 Receipts</span>
+                <button onclick="printAllReceipts()" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs">Print All</button>
+              </div>
             </div>
             <div id="fee-ledger-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
           </div>
         </div>
 
-        <!-- SUB-TAB B: CLASSES, FEES & ADMIN RECORDS -->
+        <!-- SUB-TAB B: KATE GAYE STUDENTS (LEFT / ARCHIVE LIST) -->
+        <div id="work-subview-left" class="hidden space-y-4">
+          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
+            <h3 class="font-display font-bold text-base sm:text-lg">Kate Gaye Students (Left / Inactive List)</h3>
+            <p class="text-xs text-slate-500 dark:text-sage-200/70 mt-1">In students ka naam main list se hatakar active Roll No. (1 se) automatic set kar diye gaye hain. Zaroorat padne par aap inka purana record dekh sakte hain ya wapas active list me jod sakte hain.</p>
+          </div>
+          <div id="left-students-list" class="space-y-3"></div>
+        </div>
+
+        <!-- SUB-TAB C: MCS SCHOOL & ADMIN RECORDS -->
         <div id="work-subview-records" class="hidden space-y-6">
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
-            <h3 class="font-display font-bold text-base sm:text-lg mb-3.5">10-Second Unified Work, Class & Fee Logger</h3>
+            <h3 class="font-display font-bold text-base sm:text-lg mb-3.5">10-Second School Class & Admin Logger</h3>
             <form onsubmit="addWorkEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <select id="work-type" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-semibold">
                 <option value="class">🏫 Class & Attendance Log</option>
-                <option value="fee">💰 Tuition Fee Entry (₹)</option>
                 <option value="admin">📋 School / Admin Task</option>
                 <option value="project">🌿 EdTech / YouTube Project</option>
+                <option value="fee">💰 Other Fee Entry (₹)</option>
               </select>
               <select id="work-stream" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-medium">
                 <option value="MCS Public School (Std 4)">MCS Public School (Std 4)</option>
                 <option value="Evening Tuition Batch">Evening Tuition Batch</option>
                 <option value="EdTech / AppSheet / YT">EdTech / AppSheet / YT</option>
               </select>
-              <input id="work-title" type="text" required placeholder="Topic / Student Name / Task..." class="touch-target sm:col-span-2 lg:col-span-1 px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <input id="work-meta" type="text" placeholder="Attendance (e.g. 28/32) ya ₹" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+              <input id="work-title" type="text" required placeholder="Topic / Task..." class="touch-target sm:col-span-2 lg:col-span-1 px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+              <input id="work-meta" type="text" placeholder="Attendance (e.g. 28/32) ya %" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
               <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm transition shadow-sm">
                 + Save Entry
               </button>
@@ -436,11 +440,10 @@
 
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h3 class="font-display font-bold text-base sm:text-lg">Active Classes, Fees & Admin Records</h3>
+              <h3 class="font-display font-bold text-base sm:text-lg">School Classes & Admin Records</h3>
               <div class="flex flex-wrap gap-1.5">
                 <button onclick="filterWork('all')" data-wfilter="all" class="wfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white">Sabhi</button>
                 <button onclick="filterWork('class')" data-wfilter="class" class="wfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-600 dark:text-sage-200">Classes</button>
-                <button onclick="filterWork('fee')" data-wfilter="fee" class="wfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-600 dark:text-sage-200">Fees (₹)</button>
                 <button onclick="filterWork('admin')" data-wfilter="admin" class="wfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-600 dark:text-sage-200">Admin & Projects</button>
               </div>
             </div>
@@ -912,7 +915,79 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 3B: TUITION FEE PAYMENT & RECEIPT LOGGER -->
+  <!-- MODAL 3B: STUDENT PROFILE ADD / EDIT (WITH DP PHOTO) -->
+  <div id="student-form-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-lg w-full p-6 shadow-sanctuary-lg animate-view max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="stu-form-title" class="font-display font-bold text-lg">🎓 New Student Profile</h3>
+        <button onclick="closeStudentFormModal()" class="p-2 rounded-xl text-slate-400 hover:bg-oatmeal-200 dark:hover:bg-sage-800">✕</button>
+      </div>
+      <form onsubmit="saveStudentProfile(event)" class="space-y-3">
+        <input type="hidden" id="edit-stu-id" value="" />
+        <!-- Photo / DP Upload -->
+        <div class="flex items-center gap-4 p-3 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800">
+          <img id="stu-dp-preview" src="" alt="DP" class="w-16 h-16 rounded-2xl object-cover bg-sage-200 dark:bg-sage-800 hidden shrink-0" />
+          <div id="stu-dp-placeholder" class="w-16 h-16 rounded-2xl bg-sage-600 text-white flex items-center justify-center font-display font-extrabold text-xl shrink-0">DP</div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-xs font-bold mb-1">Student Photo (DP)</label>
+            <input id="stu-dp-file" type="file" accept="image/*" onchange="handleStudentPhotoUpload(event)" class="text-xs w-full" />
+            <p class="text-[11px] text-slate-400 mt-0.5">Auto-compressed for fast offline saving</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Student Name *</label>
+            <input id="sf-name" type="text" required placeholder="e.g. Arjun Kumar" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Class / Standard *</label>
+            <input id="sf-class" type="text" required placeholder="e.g. 5th / 8th" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Father's Name</label>
+            <input id="sf-father" type="text" placeholder="e.g. Prakash Singh" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Mother's Name</label>
+            <input id="sf-mother" type="text" placeholder="e.g. Arti Devi" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Phone Number</label>
+            <input id="sf-phone" type="tel" placeholder="e.g. 7870032649" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Join Date *</label>
+            <input id="sf-start" type="date" required class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Monthly Fee (₹) *</label>
+            <input id="sf-fee" type="number" required min="0" placeholder="e.g. 600" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Address / Notes</label>
+            <input id="sf-notes" type="text" placeholder="Village / Batch timing" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeStudentFormModal()" class="touch-target px-4 py-2 rounded-2xl text-xs font-bold text-slate-500">Cancel</button>
+          <button type="submit" class="touch-target px-5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3C: FULL STUDENT PROFILE VIEW (DP, DETAILS, 31-DAY ATTENDANCE & FEES) -->
+  <div id="student-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-xl w-full p-6 shadow-sanctuary-lg animate-view max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <span class="px-3 py-1 rounded-full bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200 text-xs font-bold">Student Complete Profile</span>
+        <button onclick="closeStudentDetailModal()" class="p-2 rounded-xl text-slate-400 hover:bg-oatmeal-200 dark:hover:bg-sage-800">✕</button>
+      </div>
+      <div id="student-detail-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3D: TUITION FEE PAYMENT & RECEIPT LOGGER -->
   <div id="fee-pay-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-md w-full p-6 shadow-sanctuary-lg animate-view">
       <div class="flex items-center justify-between mb-3">
@@ -922,7 +997,7 @@
       <form onsubmit="submitFeePayment(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-500 mb-1">Student Chunein</label>
-          <select id="fee-stu-select" required class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-semibold"></select>
+          <select id="fee-stu-select" onchange="onFeeStudentChange()" required class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-semibold"></select>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -937,7 +1012,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">Month / Cycle</label>
-            <input id="fee-cycle-input" type="text" placeholder="e.g. Cycle 1" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <input id="fee-cycle-input" type="text" placeholder="e.g. Dec 2026 / Cycle 1" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">Mode</label>
@@ -1117,16 +1192,32 @@
         tuitionStudents: [
           {
             id: 'stu_1',
-            name: 'Aryan Kumar',
-            cls: 'Class 8',
+            rollNo: 1,
+            name: 'Arjun Kumar',
+            cls: '5th',
+            fatherName: 'Prakash Singh',
+            motherName: 'Arti Devi',
+            phone: '7870032649',
+            notes: 'Morning Batch',
+            dp: '',
+            active: true,
+            leftDate: '',
             startDate: getTodayStr(-28),
             monthlyFee: 600,
             attendance: { [getTodayStr(-1)]: 'P', [today]: 'P' }
           },
           {
             id: 'stu_2',
+            rollNo: 2,
             name: 'Priya Kumari',
-            cls: 'Class 6',
+            cls: '6th',
+            fatherName: 'Mahendra Singh',
+            motherName: 'Sima Devi',
+            phone: '8969316377',
+            notes: 'Evening Batch',
+            dp: '',
+            active: true,
+            leftDate: '',
             startDate: getTodayStr(-12),
             monthlyFee: 500,
             attendance: { [today]: 'P' }
@@ -1986,24 +2077,41 @@
     // =========================================================
     let currentWorkFilter = 'all';
     let currentWorkSubtab = 'tuition';
+    let tempStudentPhotoData = '';
+
+    function reindexStudentRollNumbers() {
+      let roll = 1;
+      state.tuitionStudents.forEach(s => {
+        if (s.active !== false) {
+          s.active = true;
+          s.rollNo = roll++;
+        } else {
+          s.rollNo = null;
+        }
+      });
+    }
 
     function switchWorkSubtab(sub) {
       currentWorkSubtab = sub;
-      const tView = document.getElementById('work-subview-tuition');
-      const rView = document.getElementById('work-subview-records');
-      const tBtn = document.getElementById('wsub-tuition');
-      const rBtn = document.getElementById('wsub-records');
-      if (sub === 'tuition') {
-        tView.classList.remove('hidden');
-        rView.classList.add('hidden');
-        tBtn.className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sage-600 text-white transition';
-        rBtn.className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition';
-      } else {
-        tView.classList.add('hidden');
-        rView.classList.remove('hidden');
-        rBtn.className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sage-600 text-white transition';
-        tBtn.className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition';
-      }
+      const views = {
+        tuition: document.getElementById('work-subview-tuition'),
+        left: document.getElementById('work-subview-left'),
+        records: document.getElementById('work-subview-records')
+      };
+      const btns = {
+        tuition: document.getElementById('wsub-tuition'),
+        left: document.getElementById('wsub-left'),
+        records: document.getElementById('wsub-records')
+      };
+      Object.keys(views).forEach(k => {
+        if (k === sub) {
+          views[k].classList.remove('hidden');
+          btns[k].className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sage-600 text-white transition';
+        } else {
+          views[k].classList.add('hidden');
+          btns[k].className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition';
+        }
+      });
     }
 
     function computeStudentCycle(startDateStr) {
@@ -2018,20 +2126,196 @@
       return { cycleNum, cycleEndStr: cycleEnd.toISOString().split('T')[0], isDue: daysIntoCycle >= 28 };
     }
 
-    function addTuitionStudent(e) {
+    function getAvatarHtml(stu, sizeClass = 'w-12 h-12 text-base') {
+      if (stu.dp) {
+        return `<img src="${stu.dp}" alt="${escapeHtml(stu.name)}" class="${sizeClass} rounded-2xl object-cover border border-sage-300 dark:border-sage-700 shrink-0" />`;
+      }
+      const initials = (stu.name || 'S').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+      return `<div class="${sizeClass} rounded-2xl bg-sage-600 text-white flex items-center justify-center font-display font-extrabold shrink-0">${escapeHtml(initials)}</div>`;
+    }
+
+    function handleStudentPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 180;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; } }
+          else { if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; } }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          tempStudentPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+          const prev = document.getElementById('stu-dp-preview');
+          const ph = document.getElementById('stu-dp-placeholder');
+          prev.src = tempStudentPhotoData;
+          prev.classList.remove('hidden');
+          ph.classList.add('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openStudentProfileModal(stuId = '') {
+      const stu = stuId ? state.tuitionStudents.find(s => s.id === stuId) : null;
+      document.getElementById('stu-form-title').textContent = stu ? `✏️ Edit Profile (Roll ${stu.rollNo || '-'})` : '🎓 New Student Profile';
+      document.getElementById('edit-stu-id').value = stu ? stu.id : '';
+      document.getElementById('sf-name').value = stu ? stu.name : '';
+      document.getElementById('sf-class').value = stu ? stu.cls : '';
+      document.getElementById('sf-father').value = stu ? (stu.fatherName || '') : '';
+      document.getElementById('sf-mother').value = stu ? (stu.motherName || '') : '';
+      document.getElementById('sf-phone').value = stu ? (stu.phone || '') : '';
+      document.getElementById('sf-start').value = stu ? stu.startDate : getTodayStr(0);
+      document.getElementById('sf-fee').value = stu ? stu.monthlyFee : '';
+      document.getElementById('sf-notes').value = stu ? (stu.notes || '') : '';
+      document.getElementById('stu-dp-file').value = '';
+      tempStudentPhotoData = stu ? (stu.dp || '') : '';
+
+      const prev = document.getElementById('stu-dp-preview');
+      const ph = document.getElementById('stu-dp-placeholder');
+      if (tempStudentPhotoData) {
+        prev.src = tempStudentPhotoData;
+        prev.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        prev.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+      document.getElementById('student-form-modal').classList.remove('hidden');
+    }
+
+    function closeStudentFormModal() {
+      document.getElementById('student-form-modal').classList.add('hidden');
+    }
+
+    function saveStudentProfile(e) {
       e.preventDefault();
-      const name = document.getElementById('stu-name').value.trim();
-      const cls = document.getElementById('stu-class').value.trim();
-      const startDate = document.getElementById('stu-start-date').value || getTodayStr(0);
-      const monthlyFee = Math.max(0, Number(document.getElementById('stu-monthly-fee').value) || 0);
-      if (!name) return;
-      state.tuitionStudents.unshift({ id: 'stu_' + Date.now(), name, cls, startDate, monthlyFee, attendance: {} });
-      document.getElementById('stu-name').value = '';
-      document.getElementById('stu-class').value = '';
-      document.getElementById('stu-monthly-fee').value = '';
+      const id = document.getElementById('edit-stu-id').value;
+      const payload = {
+        name: document.getElementById('sf-name').value.trim(),
+        cls: document.getElementById('sf-class').value.trim(),
+        fatherName: document.getElementById('sf-father').value.trim(),
+        motherName: document.getElementById('sf-mother').value.trim(),
+        phone: document.getElementById('sf-phone').value.trim(),
+        startDate: document.getElementById('sf-start').value || getTodayStr(0),
+        monthlyFee: Math.max(0, Number(document.getElementById('sf-fee').value) || 0),
+        notes: document.getElementById('sf-notes').value.trim(),
+        dp: tempStudentPhotoData
+      };
+      if (!payload.name) return;
+
+      if (id) {
+        const existing = state.tuitionStudents.find(s => s.id === id);
+        if (existing) Object.assign(existing, payload);
+        showToast(`${payload.name} ka profile update ho gaya!`);
+      } else {
+        state.tuitionStudents.push({
+          id: 'stu_' + Date.now(),
+          rollNo: 1,
+          active: true,
+          leftDate: '',
+          attendance: {},
+          ...payload
+        });
+        showToast(`${payload.name} ka profile ban gaya & Roll No. auto-set ho gaya!`);
+      }
+      reindexStudentRollNumbers();
+      saveState();
+      closeStudentFormModal();
+      renderWorkModule();
+    }
+
+    function openStudentDetailModal(stuId) {
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      const cyc = computeStudentCycle(stu.startDate);
+      const attMap = stu.attendance || {};
+      const pCount = Object.values(attMap).filter(v => v === 'P').length;
+      const aCount = Object.values(attMap).filter(v => v === 'A').length;
+      const payments = state.feePayments.filter(p => p.studentId === stu.id);
+      const paidSum = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const dueAmt = stu.active !== false ? Math.max(0, stu.monthlyFee * cyc.cycleNum - paidSum) : 0;
+
+      // Current month 1..31 attendance strip
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      let calCells = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dKey = `${ym}-${String(d).padStart(2, '0')}`;
+        const st = attMap[dKey] || '-';
+        const cls = st === 'P' ? 'bg-sage-600 text-white' : st === 'A' ? 'bg-rose-600 text-white' : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-500';
+        calCells += `<div class="p-1.5 rounded-lg text-center text-[10px] font-bold ${cls}">${d}<br>${st}</div>`;
+      }
+
+      const payRows = payments.length
+        ? payments.map(p => `<div class="flex justify-between text-xs p-2.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950"><span>${escapeHtml(p.receiptNo)} • ${escapeHtml(p.date)} (${escapeHtml(p.cycleLabel)})</span><strong>₹${Number(p.amount).toLocaleString('en-IN')} (${escapeHtml(p.mode)})</strong></div>`).join('')
+        : `<p class="text-xs text-slate-400">Abhi tak koi fee jama nahi hai.</p>`;
+
+      document.getElementById('student-detail-body').innerHTML = `
+        <div class="flex items-center gap-4">
+          ${getAvatarHtml(stu, 'w-20 h-20 text-2xl')}
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-sage-600 text-white">${stu.active !== false ? 'Roll ' + stu.rollNo : 'Left List'}</span>
+              <h3 class="font-display font-bold text-xl">${escapeHtml(stu.name)}</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Class: <strong>${escapeHtml(stu.cls)}</strong> • Join: <strong>${escapeHtml(stu.startDate)}</strong></p>
+            <p class="text-xs text-slate-500">Father: <strong>${escapeHtml(stu.fatherName || '-')}</strong> • Mother: <strong>${escapeHtml(stu.motherName || '-')}</strong></p>
+            <p class="text-xs text-slate-500">Phone: <strong>${escapeHtml(stu.phone || '-')}</strong> ${stu.notes ? '• ' + escapeHtml(stu.notes) : ''}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-sage-50 dark:bg-sage-950/60"><span class="text-[11px] text-slate-500">Attendance</span><p class="font-bold text-sm text-sage-700 dark:text-sage-200">${pCount} P / ${aCount} A</p></div>
+          <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40"><span class="text-[11px] text-slate-500">Total Paid</span><p class="font-bold text-sm text-emerald-700 dark:text-emerald-400">₹${paidSum.toLocaleString('en-IN')}</p></div>
+          <div class="p-3 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/10"><span class="text-[11px] text-slate-500">Total Due</span><p class="font-bold text-sm text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</p></div>
+        </div>
+        <div>
+          <p class="text-xs font-bold mb-2">Is Mahine Ki Attendance (${ym})</p>
+          <div class="grid grid-cols-7 gap-1.5">${calCells}</div>
+        </div>
+        <div>
+          <p class="text-xs font-bold mb-2">Fee Payment History</p>
+          <div class="space-y-1.5">${payRows}</div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="closeStudentDetailModal(); openStudentProfileModal('${stu.id}')" class="px-4 py-2 rounded-xl bg-oatmeal-200 dark:bg-sage-900 text-xs font-bold">✏️ Edit Profile</button>
+          <button onclick="closeStudentDetailModal(); openFeePaymentModal('${stu.id}')" class="px-4 py-2 rounded-xl bg-terracotta-500 text-white text-xs font-bold">+ Fee Jama</button>
+          <button onclick="printStudentReceipt('${stu.id}')" class="px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">🖨 Print Receipt</button>
+        </div>
+      `;
+      document.getElementById('student-detail-modal').classList.remove('hidden');
+    }
+
+    function closeStudentDetailModal() {
+      document.getElementById('student-detail-modal').classList.add('hidden');
+    }
+
+    function cutStudentFromMainList(stuId) {
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      stu.active = false;
+      stu.leftDate = getTodayStr(0);
+      reindexStudentRollNumbers();
       saveState();
       renderWorkModule();
-      showToast(`${name} ka 30-day cycle shuru ho gaya!`);
+      showToast(`${stu.name} ka naam kaat kar Left List me bhej diya gaya & Roll No. update ho gaye.`);
+    }
+
+    function restoreLeftStudent(stuId) {
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      stu.active = true;
+      stu.leftDate = '';
+      reindexStudentRollNumbers();
+      saveState();
+      renderWorkModule();
+      showToast(`${stu.name} ko wapas Active List (Roll ${stu.rollNo}) me jod diya gaya!`);
     }
 
     function setStudentAttendance(stuId, status) {
@@ -2046,31 +2330,32 @@
 
     function markAllStudentsAttendance(status) {
       const dateStr = document.getElementById('tuition-att-date').value || getTodayStr(0);
-      state.tuitionStudents.forEach(s => {
+      state.tuitionStudents.filter(s => s.active !== false).forEach(s => {
         if (!s.attendance) s.attendance = {};
         s.attendance[dateStr] = status;
       });
       saveState();
       renderTuitionStudents();
-      showToast(`Sabhi students ki ${dateStr} attendance mark ho gayi!`);
+      showToast(`Sabhi active students ki ${dateStr} attendance mark ho gayi!`);
     }
 
-    function deleteTuitionStudent(stuId) {
-      state.tuitionStudents = state.tuitionStudents.filter(s => s.id !== stuId);
-      saveState();
-      renderWorkModule();
+    function onFeeStudentChange() {
+      const stuId = document.getElementById('fee-stu-select').value;
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      document.getElementById('fee-amount-input').value = stu.monthlyFee || '';
+      const cyc = computeStudentCycle(stu.startDate);
+      document.getElementById('fee-cycle-input').value = `Cycle ${cyc.cycleNum}`;
     }
 
     function openFeePaymentModal(preselectId = '') {
+      const activeList = state.tuitionStudents.filter(s => s.active !== false);
       const sel = document.getElementById('fee-stu-select');
-      if (!state.tuitionStudents.length) { showToast('Pehle kam se kam 1 student add karein.', 'error'); return; }
-      sel.innerHTML = state.tuitionStudents.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.cls)} • ₹${s.monthlyFee})</option>`).join('');
+      if (!activeList.length) { showToast('Pehle active student add karein.', 'error'); return; }
+      sel.innerHTML = activeList.map(s => `<option value="${s.id}">Roll ${s.rollNo} • ${escapeHtml(s.name)} (${escapeHtml(s.cls)} • ₹${s.monthlyFee})</option>`).join('');
       if (preselectId) sel.value = preselectId;
-      const firstStu = state.tuitionStudents.find(s => s.id === sel.value) || state.tuitionStudents[0];
-      document.getElementById('fee-amount-input').value = firstStu.monthlyFee || '';
       document.getElementById('fee-date-input').value = getTodayStr(0);
-      const cyc = computeStudentCycle(firstStu.startDate);
-      document.getElementById('fee-cycle-input').value = `Cycle ${cyc.cycleNum}`;
+      onFeeStudentChange();
       document.getElementById('fee-pay-modal').classList.remove('hidden');
     }
 
@@ -2086,7 +2371,7 @@
       const cycleLabel = document.getElementById('fee-cycle-input').value.trim() || 'Monthly Fee';
       const mode = document.getElementById('fee-mode-input').value;
       const receiptNo = 'MK-' + String(1000 + (state.feePayments.length + 1));
-      const payment = { id: 'fp_' + Date.now(), receiptNo, studentId: stu.id, studentName: stu.name, cls: stu.cls, amount, date: dateStr, cycleLabel, mode };
+      const payment = { id: 'fp_' + Date.now(), receiptNo, studentId: stu.id, rollNo: stu.rollNo || '-', studentName: stu.name, cls: stu.cls, amount, date: dateStr, cycleLabel, mode };
       state.feePayments.unshift(payment);
       state.transactions.unshift({ id: 'f_stu_' + Date.now(), desc: `Tuition Fee (${receiptNo}): ${stu.name} [${cycleLabel}]`, amount, category: 'Tuition & School Income', type: 'income', date: dateStr });
       saveState();
@@ -2103,7 +2388,7 @@
             <div><strong style="font-size:17px;color:#2D4239;">MK Sir Tuition — Fee Receipt</strong><br><span style="font-size:12px;color:#555;">Salmari, Katihar (Bihar)</span></div>
             <div style="text-align:right;font-size:12px;"><strong>Receipt:</strong> ${escapeHtml(p.receiptNo)}<br><strong>Date:</strong> ${escapeHtml(p.date)}</div>
           </div>
-          <p style="margin:6px 0;font-size:14px;"><strong>Student:</strong> ${escapeHtml(p.studentName)} (${escapeHtml(p.cls)})</p>
+          <p style="margin:6px 0;font-size:14px;"><strong>Roll No:</strong> ${escapeHtml(p.rollNo || '-')} • <strong>Student:</strong> ${escapeHtml(p.studentName)} (${escapeHtml(p.cls)})</p>
           <p style="margin:6px 0;font-size:14px;"><strong>Period / Cycle:</strong> ${escapeHtml(p.cycleLabel)} • <strong>Mode:</strong> ${escapeHtml(p.mode)}</p>
           <p style="margin:10px 0 0;font-size:18px;color:#4A6B5D;"><strong>Amount Paid: ₹${Number(p.amount).toLocaleString('en-IN')}</strong></p>
         </div>
@@ -2125,37 +2410,63 @@
       openReceiptPrintWindow(state.feePayments);
     }
 
+    function printBulkDueList() {
+      const dueRows = state.tuitionStudents.filter(s => s.active !== false).map(s => {
+        const cyc = computeStudentCycle(s.startDate);
+        const paid = state.feePayments.filter(p => p.studentId === s.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+        const due = Math.max(0, s.monthlyFee * cyc.cycleNum - paid);
+        return { ...s, cyc, paid, due };
+      }).filter(r => r.due > 0);
+
+      if (!dueRows.length) { showToast('Kisi bhi active student ka fee due nahi hai!', 'info'); return; }
+      const trs = dueRows.map(r => `<tr><td style="border:1px solid #ccc;padding:6px;">${r.rollNo}</td><td style="border:1px solid #ccc;padding:6px;">${escapeHtml(r.name)} (${escapeHtml(r.cls)})</td><td style="border:1px solid #ccc;padding:6px;">${escapeHtml(r.phone || '-')}</td><td style="border:1px solid #ccc;padding:6px;">${r.cyc.cycleEndStr}</td><td style="border:1px solid #ccc;padding:6px;color:#B07544;"><strong>₹${r.due}</strong></td></tr>`).join('');
+      const w = window.open('', '_blank');
+      if (!w) { showToast('Popup allow karein print ke liye.', 'error'); return; }
+      w.document.write(`<html><head><title>Bulk Due List</title></head><body style="font-family:Arial,sans-serif;padding:20px;"><h2>MK Sir Tuition — Pending Fees (Bulk Due List)</h2><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#4A6B5D;color:#fff;"><th style="padding:8px;">Roll</th><th style="padding:8px;">Student</th><th style="padding:8px;">Phone</th><th style="padding:8px;">Cycle End</th><th style="padding:8px;">Due ₹</th></tr></thead><tbody>${trs}</tbody></table><script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
     function exportAttendanceCSV() {
       const dateSet = new Set([document.getElementById('tuition-att-date')?.value || getTodayStr(0)]);
       state.tuitionStudents.forEach(s => Object.keys(s.attendance || {}).forEach(d => dateSet.add(d)));
       const dates = Array.from(dateSet).sort();
-      const header = ['Student Name', 'Class', 'Start Date', 'Monthly Fee', ...dates].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
-      const rows = state.tuitionStudents.map(s => [s.name, s.cls, s.startDate, s.monthlyFee, ...dates.map(d => (s.attendance && s.attendance[d]) || '-')].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const header = ['Status', 'Roll No', 'Student Name', 'Class', 'Father', 'Mother', 'Phone', 'Join Date', 'Monthly Fee', ...dates].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      const rows = state.tuitionStudents.map(s => [s.active !== false ? 'Active' : 'Left', s.rollNo || '-', s.name, s.cls, s.fatherName || '', s.motherName || '', s.phone || '', s.startDate, s.monthlyFee, ...dates.map(d => (s.attendance && s.attendance[d]) || '-')].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       const csv = [header, ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `MK_Tuition_Attendance_${getTodayStr(0)}.csv`;
+      a.download = `MK_Tuition_Complete_Sheet_${getTodayStr(0)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Attendance Sheet CSV download ho gayi!');
+      showToast('Complete Attendance & Profile CSV download ho gayi!');
     }
 
     function renderTuitionStudents() {
+      reindexStudentRollNumbers();
       const dateEl = document.getElementById('tuition-att-date');
-      const startEl = document.getElementById('stu-start-date');
       if (dateEl && !dateEl.value) dateEl.value = getTodayStr(0);
-      if (startEl && !startEl.value) startEl.value = getTodayStr(0);
       const attDate = dateEl ? dateEl.value : getTodayStr(0);
       const q = (document.getElementById('tuition-search')?.value || '').trim().toLowerCase();
 
-      const list = state.tuitionStudents.filter(s => !q || s.name.toLowerCase().includes(q) || s.cls.toLowerCase().includes(q));
+      const activeStudents = state.tuitionStudents.filter(s => s.active !== false);
+      const leftStudents = state.tuitionStudents.filter(s => s.active === false);
+      document.getElementById('left-count-tab').textContent = leftStudents.length;
+
+      const list = activeStudents.filter(s =>
+        !q ||
+        String(s.rollNo).includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.cls.toLowerCase().includes(q) ||
+        (s.fatherName || '').toLowerCase().includes(q)
+      );
+
       const container = document.getElementById('tuition-students-list');
       if (!list.length) {
-        container.innerHTML = `<div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 text-center text-xs text-slate-400">Koi student record nahi mila. Upar form se add karein.</div>`;
+        container.innerHTML = `<div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 text-center text-xs text-slate-400">Koi active student nahi mila. "+ New Student Profile" dabakar add karein.</div>`;
       } else {
         container.innerHTML = list.map(stu => {
           const cyc = computeStudentCycle(stu.startDate);
@@ -2165,29 +2476,68 @@
           const statusToday = attMap[attDate] || '';
           const paidSum = state.feePayments.filter(p => p.studentId === stu.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
           const dueAmt = Math.max(0, stu.monthlyFee * cyc.cycleNum - paidSum);
+
           return `
-            <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div class="space-y-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h4 class="font-display font-bold text-base">${escapeHtml(stu.name)}</h4>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200">${escapeHtml(stu.cls)}</span>
-                  ${cyc.isDue ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-600">Month Ending Soon</span>` : ''}
+            <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div onclick="openStudentDetailModal('${stu.id}')" class="flex items-start gap-3.5 cursor-pointer min-w-0 flex-1">
+                ${getAvatarHtml(stu)}
+                <div class="space-y-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-sage-700 text-white">Roll ${stu.rollNo}</span>
+                    <h4 class="font-display font-bold text-base underline decoration-sage-400/50">${escapeHtml(stu.name)}</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200">${escapeHtml(stu.cls)}</span>
+                    ${cyc.isDue ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-600">Month Ending</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-sage-200/75 truncate">
+                    ${stu.fatherName ? `S/o ${escapeHtml(stu.fatherName)} • ` : ''}Start: <strong>${escapeHtml(stu.startDate)}</strong> • End: <strong>${cyc.cycleEndStr}</strong> • Att: <strong>${pCount}/${totalMarked} P</strong>
+                  </p>
+                  <p class="text-xs font-semibold">
+                    Paid: <span class="text-emerald-700 dark:text-emerald-400">₹${paidSum.toLocaleString('en-IN')}</span> • Due: <span class="text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</span> (₹${stu.monthlyFee}/mo)
+                  </p>
                 </div>
-                <p class="text-xs text-slate-500 dark:text-sage-200/75">Start: <strong>${escapeHtml(stu.startDate)}</strong> • Cycle ${cyc.cycleNum} End: <strong>${cyc.cycleEndStr}</strong> • Attendance: <strong>${pCount}/${totalMarked || 0} P</strong></p>
-                <p class="text-xs font-semibold">Paid: <span class="text-emerald-700 dark:text-emerald-400">₹${paidSum.toLocaleString('en-IN')}</span> • Due: <span class="text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</span> (Monthly ₹${stu.monthlyFee})</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button onclick="setStudentAttendance('${stu.id}','P')" class="px-3 py-2 rounded-xl text-xs font-bold border ${statusToday === 'P' ? 'bg-sage-600 text-white border-sage-600' : 'bg-oatmeal-100 dark:bg-forest-950 border-oatmeal-300 dark:border-sage-800'}">P</button>
                 <button onclick="setStudentAttendance('${stu.id}','A')" class="px-3 py-2 rounded-xl text-xs font-bold border ${statusToday === 'A' ? 'bg-rose-600 text-white border-rose-600' : 'bg-oatmeal-100 dark:bg-forest-950 border-oatmeal-300 dark:border-sage-800'}">A</button>
                 <button onclick="openFeePaymentModal('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-terracotta-500 hover:bg-terracotta-600 text-white">+ Fee</button>
                 <button onclick="printStudentReceipt('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200">Receipt</button>
-                <button onclick="deleteTuitionStudent('${stu.id}')" class="px-2 py-2 text-slate-400 hover:text-rose-500 text-xs">✕</button>
+                <button onclick="cutStudentFromMainList('${stu.id}')" title="Naam Kaatein (Left List)" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-800">Naam Kaatein</button>
               </div>
             </div>
           `;
         }).join('');
       }
 
+      // Render Left / Archive List
+      const leftEl = document.getElementById('left-students-list');
+      if (!leftStudents.length) {
+        leftEl.innerHTML = `<div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 text-center text-xs text-slate-400">Abhi koi bhi kata gaya student nahi hai.</div>`;
+      } else {
+        leftEl.innerHTML = leftStudents.map(stu => {
+          const paidSum = state.feePayments.filter(p => p.studentId === stu.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+          return `
+            <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary flex flex-wrap items-center justify-between gap-3">
+              <div onclick="openStudentDetailModal('${stu.id}')" class="flex items-center gap-3.5 cursor-pointer">
+                ${getAvatarHtml(stu)}
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-100 text-rose-800">Left (${escapeHtml(stu.leftDate || '-')})</span>
+                    <h4 class="font-display font-bold text-base">${escapeHtml(stu.name)}</h4>
+                    <span class="text-xs text-slate-500">(${escapeHtml(stu.cls)})</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Father: ${escapeHtml(stu.fatherName || '-')} • Phone: ${escapeHtml(stu.phone || '-')} • Total Paid: ₹${paidSum.toLocaleString('en-IN')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openStudentDetailModal('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950">Profile</button>
+                <button onclick="restoreLeftStudent('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-sage-600 text-white">↩ Wapas Jodein</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Fee Ledger
       const ledgerEl = document.getElementById('fee-ledger-list');
       document.getElementById('fee-ledger-count').textContent = `${state.feePayments.length} Receipts`;
       if (!state.feePayments.length) {
@@ -2209,18 +2559,26 @@
     }
 
     function renderWorkModule() {
+      reindexStudentRollNumbers();
       const items = state.workItems;
+      const activeStudents = state.tuitionStudents.filter(s => s.active !== false);
+      const leftStudents = state.tuitionStudents.filter(s => s.active === false);
       const classesTaken = items.filter(i => i.type === 'class' && i.done).length;
       const feesCollected = state.feePayments.reduce((s, p) => s + (Number(p.amount) || 0), 0)
         + items.filter(i => i.type === 'fee' && i.done && !i.incomeLogged).reduce((s, i) => s + (Number(i.amount) || 0), 0);
-      const feesPending = items.filter(i => i.type === 'fee' && !i.done).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const totalStudentDue = activeStudents.reduce((sum, s) => {
+        const cyc = computeStudentCycle(s.startDate);
+        const paid = state.feePayments.filter(p => p.studentId === s.id).reduce((pSum, p) => pSum + (Number(p.amount) || 0), 0);
+        return sum + Math.max(0, s.monthlyFee * cyc.cycleNum - paid);
+      }, 0);
+      const feesPending = totalStudentDue + items.filter(i => i.type === 'fee' && !i.done).reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const pendingAdmin = items.filter(i => (i.type === 'admin' || i.type === 'class') && !i.done).length;
       const projects = items.filter(i => i.type === 'project');
       const projectPct = projects.length ? Math.round((projects.filter(p => p.done).length / projects.length) * 100) : 0;
-      const dueCycles = state.tuitionStudents.filter(s => computeStudentCycle(s.startDate).isDue).length;
+      const dueCycles = activeStudents.filter(s => computeStudentCycle(s.startDate).isDue).length;
 
-      document.getElementById('work-stat-students').textContent = state.tuitionStudents.length;
-      document.getElementById('work-stat-due-cycles').textContent = `${dueCycles} Month Cycles Due`;
+      document.getElementById('work-stat-students').textContent = activeStudents.length;
+      document.getElementById('work-stat-due-cycles').textContent = `${leftStudents.length} Left • ${dueCycles} Due Soon`;
       document.getElementById('work-stat-classes').textContent = classesTaken;
       document.getElementById('work-stat-fees-collected').textContent = `₹${feesCollected.toLocaleString('en-IN')}`;
       document.getElementById('work-stat-fees-pending').textContent = `₹${feesPending.toLocaleString('en-IN')} Pending`;
