@@ -344,9 +344,9 @@
             <span id="work-stat-due-cycles" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">0 Left • 0 Due Soon</span>
           </div>
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
-            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Tuition Fees Collected</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Tuition Fees (This Month)</span>
             <p id="work-stat-fees-collected" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-700 dark:text-emerald-400 mt-1.5">₹0</p>
-            <span id="work-stat-fees-pending" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">₹0 Pending</span>
+            <span id="work-stat-fees-pending" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">All-Time: ₹0 • ₹0 Pending</span>
           </div>
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
             <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Classes Taken (Month)</span>
@@ -965,6 +965,10 @@
             <input id="sf-fee" type="number" required min="0" placeholder="e.g. 600" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Purane Paid Months (Opening)</label>
+            <input id="sf-paid-months" type="number" min="0" max="60" placeholder="e.g. 2 (agar 2 mahine jama hain)" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-500 mb-1">Address / Notes</label>
             <input id="sf-notes" type="text" placeholder="Village / Batch timing" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
           </div>
@@ -1043,8 +1047,8 @@
       </p>
       <div class="p-3 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 text-[11px] text-sage-800 dark:text-sage-200 mb-3">
         <strong>Format (Comma ya Tab se alag):</strong><br>
-        <code>Name, Class, Father Name, Mother Name, Phone, Join Date (DD-MM-YYYY ya YYYY-MM-DD), Monthly Fee</code><br>
-        <em>Example:</em> <code>Arjun Kumar, 5th, Prakash Singh, Arti Devi, 7870032649, 20-11-2026, 600</code>
+        <code>Name, Class, Father Name, Mother Name, Phone, Join Date (DD-MM-YYYY), Monthly Fee, Purane Paid Months</code><br>
+        <em>Example:</em> <code>Arjun Kumar, 5th, Prakash Singh, Arti Devi, 7870032649, 02-03-2026, 600, 8</code>
       </div>
       <div class="mb-3">
         <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-oatmeal-200 dark:bg-forest-950 text-xs font-bold cursor-pointer">
@@ -2162,6 +2166,27 @@
       return `${d}-${m}-${y}`;
     }
 
+    function getStudentOpeningPaid(stu) {
+      const m = Math.max(0, Number(stu.openingPaidMonths) || 0);
+      return m * (Number(stu.monthlyFee) || 0);
+    }
+
+    function getStudentTotalPaid(stu) {
+      const ledgerSum = state.feePayments
+        .filter(p => p.studentId === stu.id)
+        .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      return getStudentOpeningPaid(stu) + ledgerSum;
+    }
+
+    function getStudentEffectivePaidMonths(stu) {
+      const fee = Number(stu.monthlyFee) || 0;
+      const openM = Math.max(0, Number(stu.openingPaidMonths) || 0);
+      const ledgerPayments = state.feePayments.filter(p => p.studentId === stu.id);
+      if (fee <= 0) return openM + ledgerPayments.length;
+      const ledgerSum = ledgerPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      return openM + (ledgerSum / fee);
+    }
+
     function computeStudentCycle(startDateStr) {
       const todayStr = getTodayStr(0);
       if (!startDateStr || startDateStr.length < 10) {
@@ -2227,6 +2252,7 @@
       document.getElementById('sf-phone').value = stu ? (stu.phone || '') : '';
       document.getElementById('sf-start').value = stu ? stu.startDate : getTodayStr(0);
       document.getElementById('sf-fee').value = stu ? stu.monthlyFee : '';
+      document.getElementById('sf-paid-months').value = stu ? (stu.openingPaidMonths || 0) : 0;
       document.getElementById('sf-notes').value = stu ? (stu.notes || '') : '';
       document.getElementById('stu-dp-file').value = '';
       tempStudentPhotoData = stu ? (stu.dp || '') : '';
@@ -2292,6 +2318,7 @@
         const phone = clean[4] || '';
         const startDate = normalizeImportedDate(clean[5]);
         const monthlyFee = Math.max(0, parseFloat((clean[6] || '0').replace(/[^0-9.]/g, '')) || 0);
+        const openingPaidMonths = Math.max(0, parseFloat((clean[7] || '0').replace(/[^0-9.]/g, '')) || 0);
         state.tuitionStudents.push({
           id: 'stu_' + Date.now() + '_' + idx,
           rollNo: 1,
@@ -2306,6 +2333,7 @@
           leftDate: '',
           startDate,
           monthlyFee,
+          openingPaidMonths,
           attendance: {}
         });
         added++;
@@ -2333,6 +2361,7 @@
         phone: document.getElementById('sf-phone').value.trim(),
         startDate: document.getElementById('sf-start').value || getTodayStr(0),
         monthlyFee: Math.max(0, Number(document.getElementById('sf-fee').value) || 0),
+        openingPaidMonths: Math.max(0, Number(document.getElementById('sf-paid-months').value) || 0),
         notes: document.getElementById('sf-notes').value.trim(),
         dp: tempStudentPhotoData
       };
@@ -2367,7 +2396,7 @@
       const pCount = Object.values(attMap).filter(v => v === 'P').length;
       const aCount = Object.values(attMap).filter(v => v === 'A').length;
       const payments = state.feePayments.filter(p => p.studentId === stu.id);
-      const paidSum = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const paidSum = getStudentTotalPaid(stu);
       const dueAmt = stu.active !== false ? Math.max(0, stu.monthlyFee * cyc.completedMonths - paidSum) : 0;
 
       // Current month 1..31 attendance strip
@@ -2445,6 +2474,17 @@
       saveState();
       renderWorkModule();
       showToast(`${stu.name} ko wapas Active List (Roll ${stu.rollNo}) me jod diya gaya!`);
+    }
+
+    function permanentlyDeleteStudent(stuId) {
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      const name = stu.name;
+      state.tuitionStudents = state.tuitionStudents.filter(s => s.id !== stuId);
+      reindexStudentRollNumbers();
+      saveState();
+      renderWorkModule();
+      showToast(`${name} ka profile permanently delete ho gaya (purani receipts ledger me safe hain).`, 'info');
     }
 
     function setStudentAttendance(stuId, status) {
@@ -2542,7 +2582,7 @@
     function printBulkDueList() {
       const dueRows = state.tuitionStudents.filter(s => s.active !== false).map(s => {
         const cyc = computeStudentCycle(s.startDate);
-        const paid = state.feePayments.filter(p => p.studentId === s.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+        const paid = getStudentTotalPaid(s);
         const due = Math.max(0, s.monthlyFee * cyc.completedMonths - paid);
         return { ...s, cyc, paid, due };
       }).filter(r => r.due > 0);
@@ -2603,11 +2643,13 @@
           const pCount = Object.values(attMap).filter(v => v === 'P').length;
           const totalMarked = Object.values(attMap).filter(v => v === 'P' || v === 'A').length;
           const statusToday = attMap[attDate] || '';
-          const paidSum = state.feePayments.filter(p => p.studentId === stu.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+          const paidSum = getStudentTotalPaid(stu);
+          const effPaidMonths = getStudentEffectivePaidMonths(stu);
           const totalEarnedFee = stu.monthlyFee * cyc.completedMonths;
           const dueAmt = Math.max(0, totalEarnedFee - paidSum);
           const isPaidUp = cyc.completedMonths > 0 && dueAmt === 0;
           const hasUnpaidCompletedMonth = cyc.completedMonths > 0 && dueAmt > 0;
+          const unpaidMonthsCount = Math.max(0, Math.ceil(cyc.completedMonths - effPaidMonths));
           const firstCompletedEnd = addExactMonths(stu.startDate, 1);
 
           return `
@@ -2620,14 +2662,14 @@
                     <h4 class="font-display font-bold text-base underline decoration-sage-400/50">${escapeHtml(stu.name)}</h4>
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200">${escapeHtml(stu.cls)}</span>
                     ${isPaidUp ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">✓ PAID (${cyc.completedMonths} Mo)</span>` : ''}
-                    ${hasUnpaidCompletedMonth ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-terracotta-500 text-white">🔔 ${cyc.completedMonths} Month Pura (${formatDisplayDate(firstCompletedEnd)})</span>` : ''}
+                    ${hasUnpaidCompletedMonth ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-terracotta-500 text-white">🔔 ${unpaidMonthsCount} Month Due (Pura: ${formatDisplayDate(firstCompletedEnd)})</span>` : ''}
                     ${cyc.completedMonths === 0 ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-oatmeal-200 dark:bg-forest-950 text-slate-600 dark:text-sage-200">Running (Pura: ${formatDisplayDate(cyc.nextDueStr)})</span>` : ''}
                   </div>
                   <p class="text-xs text-slate-500 dark:text-sage-200/75 truncate">
                     ${stu.fatherName ? `S/o ${escapeHtml(stu.fatherName)} • ` : ''}Join: <strong>${formatDisplayDate(stu.startDate)}</strong> • Next Cycle: <strong>${formatDisplayDate(cyc.nextDueStr)}</strong> • Att: <strong>${pCount}/${totalMarked} P</strong>
                   </p>
                   <p class="text-xs font-semibold">
-                    Paid: <span class="px-2 py-0.5 rounded-md ${paidSum > 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold' : 'text-slate-500'}">₹${paidSum.toLocaleString('en-IN')}</span>
+                    Paid: <span class="px-2 py-0.5 rounded-md ${paidSum > 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold' : 'text-slate-500'}">₹${paidSum.toLocaleString('en-IN')} (${Number(effPaidMonths.toFixed(1))} mo)</span>
                     • Due (Completed Months): <span class="${dueAmt > 0 ? 'text-terracotta-600 font-bold' : 'text-emerald-700 dark:text-emerald-400'}">₹${dueAmt.toLocaleString('en-IN')}</span> (₹${stu.monthlyFee}/mo)
                   </p>
                 </div>
@@ -2664,9 +2706,10 @@
                   <p class="text-xs text-slate-500 mt-0.5">Father: ${escapeHtml(stu.fatherName || '-')} • Phone: ${escapeHtml(stu.phone || '-')} • Total Paid: ₹${paidSum.toLocaleString('en-IN')}</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <button onclick="openStudentDetailModal('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950">Profile</button>
                 <button onclick="restoreLeftStudent('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-sage-600 text-white">↩ Wapas Jodein</button>
+                <button onclick="permanentlyDeleteStudent('${stu.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">🗑️ Permanent Delete</button>
               </div>
             </div>
           `;
@@ -2700,24 +2743,27 @@
       const activeStudents = state.tuitionStudents.filter(s => s.active !== false);
       const leftStudents = state.tuitionStudents.filter(s => s.active === false);
       const classesTaken = items.filter(i => i.type === 'class' && i.done).length;
-      const feesCollected = state.feePayments.reduce((s, p) => s + (Number(p.amount) || 0), 0)
+      const currentMonthPrefix = getTodayStr(0).slice(0, 7);
+      const allTimeFeesCollected = state.feePayments.reduce((s, p) => s + (Number(p.amount) || 0), 0)
         + items.filter(i => i.type === 'fee' && i.done && !i.incomeLogged).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const feesCollected = state.feePayments.filter(p => (p.date || '').startsWith(currentMonthPrefix)).reduce((s, p) => s + (Number(p.amount) || 0), 0)
+        + items.filter(i => i.type === 'fee' && i.done && !i.incomeLogged && (i.date || '').startsWith(currentMonthPrefix)).reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const totalStudentDue = activeStudents.reduce((sum, s) => {
         const cyc = computeStudentCycle(s.startDate);
-        const paid = state.feePayments.filter(p => p.studentId === s.id).reduce((pSum, p) => pSum + (Number(p.amount) || 0), 0);
+        const paid = getStudentTotalPaid(s);
         return sum + Math.max(0, s.monthlyFee * cyc.completedMonths - paid);
       }, 0);
       const feesPending = totalStudentDue + items.filter(i => i.type === 'fee' && !i.done).reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const pendingAdmin = items.filter(i => (i.type === 'admin' || i.type === 'class') && !i.done).length;
       const projects = items.filter(i => i.type === 'project');
       const projectPct = projects.length ? Math.round((projects.filter(p => p.done).length / projects.length) * 100) : 0;
-      const dueCycles = activeStudents.filter(s => { const c = computeStudentCycle(s.startDate); const p = state.feePayments.filter(fp => fp.studentId === s.id).reduce((a, b) => a + (Number(b.amount) || 0), 0); return c.completedMonths > 0 && (s.monthlyFee * c.completedMonths - p) > 0; }).length;
+      const dueCycles = activeStudents.filter(s => { const c = computeStudentCycle(s.startDate); const p = getStudentTotalPaid(s); return c.completedMonths > 0 && (s.monthlyFee * c.completedMonths - p) > 0; }).length;
 
       document.getElementById('work-stat-students').textContent = activeStudents.length;
       document.getElementById('work-stat-due-cycles').textContent = `${leftStudents.length} Left • ${dueCycles} Month Pura (Due)`;
       document.getElementById('work-stat-classes').textContent = classesTaken;
       document.getElementById('work-stat-fees-collected').textContent = `₹${feesCollected.toLocaleString('en-IN')}`;
-      document.getElementById('work-stat-fees-pending').textContent = `₹${feesPending.toLocaleString('en-IN')} Pending`;
+      document.getElementById('work-stat-fees-pending').textContent = `All-Time: ₹${allTimeFeesCollected.toLocaleString('en-IN')} • ₹${feesPending.toLocaleString('en-IN')} Due`;
       document.getElementById('work-stat-pending').textContent = `${pendingAdmin} Pending Admin`;
       document.getElementById('work-stat-project').textContent = `${projectPct}%`;
 
