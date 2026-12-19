@@ -369,7 +369,8 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">+ New Student Profile</button>
-            <button onclick="openBulkImportModal()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📋 Bulk Import (Paste/CSV)</button>
+            <button onclick="openBulkImportModal()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📋 Import Students</button>
+            <button onclick="openAttImportModal()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📅 Import Month Att</button>
             <button onclick="exportAttendanceCSV()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">⬇ Sheet CSV</button>
             <button onclick="printBulkDueList()" class="touch-target px-3.5 py-2 rounded-2xl bg-terracotta-100 hover:bg-terracotta-500/20 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100 font-bold text-xs transition">🖨 Bulk Due Print</button>
           </div>
@@ -1060,6 +1061,46 @@
       <div class="flex justify-end gap-2 pt-3">
         <button type="button" onclick="closeBulkImportModal()" class="touch-target px-4 py-2 rounded-2xl text-xs font-bold text-slate-500">Cancel</button>
         <button type="button" onclick="processBulkStudentImport()" class="touch-target px-5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm">Import All Students</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3F: BULK MONTHLY ATTENDANCE IMPORT (DECEMBER / ANY MONTH FROM GOOGLE SHEET) -->
+  <div id="att-import-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-2xl w-full p-6 shadow-sanctuary-lg animate-view max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-lg">📅 Monthly Attendance Import (Google Sheet Paste)</h3>
+        <button onclick="closeAttImportModal()" class="p-2 rounded-xl text-slate-400 hover:bg-oatmeal-200 dark:hover:bg-sage-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-sage-200/75 mb-3 leading-relaxed">
+        Apni purani Google Sheet (jaise December 2026 Tuition Attendance Tracker) se <strong>Student Name</strong> aur aage ke <strong>Day 1 se 31 tak ke P/A columns</strong> copy karke neeche paste karein. Naam se match hokar sabhi dinon ki attendance apne aap save ho jayegi!
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Kaunsa Mahina Hai? (Month & Year)</label>
+          <input id="att-import-month" type="month" value="2026-12" class="touch-target w-full px-3.5 py-2 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Sheet Column Format</label>
+          <select id="att-import-format" class="touch-target w-full px-3.5 py-2 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-semibold">
+            <option value="name_first">Student Name, Day 1, Day 2, ... Day 31</option>
+            <option value="roll_name">Roll No, Student Name, Day 1, Day 2, ... Day 31</option>
+          </select>
+        </div>
+      </div>
+      <div class="p-3 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 text-[11px] text-sage-800 dark:text-sage-200 mb-3">
+        <strong>Tip:</strong> Google Sheet me row select karke Copy karein aur yahan Paste karein (ya CSV upload karein). Sirf <code>P</code> aur <code>A</code> save honge; khali cells ya Sunday skip ho jayenge.
+      </div>
+      <div class="mb-2.5">
+        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-oatmeal-200 dark:bg-forest-950 text-xs font-bold cursor-pointer">
+          <span>📂 Upload Attendance .CSV</span>
+          <input type="file" accept=".csv,.txt" onchange="handleAttCsvFile(event)" class="hidden" />
+        </label>
+      </div>
+      <textarea id="att-paste-area" rows="6" placeholder="Yahan Google Sheet se copy ki hui attendance rows paste karein...&#10;Arjun Kumar	P	P	P	P	P	P		P	P	P	P	P	P&#10;Aman Kumar	P	P	P	P	P	P		P	P	P	P	P	A" class="w-full p-3.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sage-600"></textarea>
+      <div class="flex justify-end gap-2 pt-3">
+        <button type="button" onclick="closeAttImportModal()" class="touch-target px-4 py-2 rounded-2xl text-xs font-bold text-slate-500">Cancel</button>
+        <button type="button" onclick="processBulkAttendanceImport()" class="touch-target px-5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm">Import Attendance</button>
       </div>
     </div>
   </div>
@@ -2283,6 +2324,86 @@
       document.getElementById('bulk-import-modal').classList.add('hidden');
     }
 
+    function openAttImportModal() {
+      document.getElementById('att-paste-area').value = '';
+      document.getElementById('att-import-month').value = getTodayStr(0).slice(0, 7);
+      document.getElementById('att-import-modal').classList.remove('hidden');
+    }
+
+    function closeAttImportModal() {
+      document.getElementById('att-import-modal').classList.add('hidden');
+    }
+
+    function handleAttCsvFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('att-paste-area').value = ev.target.result || '';
+      };
+      reader.readAsText(file);
+    }
+
+    function processBulkAttendanceImport() {
+      const raw = document.getElementById('att-paste-area').value;
+      const ym = document.getElementById('att-import-month').value || getTodayStr(0).slice(0, 7);
+      const fmt = document.getElementById('att-import-format').value;
+      if (!raw.trim()) { showToast('Pehle Google Sheet se attendance rows paste karein.', 'error'); return; }
+
+      const [yr, mo] = ym.split('-').map(Number);
+      const maxDays = new Date(yr, mo, 0).getDate();
+      const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+      let matchedStudents = 0;
+      let totalMarks = 0;
+
+      lines.forEach((line, idx) => {
+        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+        const clean = cols.map(c => c.replace(/^"|"$/g, '').trim());
+        const nameColIdx = fmt === 'roll_name' ? 1 : 0;
+        const daysStartIdx = fmt === 'roll_name' ? 2 : 1;
+        const rawName = (clean[nameColIdx] || '').trim();
+        if (!rawName) return;
+        if (idx === 0 && /student|name|total/i.test(rawName)) return;
+
+        const stu = state.tuitionStudents.find(s => s.name.trim().toLowerCase() === rawName.toLowerCase());
+        if (!stu) return;
+        if (!stu.attendance) stu.attendance = {};
+
+        let rowChanged = false;
+        for (let d = 1; d <= maxDays; d++) {
+          const cell = (clean[daysStartIdx + d - 1] || '').trim().toUpperCase();
+          if (cell === 'P' || cell === 'A') {
+            const dKey = `${ym}-${String(d).padStart(2, '0')}`;
+            stu.attendance[dKey] = cell;
+            totalMarks++;
+            rowChanged = true;
+          }
+        }
+        if (rowChanged) matchedStudents++;
+      });
+
+      if (matchedStudents > 0) {
+        saveState();
+        renderTuitionStudents();
+        closeAttImportModal();
+        showToast(`${matchedStudents} students ki ${totalMarks} attendance entries (${ym}) import ho gayin!`);
+      } else {
+        showToast('Koi student name match nahi hua—pehle Students import karein ya Column Format check karein.', 'error');
+      }
+    }
+
+    function cycleStudentDayAttendance(stuId, dKey) {
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      if (!stu.attendance) stu.attendance = {};
+      const cur = stu.attendance[dKey] || '';
+      stu.attendance[dKey] = cur === '' ? 'P' : cur === 'P' ? 'A' : '';
+      saveState();
+      renderTuitionStudents();
+      openStudentDetailModal(stuId);
+    }
+
+
     function normalizeImportedDate(raw) {
       const s = (raw || '').trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
@@ -2408,7 +2529,7 @@
         const dKey = `${ym}-${String(d).padStart(2, '0')}`;
         const st = attMap[dKey] || '-';
         const cls = st === 'P' ? 'bg-sage-600 text-white' : st === 'A' ? 'bg-rose-600 text-white' : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-500';
-        calCells += `<div class="p-1.5 rounded-lg text-center text-[10px] font-bold ${cls}">${d}<br>${st}</div>`;
+        calCells += `<button type="button" onclick="cycleStudentDayAttendance('${stu.id}','${dKey}')" title="Tap to toggle P / A / -" class="p-1.5 rounded-lg text-center text-[10px] font-bold transition hover:opacity-85 ${cls}">${d}<br>${st}</button>`;
       }
 
       const payRows = payments.length
@@ -2434,7 +2555,7 @@
           <div class="p-3 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/10"><span class="text-[11px] text-slate-500">Total Due</span><p class="font-bold text-sm text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</p></div>
         </div>
         <div>
-          <p class="text-xs font-bold mb-2">Is Mahine Ki Attendance (${ym})</p>
+          <p class="text-xs font-bold mb-2">Is Mahine Ki Attendance (${ym}) <span class="font-normal text-slate-400">(Tap date to toggle P/A)</span></p>
           <div class="grid grid-cols-7 gap-1.5">${calCells}</div>
         </div>
         <div>
