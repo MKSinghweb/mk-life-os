@@ -374,7 +374,10 @@
             </button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
-            <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-700 hover:bg-sage-800 text-white font-bold text-xs transition">+ New Student</button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-700 hover:bg-sage-800 text-white font-bold text-xs transition">+ New Student</button>
+              <button onclick="openMarksheetWindow()" class="touch-target px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">📊 Marksheet (<span id="marksheet-count-badge">0</span>)</button>
+            </div>
             <button onclick="toggleWorkToolsDrawer()" id="btn-work-tools-toggle" class="touch-target px-4 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 font-bold text-xs transition">⚙️ Import / CSV / Promote</button>
           </div>
           <div id="work-tools-drawer" class="hidden flex flex-wrap gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
@@ -1209,6 +1212,76 @@
     </div>
   </div>
 
+  <!-- WINDOW D: DEDICATED SUBJECT TEST MARKSHEET GENERATOR & BULK PRINT -->
+  <div id="marksheet-ledger-window" class="fixed inset-0 z-40 hidden bg-oatmeal-100 dark:bg-forest-950 overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-5xl mx-auto space-y-4 pb-16">
+      <div class="sticky top-0 z-10 bg-oatmeal-100/95 dark:bg-forest-950/95 backdrop-blur-md py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-oatmeal-300 dark:border-sage-900">
+        <div class="flex items-center gap-2">
+          <button onclick="closeMarksheetWindow()" class="px-3 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-900 text-xs font-bold">← Back</button>
+          <h3 class="font-display font-bold text-base sm:text-lg">📊 Test Marksheet Generator</h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportMarksheetCSV()" class="px-3.5 py-2 rounded-2xl bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200 text-xs font-bold">⬇ CSV</button>
+          <button onclick="printAllMarksheets()" class="px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold">🖨 Print All Marksheets</button>
+        </div>
+      </div>
+
+      <!-- Test Setup & Filter Card -->
+      <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Test / Exam Name</label>
+            <input id="ms-test-title" type="text" value="December Monthly Test" placeholder="e.g. Unit Test 1" class="touch-target w-full px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Subject</label>
+            <input id="ms-subject" type="text" value="Mathematics" placeholder="e.g. Math / Science / English" class="touch-target w-full px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Max Marks (Full Marks)</label>
+            <input id="ms-max-marks" type="number" min="1" value="50" onchange="renderMarksheetGrid()" class="touch-target w-full px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Test Date</label>
+            <input id="ms-date" type="date" onchange="renderMarksheetGrid()" class="touch-target w-full px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ms-saved-select" onchange="loadSavedMarksheet(this.value)" class="px-3 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+              <option value="">-- Saved Tests History --</option>
+            </select>
+            <input id="ms-search" type="text" oninput="renderMarksheetGrid()" placeholder="Search student / class..." class="px-3 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
+          </div>
+          <button onclick="saveCurrentMarksheetSnapshot()" class="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-bold">💾 Save Test Result</button>
+        </div>
+      </div>
+
+      <!-- Marks Entry Table (All Active Students) -->
+      <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 shadow-sanctuary overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-oatmeal-300 dark:border-sage-800 text-slate-500">
+              <th class="py-2 px-2">Roll</th>
+              <th class="py-2 px-2">Student</th>
+              <th class="py-2 px-2">Class</th>
+              <th class="py-2 px-2 w-24">Marks</th>
+              <th class="py-2 px-2">% / Grade</th>
+              <th class="py-2 px-2">Print</th>
+            </tr>
+          </thead>
+          <tbody id="marksheet-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Saved Tests List -->
+      <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 shadow-sanctuary">
+        <h4 class="font-display font-bold text-sm mb-2.5">Saved Test Records</h4>
+        <div id="marksheet-history-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 4: DATA & SYNC VAULT (BACKUP, RESTORE & CLOUD SYNC) -->
   <!-- ========================================================= -->
   <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1435,6 +1508,7 @@
         if (!Array.isArray(parsed.tuitionStudents)) parsed.tuitionStudents = [];
         if (!Array.isArray(parsed.feePayments)) parsed.feePayments = [];
         if (!Array.isArray(parsed.stationeryUdhar)) parsed.stationeryUdhar = [];
+        if (!Array.isArray(parsed.examMarksheets)) parsed.examMarksheets = [];
         return parsed;
       } catch {
         return getInitialSeedState();
@@ -2294,6 +2368,7 @@
     }
     function openStationeryWindow() {
       renderStationeryUdhar();
+      renderMarksheetGrid();
       pushModalHistoryState('stationery-window');
       document.getElementById('stationery-ledger-window').classList.remove('hidden');
     }
@@ -2901,6 +2976,7 @@
       const activeWinEl = document.getElementById('active-students-window');
       const leftWinEl = document.getElementById('left-students-window');
       const statWinEl = document.getElementById('stationery-ledger-window');
+      const msWinEl = document.getElementById('marksheet-ledger-window');
 
       if (formEl && !formEl.classList.contains('hidden')) formEl.classList.add('hidden');
       else if (feeEl && !feeEl.classList.contains('hidden')) feeEl.classList.add('hidden');
@@ -2908,6 +2984,7 @@
       else if (activeWinEl && !activeWinEl.classList.contains('hidden')) activeWinEl.classList.add('hidden');
       else if (leftWinEl && !leftWinEl.classList.contains('hidden')) leftWinEl.classList.add('hidden');
       else if (statWinEl && !statWinEl.classList.contains('hidden')) statWinEl.classList.add('hidden');
+      else if (msWinEl && !msWinEl.classList.contains('hidden')) msWinEl.classList.add('hidden');
       else if (bulkEl && !bulkEl.classList.contains('hidden')) bulkEl.classList.add('hidden');
       else if (attEl && !attEl.classList.contains('hidden')) attEl.classList.add('hidden');
       else if (promoEl && !promoEl.classList.contains('hidden')) promoEl.classList.add('hidden');
@@ -3359,6 +3436,293 @@
           </div>
         </div>
       `).join('');
+    }
+
+
+    function getMarksheetKey() {
+      const dt = document.getElementById('ms-date')?.value || getTodayStr(0);
+      const subj = (document.getElementById('ms-subject')?.value || 'General').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      return `${dt}__${subj}`;
+    }
+
+    function computeGrade(pct) {
+      if (pct >= 90) return 'A+';
+      if (pct >= 80) return 'A';
+      if (pct >= 70) return 'B';
+      if (pct >= 60) return 'C';
+      if (pct >= 33) return 'D';
+      return 'Fail';
+    }
+
+    function openMarksheetWindow() {
+      const dtEl = document.getElementById('ms-date');
+      if (dtEl && !dtEl.value) dtEl.value = getTodayStr(0);
+      renderMarksheetGrid();
+      pushModalHistoryState('marksheet-window');
+      document.getElementById('marksheet-ledger-window').classList.remove('hidden');
+    }
+
+    function closeMarksheetWindow() {
+      document.getElementById('marksheet-ledger-window').classList.add('hidden');
+    }
+
+    function updateStudentMark(stuId, val) {
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      if (!stu.examMarks) stu.examMarks = {};
+      const key = getMarksheetKey();
+      const trimmed = String(val).trim();
+      if (trimmed === '') {
+        delete stu.examMarks[key];
+      } else {
+        const num = Math.max(0, Number(trimmed));
+        stu.examMarks[key] = isNaN(num) ? 0 : num;
+      }
+      saveState();
+      renderMarksheetGrid();
+    }
+
+    function renderMarksheetGrid() {
+      const sheets = Array.isArray(state.examMarksheets) ? state.examMarksheets : [];
+      const badge = document.getElementById('marksheet-count-badge');
+      if (badge) badge.textContent = sheets.length;
+
+      const sel = document.getElementById('ms-saved-select');
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = `<option value="">-- Saved Tests History (${sheets.length}) --</option>`
+          + sheets.map(m => `<option value="${m.id}">${escapeHtml(m.date)} • ${escapeHtml(m.subject)} — ${escapeHtml(m.title)}</option>`).join('');
+        sel.value = cur;
+      }
+
+      const key = getMarksheetKey();
+      const maxMarks = Math.max(1, Number(document.getElementById('ms-max-marks')?.value) || 50);
+      const q = (document.getElementById('ms-search')?.value || '').trim().toLowerCase();
+      const activeStudents = state.tuitionStudents.filter(s => s.active !== false && (
+        !q || s.name.toLowerCase().includes(q) || (s.cls || '').toLowerCase().includes(q) || String(s.rollNo).includes(q)
+      ));
+
+      const tbody = document.getElementById('marksheet-table-body');
+      if (tbody) {
+        if (!activeStudents.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Koi active student nahi mila.</td></tr>`;
+        } else {
+          tbody.innerHTML = activeStudents.map(stu => {
+            const rawMark = stu.examMarks && stu.examMarks[key] !== undefined ? stu.examMarks[key] : '';
+            const numMark = rawMark === '' ? null : Number(rawMark);
+            const pct = numMark !== null ? Math.min(100, Math.round((numMark / maxMarks) * 100)) : null;
+            const grade = pct !== null ? computeGrade(pct) : '-';
+            return `
+              <tr class="border-b border-oatmeal-200 dark:border-sage-900">
+                <td class="py-2 px-2 font-bold">${stu.rollNo}</td>
+                <td class="py-2 px-2 font-semibold">${escapeHtml(stu.name)}</td>
+                <td class="py-2 px-2 text-slate-500">${escapeHtml(stu.cls || '-')}</td>
+                <td class="py-2 px-2">
+                  <input type="number" min="0" max="${maxMarks}" value="${rawMark}" placeholder="-" onchange="updateStudentMark('${stu.id}', this.value)" class="w-20 px-2.5 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+                </td>
+                <td class="py-2 px-2 font-bold">${pct !== null ? `${pct}% (${grade})` : '-'}</td>
+                <td class="py-2 px-2">
+                  <button onclick="printSingleMarksheet('${stu.id}')" class="px-2.5 py-1 rounded-lg bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold">Print</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      const histEl = document.getElementById('marksheet-history-list');
+      if (histEl) {
+        if (!sheets.length) {
+          histEl.innerHTML = `<p class="text-xs text-slate-400">Abhi koi test snapshot save nahi hai.</p>`;
+        } else {
+          histEl.innerHTML = sheets.map(m => `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 text-xs">
+              <div>
+                <strong>${escapeHtml(m.title)}</strong> • <span class="text-sage-700 dark:text-sage-300 font-bold">${escapeHtml(m.subject)}</span>
+                <div class="text-[11px] text-slate-400">${escapeHtml(m.date)} • Max: ${m.maxMarks} • Students: ${(m.rows || []).length}</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="loadSavedMarksheet('${m.id}')" class="px-2.5 py-1 rounded-lg bg-sage-100 dark:bg-sage-900 font-bold">Load</button>
+                <button onclick="printSnapshotMarksheets('${m.id}')" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white font-bold">Print All</button>
+                <button onclick="deleteSavedMarksheet('${m.id}')" class="px-2 py-1 text-rose-500">✕</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function saveCurrentMarksheetSnapshot() {
+      const title = (document.getElementById('ms-test-title')?.value || 'Subject Test').trim();
+      const subject = (document.getElementById('ms-subject')?.value || 'General').trim();
+      const maxMarks = Math.max(1, Number(document.getElementById('ms-max-marks')?.value) || 50);
+      const date = document.getElementById('ms-date')?.value || getTodayStr(0);
+      const key = getMarksheetKey();
+
+      const rows = state.tuitionStudents.filter(s => s.active !== false).map(stu => {
+        const raw = stu.examMarks && stu.examMarks[key] !== undefined ? stu.examMarks[key] : '';
+        const marks = raw === '' ? 0 : Number(raw);
+        const pct = Math.min(100, Math.round((marks / maxMarks) * 100));
+        return {
+          studentId: stu.id,
+          rollNo: stu.rollNo,
+          name: stu.name,
+          cls: stu.cls || '-',
+          fatherName: stu.fatherName || '-',
+          marks,
+          maxMarks,
+          pct,
+          grade: computeGrade(pct)
+        };
+      });
+
+      const snap = { id: 'ms_' + Date.now(), title, subject, maxMarks, date, rows };
+      state.examMarksheets.unshift(snap);
+      saveState();
+      renderMarksheetGrid();
+      showToast(`${title} (${subject}) ki marksheet save ho gayi!`);
+    }
+
+    function loadSavedMarksheet(id) {
+      if (!id) return;
+      const snap = state.examMarksheets.find(m => m.id === id);
+      if (!snap) return;
+      document.getElementById('ms-test-title').value = snap.title;
+      document.getElementById('ms-subject').value = snap.subject;
+      document.getElementById('ms-max-marks').value = snap.maxMarks;
+      document.getElementById('ms-date').value = snap.date;
+      const key = `${snap.date}__${snap.subject.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+      (snap.rows || []).forEach(r => {
+        const stu = state.tuitionStudents.find(s => s.id === r.studentId || s.name === r.name);
+        if (stu) {
+          if (!stu.examMarks) stu.examMarks = {};
+          stu.examMarks[key] = r.marks;
+        }
+      });
+      saveState();
+      renderMarksheetGrid();
+      showToast(`${snap.title} load ho gayi!`);
+    }
+
+    function deleteSavedMarksheet(id) {
+      state.examMarksheets = state.examMarksheets.filter(m => m.id !== id);
+      saveState();
+      renderMarksheetGrid();
+    }
+
+    function buildMarksheetPrintCards(title, subject, date, maxMarks, rows) {
+      return rows.map(r => `
+        <div style="page-break-inside:avoid;border:2px solid #2D4239;border-radius:14px;padding:16px 20px;margin-bottom:14px;font-family:Arial,sans-serif;background:#FAF9F6;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #4A6B5D;padding-bottom:8px;margin-bottom:10px;">
+            <div>
+              <div style="font-size:18px;font-weight:800;color:#2D4239;">MK Sir Tuition — Student Marksheet</div>
+              <div style="font-size:12px;color:#555;">${escapeHtml(title)} • Subject: <strong>${escapeHtml(subject)}</strong></div>
+            </div>
+            <div style="text-align:right;font-size:12px;">
+              <strong>Date:</strong> ${escapeHtml(formatDisplayDate(date))}<br>
+              <strong>Full Marks:</strong> ${maxMarks}
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px;margin-bottom:10px;">
+            <span><strong>Roll No:</strong> ${escapeHtml(r.rollNo)}</span>
+            <span><strong>Student:</strong> ${escapeHtml(r.name)}</span>
+            <span><strong>Class:</strong> ${escapeHtml(r.cls || '-')}</span>
+            <span><strong>Father:</strong> ${escapeHtml(r.fatherName || '-')}</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+              <tr style="background:#4A6B5D;color:#fff;">
+                <th style="padding:7px;border:1px solid #2D4239;text-align:left;">Subject</th>
+                <th style="padding:7px;border:1px solid #2D4239;text-align:center;">Marks Obtained</th>
+                <th style="padding:7px;border:1px solid #2D4239;text-align:center;">Max Marks</th>
+                <th style="padding:7px;border:1px solid #2D4239;text-align:center;">Percentage</th>
+                <th style="padding:7px;border:1px solid #2D4239;text-align:center;">Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:8px;border:1px solid #ccc;">${escapeHtml(subject)}</td>
+                <td style="padding:8px;border:1px solid #ccc;text-align:center;"><strong>${r.marks}</strong></td>
+                <td style="padding:8px;border:1px solid #ccc;text-align:center;">${maxMarks}</td>
+                <td style="padding:8px;border:1px solid #ccc;text-align:center;">${r.pct}%</td>
+                <td style="padding:8px;border:1px solid #ccc;text-align:center;"><strong>${escapeHtml(r.grade)}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `).join('');
+    }
+
+    function openMarksheetPrintWindow(cardsHtml, docTitle) {
+      const w = window.open('', '_blank');
+      if (!w) { showToast('Popup allow karein marksheet print ke liye.', 'error'); return; }
+      w.document.write(`<html><head><title>${escapeHtml(docTitle)}</title></head><body style="padding:16px;">${cardsHtml}<script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    function printSingleMarksheet(stuId) {
+      const stu = state.tuitionStudents.find(s => s.id === stuId);
+      if (!stu) return;
+      const title = (document.getElementById('ms-test-title')?.value || 'Subject Test').trim();
+      const subject = (document.getElementById('ms-subject')?.value || 'General').trim();
+      const maxMarks = Math.max(1, Number(document.getElementById('ms-max-marks')?.value) || 50);
+      const date = document.getElementById('ms-date')?.value || getTodayStr(0);
+      const key = getMarksheetKey();
+      const raw = stu.examMarks && stu.examMarks[key] !== undefined ? stu.examMarks[key] : 0;
+      const marks = Number(raw) || 0;
+      const pct = Math.min(100, Math.round((marks / maxMarks) * 100));
+      const cards = buildMarksheetPrintCards(title, subject, date, maxMarks, [{
+        rollNo: stu.rollNo, name: stu.name, cls: stu.cls, fatherName: stu.fatherName, marks, pct, grade: computeGrade(pct)
+      }]);
+      openMarksheetPrintWindow(cards, `${stu.name} Marksheet`);
+    }
+
+    function printAllMarksheets() {
+      const title = (document.getElementById('ms-test-title')?.value || 'Subject Test').trim();
+      const subject = (document.getElementById('ms-subject')?.value || 'General').trim();
+      const maxMarks = Math.max(1, Number(document.getElementById('ms-max-marks')?.value) || 50);
+      const date = document.getElementById('ms-date')?.value || getTodayStr(0);
+      const key = getMarksheetKey();
+      const rows = state.tuitionStudents.filter(s => s.active !== false).map(stu => {
+        const raw = stu.examMarks && stu.examMarks[key] !== undefined ? stu.examMarks[key] : 0;
+        const marks = Number(raw) || 0;
+        const pct = Math.min(100, Math.round((marks / maxMarks) * 100));
+        return { rollNo: stu.rollNo, name: stu.name, cls: stu.cls, fatherName: stu.fatherName, marks, pct, grade: computeGrade(pct) };
+      });
+      if (!rows.length) { showToast('Print karne ke liye koi student nahi hai.', 'info'); return; }
+      openMarksheetPrintWindow(buildMarksheetPrintCards(title, subject, date, maxMarks, rows), `${title} - All Marksheets`);
+    }
+
+    function printSnapshotMarksheets(snapId) {
+      const snap = state.examMarksheets.find(m => m.id === snapId);
+      if (!snap) return;
+      openMarksheetPrintWindow(buildMarksheetPrintCards(snap.title, snap.subject, snap.date, snap.maxMarks, snap.rows || []), `${snap.title} Marksheets`);
+    }
+
+    function exportMarksheetCSV() {
+      const title = (document.getElementById('ms-test-title')?.value || 'Subject Test').trim();
+      const subject = (document.getElementById('ms-subject')?.value || 'General').trim();
+      const maxMarks = Math.max(1, Number(document.getElementById('ms-max-marks')?.value) || 50);
+      const date = document.getElementById('ms-date')?.value || getTodayStr(0);
+      const key = getMarksheetKey();
+      const header = ['Roll No', 'Student Name', 'Class', 'Test', 'Subject', 'Date', 'Marks', 'Max Marks', 'Percentage', 'Grade'].join(',');
+      const rows = state.tuitionStudents.filter(s => s.active !== false).map(stu => {
+        const raw = stu.examMarks && stu.examMarks[key] !== undefined ? stu.examMarks[key] : 0;
+        const marks = Number(raw) || 0;
+        const pct = Math.min(100, Math.round((marks / maxMarks) * 100));
+        return [stu.rollNo, stu.name, stu.cls || '-', title, subject, date, marks, maxMarks, pct + '%', computeGrade(pct)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const blob = new Blob([[header, ...rows].join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Marksheet_${subject}_${date}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Marksheet CSV download ho gayi!');
     }
 
     function renderWorkModule() {
