@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS (Sanctuary Edition)</title>
+  <title>MK Sir — Personal Life OS v19</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -93,6 +93,10 @@
   </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#4A6B5D">
+  <!-- Firebase Compat SDKs (Offline Persistence + Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="antialiased selection:bg-sage-600 selection:text-white pb-28 lg:pb-10">
 
@@ -115,6 +119,9 @@
             <span id="network-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 dark:bg-sage-900/80 dark:text-sage-200 border border-sage-200 dark:border-sage-800">
               <span class="w-1.5 h-1.5 rounded-full bg-sage-600"></span> Offline Sanctuary
             </span>
+            <button onclick="openSyncModal()" id="header-auth-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition">
+              <span>🔒 Local Only</span>
+            </button>
           </div>
           <p id="header-date-energy" class="text-xs text-slate-500 dark:text-sage-200/70 truncate">Munna Kumar • Calm & Systematic Flow</p>
         </div>
@@ -621,6 +628,41 @@
             </div>
           </div>
         </div>
+        <!-- Personal Udhar / Lenden Ledger (Diya / Liya) -->
+        <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg">🤝 Personal Udhar / Lenden Ledger</h3>
+              <p class="text-xs text-slate-500 dark:text-sage-200/70">Kisi ko udhar diya ho ya kisi se liya ho—alag hisab aur 1-tap settle.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+              <span id="udhar-total-receive" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">Lena Hai: ₹0</span>
+              <span id="udhar-total-pay" class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300">Dena Hai: ₹0</span>
+            </div>
+          </div>
+
+          <form onsubmit="addPersonalUdhar(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4">
+            <select id="udhar-type-input" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs sm:text-sm font-bold">
+              <option value="given">📤 Udhar Diya (Lena Hai)</option>
+              <option value="taken">📥 Udhar Liya (Dena Hai)</option>
+            </select>
+            <input id="udhar-person-input" type="text" required placeholder="Person Name (e.g. Rahul)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <input id="udhar-amount-input" type="number" required min="1" placeholder="Amount (₹)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <input id="udhar-note-input" type="text" placeholder="Reason / Return Date (Optional)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <button type="submit" class="touch-target px-4 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm transition">
+              + Save Lenden
+            </button>
+          </form>
+
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" onclick="setUdharFilter('pending')" id="ufilt-pending" class="px-3 py-1 rounded-xl text-xs font-bold bg-sage-600 text-white">Pending</button>
+            <button type="button" onclick="setUdharFilter('settled')" id="ufilt-settled" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Settled</button>
+            <button type="button" onclick="setUdharFilter('all')" id="ufilt-all" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Sabhi</button>
+          </div>
+
+          <div id="personal-udhar-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
       </section>
 
       <!-- ========================================================= -->
@@ -1282,38 +1324,68 @@
     </div>
   </div>
 
-  <!-- MODAL 4: DATA & SYNC VAULT (BACKUP, RESTORE & CLOUD SYNC) -->
+  <!-- MODAL 4: DATA & SYNC VAULT (FIREBASE AUTH users/{uid} + BACKUP) -->
   <!-- ========================================================= -->
   <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-lg w-full p-6 shadow-sanctuary-lg animate-view max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display font-bold text-lg">☁️ Data & Sync Vault</h3>
+        <h3 class="font-display font-bold text-lg">☁️ Cloud Sync & Backup Vault</h3>
         <button onclick="closeSyncModal()" class="p-2 rounded-xl text-slate-400 hover:bg-oatmeal-200 dark:hover:bg-sage-800">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-sage-200/75 mb-4 leading-relaxed">
-        Aapka saara data device ke <strong>Offline LocalStorage</strong> me turant save hota hai. Apne Galaxy Tab S6 Lite, Galaxy A34 aur Windows Laptop ke beech sync karne ke liye JSON Export/Import ya Cloud URL use karein.
-      </p>
 
-      <div class="grid grid-cols-2 gap-3 mb-4">
-        <button onclick="exportBackupJSON()" class="touch-target py-2.5 px-4 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-          <span>⬇ Export .JSON Backup</span>
-        </button>
-        <label class="touch-target py-2.5 px-4 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-          <span>⬆ Import .JSON File</span>
-          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-        </label>
-      </div>
+      <!-- Layer 1: Firebase Auth + Firestore users/{uid} Isolation -->
+      <div class="p-4 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sage-800 dark:text-sage-200">🔐 Mk-life-os Account Sync</span>
+          <span id="fb-sync-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-forest-900 text-slate-600 dark:text-sage-200">Not Signed In</span>
+        </div>
 
-      <div class="p-4 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300/80 dark:border-sage-800 mb-4">
-        <label class="block text-xs font-bold text-slate-700 dark:text-sage-200 mb-1.5">Optional Live Cloud Sync URL (Firebase Realtime DB / Google Apps Script)</label>
-        <input id="cloud-sync-url" type="url" placeholder="https://your-project.firebaseio.com/mksir-os.json" class="touch-target w-full px-3.5 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs mb-2.5" />
-        <div class="flex gap-2">
-          <button onclick="saveCloudSyncUrl()" class="touch-target px-4 py-2 rounded-xl bg-sage-600 text-white font-bold text-xs">Save URL</button>
-          <button onclick="triggerManualCloudSync()" class="touch-target px-4 py-2 rounded-xl bg-sage-100 text-sage-800 font-bold text-xs">Sync Now</button>
+        <!-- Signed-Out Login / Signup Form -->
+        <div id="fb-auth-logged-out" class="space-y-2.5">
+          <p class="text-[11px] text-slate-600 dark:text-sage-200/80">Apne Email & Password se login karein taaki aapke sabhi devices par data <code>users/{uid}</code> me isolated aur safe rahe.</p>
+          <input id="fb-email-input" type="email" placeholder="Your Email ID (e.g. name@gmail.com)" class="touch-target w-full px-3.5 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs font-medium" />
+          <input id="fb-pass-input" type="password" placeholder="Password (min 6 characters)" class="touch-target w-full px-3.5 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs font-medium" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="firebaseSignIn()" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">Sign In (Login)</button>
+            <button type="button" onclick="firebaseSignUp()" class="touch-target py-2.5 px-3 rounded-xl bg-oatmeal-200 hover:bg-oatmeal-300 dark:bg-forest-900 text-slate-800 dark:text-sage-100 font-bold text-xs">Create Account</button>
+          </div>
+        </div>
+
+        <!-- Signed-In Sync Controls -->
+        <div id="fb-auth-logged-in" class="hidden space-y-2.5">
+          <div class="text-xs bg-white/80 dark:bg-forest-900 p-2.5 rounded-xl border border-sage-200 dark:border-sage-800">
+            <p class="font-bold text-sage-800 dark:text-sage-100 truncate" id="fb-user-email-label">-</p>
+            <p class="text-[10px] text-slate-500 font-mono truncate" id="fb-user-uid-label">UID: -</p>
+            <p class="text-[11px] text-slate-500 mt-0.5" id="fb-last-sync-label">Last Cloud Sync: Not synced yet</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="pushStateToFirestore(true)" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">⬆ Push to Cloud</button>
+            <button type="button" onclick="pullStateFromFirestore(true)" class="touch-target py-2.5 px-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs">⬇ Pull from Cloud</button>
+          </div>
+          <button type="button" onclick="firebaseSignOutUser()" class="w-full py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px]">Sign Out</button>
         </div>
       </div>
 
-      <div class="pt-3.5 border-t border-oatmeal-200 dark:border-sage-800 flex flex-wrap items-center justify-between gap-2">
+      <!-- Layer 2 & 3: Local JSON Snapshot (Replace or Safe Merge) -->
+      <div class="p-4 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300/80 dark:border-sage-800 mb-4 space-y-2.5">
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-sage-200">💾 Google Drive / Offline .JSON Snapshot</span>
+        <p class="text-[11px] text-slate-500 dark:text-sage-200/75">Har Sunday <strong>Export .JSON</strong> karke Google Drive me rakhein. Import ke liye <strong>Safe Merge</strong> (duplicate skip) ya Full Restore chunein.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="exportBackupJSON()" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs flex items-center justify-center gap-1">
+            <span>⬇ Export JSON</span>
+          </button>
+          <label class="touch-target py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer">
+            <span>🔀 Safe Merge</span>
+            <input type="file" accept=".json" onchange="importBackupJSON(event, true)" class="hidden" />
+          </label>
+          <label class="touch-target py-2.5 px-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer">
+            <span>⬆ Full Restore</span>
+            <input type="file" accept=".json" onchange="importBackupJSON(event, false)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-oatmeal-200 dark:border-sage-800 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs text-slate-500">Fresh start ya Demo Data:</span>
         <div class="flex gap-2">
           <button onclick="resetToCleanEmpty()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs">Clear All (Fresh)</button>
@@ -1509,6 +1581,7 @@
         if (!Array.isArray(parsed.feePayments)) parsed.feePayments = [];
         if (!Array.isArray(parsed.stationeryUdhar)) parsed.stationeryUdhar = [];
         if (!Array.isArray(parsed.examMarksheets)) parsed.examMarksheets = [];
+        if (!Array.isArray(parsed.personalUdhar)) parsed.personalUdhar = [];
         return parsed;
       } catch {
         return getInitialSeedState();
@@ -1518,8 +1591,9 @@
     function saveState() {
       try {
         updateTodayConsistencyLevel();
+        state._updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        autoBackgroundCloudSync();
+        scheduleDebouncedCloudPush();
       } catch {
         showToast('Storage limit reached! Export JSON backup.', 'error');
       }
@@ -4063,7 +4137,401 @@
       }
     }
 
+
+    // =========================================================
+    // PERSONAL UDHAR / LENDEN LEDGER (HISAB ₹ MODULE)
+    // =========================================================
+    let udharFilter = 'pending';
+
+    function setUdharFilter(f) {
+      udharFilter = f;
+      ['pending', 'settled', 'all'].forEach(k => {
+        const btn = document.getElementById('ufilt-' + k);
+        if (!btn) return;
+        btn.className = k === f
+          ? 'px-3 py-1 rounded-xl text-xs font-bold bg-sage-600 text-white'
+          : 'px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200';
+      });
+      renderPersonalUdhar();
+    }
+
+    function addPersonalUdhar(e) {
+      e.preventDefault();
+      const type = document.getElementById('udhar-type-input').value; // 'given' or 'taken'
+      const person = document.getElementById('udhar-person-input').value.trim();
+      const amount = Math.max(1, Number(document.getElementById('udhar-amount-input').value) || 0);
+      const note = document.getElementById('udhar-note-input').value.trim();
+      if (!person || !amount) return;
+
+      const today = getTodayStr(0);
+      if (!Array.isArray(state.personalUdhar)) state.personalUdhar = [];
+      state.personalUdhar.unshift({
+        id: 'ud_' + Date.now(),
+        type,
+        person,
+        amount,
+        note,
+        date: today,
+        settled: false,
+        settledDate: ''
+      });
+
+      // Reflect cash flow in Hisab transactions
+      state.transactions.unshift({
+        id: 'f_ud_' + Date.now(),
+        desc: type === 'given' ? `Udhar Diya: ${person}${note ? ' (' + note + ')' : ''}` : `Udhar Liya: ${person}${note ? ' (' + note + ')' : ''}`,
+        amount,
+        category: type === 'given' ? 'Udhar Diya' : 'Udhar Liya',
+        type: type === 'given' ? 'expense' : 'income',
+        date: today
+      });
+
+      document.getElementById('udhar-person-input').value = '';
+      document.getElementById('udhar-amount-input').value = '';
+      document.getElementById('udhar-note-input').value = '';
+      saveState();
+      renderFinanceModule();
+      showToast(type === 'given' ? `${person} ko ₹${amount} udhar diya record ho gaya!` : `${person} se ₹${amount} udhar liya record ho gaya!`);
+    }
+
+    function settlePersonalUdhar(id) {
+      const rec = (state.personalUdhar || []).find(u => u.id === id);
+      if (!rec || rec.settled) return;
+      rec.settled = true;
+      rec.settledDate = getTodayStr(0);
+
+      // Reverse cash flow in Hisab transactions upon settlement
+      state.transactions.unshift({
+        id: 'f_uds_' + Date.now(),
+        desc: rec.type === 'given' ? `Udhar Wapas Mila: ${rec.person}` : `Udhar Chukaya: ${rec.person}`,
+        amount: rec.amount,
+        category: rec.type === 'given' ? 'Udhar Wapas Mila' : 'Udhar Chukaya',
+        type: rec.type === 'given' ? 'income' : 'expense',
+        date: rec.settledDate
+      });
+
+      saveState();
+      renderFinanceModule();
+      showToast(rec.type === 'given' ? `${rec.person} se ₹${rec.amount} wapas mil gaya!` : `${rec.person} ka ₹${rec.amount} chuka diya gaya!`);
+    }
+
+    function deletePersonalUdhar(id) {
+      state.personalUdhar = (state.personalUdhar || []).filter(u => u.id !== id);
+      saveState();
+      renderFinanceModule();
+    }
+
+    function renderPersonalUdhar() {
+      const arr = Array.isArray(state.personalUdhar) ? state.personalUdhar : [];
+      const toReceive = arr.filter(u => !u.settled && u.type === 'given').reduce((s, u) => s + (Number(u.amount) || 0), 0);
+      const toPay = arr.filter(u => !u.settled && u.type === 'taken').reduce((s, u) => s + (Number(u.amount) || 0), 0);
+
+      const recEl = document.getElementById('udhar-total-receive');
+      const payEl = document.getElementById('udhar-total-pay');
+      if (recEl) recEl.textContent = `Lena Hai: ₹${toReceive.toLocaleString('en-IN')}`;
+      if (payEl) payEl.textContent = `Dena Hai: ₹${toPay.toLocaleString('en-IN')}`;
+
+      const listEl = document.getElementById('personal-udhar-list');
+      if (!listEl) return;
+      const filtered = arr.filter(u => {
+        if (udharFilter === 'pending') return !u.settled;
+        if (udharFilter === 'settled') return !!u.settled;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-2 text-center">Is filter me koi udhar/lenden record nahi hai.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(u => {
+        const isGiven = u.type === 'given';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-oatmeal-100/80 dark:bg-forest-950/80 border ${u.settled ? 'border-oatmeal-200 dark:border-sage-900' : isGiven ? 'border-emerald-500/35' : 'border-rose-500/35'} text-xs">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${isGiven ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300'}">${isGiven ? '📤 Lena Hai' : '📥 Dena Hai'}</span>
+                <strong class="text-sm">${escapeHtml(u.person)}</strong>
+                ${u.settled ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sage-600 text-white">✓ Settled (${escapeHtml(u.settledDate || '')})</span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Date: ${formatDisplayDate(u.date)}${u.note ? ' • ' + escapeHtml(u.note) : ''}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-sm ${isGiven ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600'}">₹${Number(u.amount).toLocaleString('en-IN')}</span>
+              ${!u.settled ? `<button type="button" onclick="settlePersonalUdhar('${u.id}')" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-[11px]">${isGiven ? 'Wapas Mila ✓' : 'Chuka Diya ✓'}</button>` : ''}
+              <button type="button" onclick="deletePersonalUdhar('${u.id}')" class="text-slate-400 hover:text-rose-500 px-1">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // FIREBASE AUTH + FIRESTORE users/{uid} ISOLATED SYNC
+    // =========================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBQrxoNZyzJLwdd8fmJ9Bos82ow876C9Oo",
+      authDomain: "mk-life-os.firebaseapp.com",
+      projectId: "mk-life-os",
+      storageBucket: "mk-life-os.firebasestorage.app",
+      messagingSenderId: "593987232929",
+      appId: "1:593987232929:web:db329ed8e9143853637ce0"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentFbUser = null;
+    let cloudSyncDebounceTimer = null;
+
+    function initFirebaseSanctuary() {
+      try {
+        if (typeof firebase === 'undefined') return;
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+        fbAuth.onAuthStateChanged(async (user) => {
+          currentFbUser = user || null;
+          updateAuthUI();
+          if (user && navigator.onLine) {
+            await pullStateFromFirestore(false);
+          }
+        });
+      } catch (err) {
+        console.warn('Firebase init deferred:', err);
+      }
+    }
+
+    function updateAuthUI() {
+      const pill = document.getElementById('header-auth-pill');
+      const statusPill = document.getElementById('fb-sync-status-pill');
+      const loggedOutBox = document.getElementById('fb-auth-logged-out');
+      const loggedInBox = document.getElementById('fb-auth-logged-in');
+
+      if (currentFbUser) {
+        if (pill) {
+          pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-500/30 hover:opacity-90 transition';
+          pill.innerHTML = `<span>☁️ Synced</span>`;
+        }
+        if (statusPill) {
+          statusPill.textContent = 'Connected';
+          statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white';
+        }
+        if (loggedOutBox) loggedOutBox.classList.add('hidden');
+        if (loggedInBox) loggedInBox.classList.remove('hidden');
+        const emailLbl = document.getElementById('fb-user-email-label');
+        const uidLbl = document.getElementById('fb-user-uid-label');
+        const lastSyncLbl = document.getElementById('fb-last-sync-label');
+        if (emailLbl) emailLbl.textContent = currentFbUser.email || 'Signed In User';
+        if (uidLbl) uidLbl.textContent = `UID: ${currentFbUser.uid}`;
+        const savedSync = localStorage.getItem('mk_sir_last_cloud_sync') || 'Not synced yet';
+        if (lastSyncLbl) lastSyncLbl.textContent = `Last Cloud Sync: ${savedSync}`;
+      } else {
+        if (pill) {
+          pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition';
+          pill.innerHTML = `<span>🔒 Local Only</span>`;
+        }
+        if (statusPill) {
+          statusPill.textContent = 'Not Signed In';
+          statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-forest-900 text-slate-600 dark:text-sage-200';
+        }
+        if (loggedOutBox) loggedOutBox.classList.remove('hidden');
+        if (loggedInBox) loggedInBox.classList.add('hidden');
+      }
+    }
+
+    async function firebaseSignIn() {
+      if (!fbAuth) { showToast('Internet connect karke page refresh karein.', 'error'); return; }
+      const email = document.getElementById('fb-email-input').value.trim();
+      const pass = document.getElementById('fb-pass-input').value;
+      if (!email || !pass) { showToast('Email aur Password dono likhein.', 'error'); return; }
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, pass);
+        showToast('Login successful! Cloud se data check ho raha hai...');
+      } catch (err) {
+        showToast('Login failed: ' + (err.message || 'Check email/password'), 'error');
+      }
+    }
+
+    async function firebaseSignUp() {
+      if (!fbAuth) { showToast('Internet connect karke page refresh karein.', 'error'); return; }
+      const email = document.getElementById('fb-email-input').value.trim();
+      const pass = document.getElementById('fb-pass-input').value;
+      if (!email || pass.length < 6) { showToast('Valid Email aur kam se kam 6 digit password rakhein.', 'error'); return; }
+      try {
+        await fbAuth.createUserWithEmailAndPassword(email, pass);
+        await pushStateToFirestore(true);
+        showToast('Account ban gaya aur current data cloud par save ho gaya!');
+      } catch (err) {
+        showToast('Signup error: ' + (err.message || 'Try again'), 'error');
+      }
+    }
+
+    async function firebaseSignOutUser() {
+      if (!fbAuth) return;
+      await fbAuth.signOut();
+      showToast('Signed out (Local offline data safe hai).', 'info');
+    }
+
+    function scheduleDebouncedCloudPush() {
+      if (!currentFbUser || !fbDb || !navigator.onLine) return;
+      clearTimeout(cloudSyncDebounceTimer);
+      cloudSyncDebounceTimer = setTimeout(() => {
+        pushStateToFirestore(false);
+      }, 15000);
+    }
+
+    async function pushStateToFirestore(manual = false) {
+      if (!currentFbUser || !fbDb) {
+        if (manual) showToast('Pehle account me Sign In karein.', 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (manual) showToast('Abhi offline hain — online hote hi sync ho jayega.', 'info');
+        return;
+      }
+      try {
+        const nowIso = new Date().toISOString();
+        state._updatedAt = nowIso;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const docRef = fbDb.collection('users').doc(currentFbUser.uid).collection('lifeOsState').doc('main');
+        await docRef.set({
+          payload: JSON.stringify(state),
+          updatedAt: nowIso,
+          appVersion: 'v19'
+        }, { merge: true });
+
+        const stamp = new Date().toLocaleString('en-IN');
+        localStorage.setItem('mk_sir_last_cloud_sync', stamp);
+        updateAuthUI();
+        if (manual) showToast('Cloud par data successfully push ho gaya!');
+      } catch (err) {
+        if (manual) showToast('Cloud push error: ' + (err.message || 'Check Firestore rules'), 'error');
+      }
+    }
+
+    async function pullStateFromFirestore(manual = false) {
+      if (!currentFbUser || !fbDb) {
+        if (manual) showToast('Pehle account me Sign In karein.', 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (manual) showToast('Abhi offline hain.', 'info');
+        return;
+      }
+      try {
+        const docRef = fbDb.collection('users').doc(currentFbUser.uid).collection('lifeOsState').doc('main');
+        const snap = await docRef.get();
+        if (!snap.exists) {
+          // First time cloud setup: upload local data to cloud
+          await pushStateToFirestore(false);
+          if (manual) showToast('Cloud par pehla snapshot upload ho gaya!');
+          return;
+        }
+        const data = snap.data();
+        const remoteState = JSON.parse(data.payload || '{}');
+        if (!remoteState || !remoteState.routineTasks) return;
+
+        const localTs = state._updatedAt || '';
+        const remoteTs = data.updatedAt || remoteState._updatedAt || '';
+
+        if (manual || !localTs || remoteTs > localTs) {
+          state = mergeStatesSafely(state, remoteState, true);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          const stamp = new Date().toLocaleString('en-IN');
+          localStorage.setItem('mk_sir_last_cloud_sync', stamp);
+          updateAuthUI();
+          if (manual) showToast('Cloud se latest data pull & merge ho gaya!');
+        } else if (localTs > remoteTs) {
+          await pushStateToFirestore(false);
+        }
+      } catch (err) {
+        if (manual) showToast('Cloud pull error: ' + (err.message || 'Check Firestore rules'), 'error');
+      }
+    }
+
+    function mergeById(baseArr, incomingArr) {
+      const map = new Map();
+      (Array.isArray(baseArr) ? baseArr : []).forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      (Array.isArray(incomingArr) ? incomingArr : []).forEach(item => {
+        if (item && item.id) {
+          const prev = map.get(item.id);
+          map.set(item.id, prev ? { ...prev, ...item } : item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeStatesSafely(localObj, incomingObj, preferIncoming = true) {
+      const primary = preferIncoming ? incomingObj : localObj;
+      const secondary = preferIncoming ? localObj : incomingObj;
+
+      // Merge tuitionStudents including attendance & examMarks maps
+      const stuMap = new Map();
+      (secondary.tuitionStudents || []).forEach(s => { if (s && s.id) stuMap.set(s.id, { ...s }); });
+      (primary.tuitionStudents || []).forEach(s => {
+        if (!s || !s.id) return;
+        const old = stuMap.get(s.id);
+        if (!old) {
+          stuMap.set(s.id, { ...s });
+        } else {
+          stuMap.set(s.id, {
+            ...old,
+            ...s,
+            dp: s.dp || old.dp || '',
+            attendance: { ...(old.attendance || {}), ...(s.attendance || {}) },
+            examMarks: { ...(old.examMarks || {}), ...(s.examMarks || {}) }
+          });
+        }
+      });
+
+      return {
+        ...secondary,
+        ...primary,
+        routineTasks: mergeById(secondary.routineTasks, primary.routineTasks),
+        workItems: mergeById(secondary.workItems, primary.workItems),
+        studyTopics: mergeById(secondary.studyTopics, primary.studyTopics),
+        weeklyTests: mergeById(secondary.weeklyTests, primary.weeklyTests),
+        transactions: mergeById(secondary.transactions, primary.transactions),
+        bills: mergeById(secondary.bills, primary.bills),
+        brainItems: mergeById(secondary.brainItems, primary.brainItems),
+        tuitionStudents: Array.from(stuMap.values()),
+        feePayments: mergeById(secondary.feePayments, primary.feePayments),
+        stationeryUdhar: mergeById(secondary.stationeryUdhar, primary.stationeryUdhar),
+        examMarksheets: mergeById(secondary.examMarksheets, primary.examMarksheets),
+        personalUdhar: mergeById(secondary.personalUdhar, primary.personalUdhar),
+        consistencyHistory: { ...(secondary.consistencyHistory || {}), ...(primary.consistencyHistory || {}) },
+        _updatedAt: new Date().toISOString()
+      };
+    }
+
+    function checkBackupReminder() {
+      try {
+        const lastBk = localStorage.getItem('mk_sir_last_backup_date') || '';
+        const today = getTodayStr(0);
+        const warnedToday = sessionStorage.getItem('mk_sir_bk_warned') || '';
+        if (warnedToday === today) return;
+        if (!lastBk) {
+          sessionStorage.setItem('mk_sir_bk_warned', today);
+          setTimeout(() => showToast('Reminder: Data safe rakhne ke liye Cloud Sign-In karein ya .JSON backup export karein.', 'info'), 2000);
+          return;
+        }
+        const daysAgo = Math.max(0, Math.floor((new Date() - new Date(lastBk + 'T00:00:00')) / 86400000));
+        if (daysAgo >= 3) {
+          sessionStorage.setItem('mk_sir_bk_warned', today);
+          setTimeout(() => showToast(`Backup Reminder: Last .JSON backup ${daysAgo} din pehle liya gaya tha!`, 'info'), 2000);
+        }
+      } catch {}
+    }
+
     function renderFinanceModule() {
+      renderPersonalUdhar();
       const txns = state.transactions;
       const income = txns.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
       const expense = txns.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
@@ -4371,14 +4839,15 @@
       const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
       const a = document.createElement('a');
       a.setAttribute('href', dataStr);
-      a.setAttribute('download', `MK_Sir_Sanctuary_OS_${getTodayStr(0)}.json`);
+      const hhmm = new Date().toTimeString().slice(0, 5).replace(':', '');
+      a.setAttribute('download', `MK_Sir_Sanctuary_OS_${getTodayStr(0)}_${hhmm}.json`);
       document.body.appendChild(a);
       a.click();
       a.remove();
       localStorage.setItem('mk_sir_last_backup_date', getTodayStr(0)); showToast('JSON Backup file download ho gayi!');
     }
 
-    function importBackupJSON(e) {
+    function importBackupJSON(e, mergeMode = false) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -4386,11 +4855,16 @@
         try {
           const imported = JSON.parse(ev.target.result);
           if (imported && imported.routineTasks) {
-            state = imported;
+            if (mergeMode) {
+              state = mergeStatesSafely(state, imported, true);
+              showToast('Safe Merge complete! Duplicates skip & records combine ho gaye.');
+            } else {
+              state = imported;
+              showToast('Full Backup successfully restore ho gaya!');
+            }
             saveState();
             renderAll();
             closeSyncModal();
-            showToast('Backup successfully restore ho gaya!');
           } else {
             showToast('Invalid backup file!', 'error');
           }
@@ -4399,6 +4873,7 @@
         }
       };
       reader.readAsText(file);
+      e.target.value = '';
     }
 
     function saveCloudSyncUrl() {
@@ -4453,7 +4928,10 @@
         bills: [],
         brainItems: [],
         tuitionStudents: [],
-        feePayments: []
+        feePayments: [],
+        stationeryUdhar: [],
+        examMarksheets: [],
+        personalUdhar: []
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateNetworkAndClock();
@@ -4503,6 +4981,8 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
+      initFirebaseSanctuary();
+      checkBackupReminder();
       updateNetworkAndClock();
       setInterval(() => {
         updateNetworkAndClock();
