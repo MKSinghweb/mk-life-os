@@ -336,57 +336,62 @@
       <!-- ========================================================= -->
       <!-- MODULE 2: UNIFIED WORK, TEACHING & ADMIN HUB              -->
       <section id="view-work" class="tab-view hidden animate-view space-y-6">
-        <!-- Auto-Rollup Live Metrics Strip -->
+        <!-- Auto-Rollup Live Metrics Strip (Tuition-Focused) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
+          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary">
             <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Active Students</span>
-            <p id="work-stat-students" class="font-display font-extrabold text-2xl sm:text-3xl text-sage-700 dark:text-sage-200 mt-1.5">0</p>
-            <span id="work-stat-due-cycles" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">0 Left • 0 Due Soon</span>
+            <p id="work-stat-students" class="font-display font-extrabold text-2xl sm:text-3xl text-sage-700 dark:text-sage-200 mt-1">0</p>
+            <span id="work-stat-due-cycles" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">0 Left • 0 Due</span>
           </div>
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
-            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Tuition Fees (This Month)</span>
-            <p id="work-stat-fees-collected" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-700 dark:text-emerald-400 mt-1.5">₹0</p>
-            <span id="work-stat-fees-pending" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">All-Time: ₹0 • ₹0 Pending</span>
+          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary">
+            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Fees Collected</span>
+            <p id="work-stat-fees-collected" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-700 dark:text-emerald-400 mt-1">₹0</p>
+            <span id="work-stat-fees-pending" class="text-[11px] text-terracotta-600 dark:text-terracotta-100 font-medium">All-Time: ₹0</span>
           </div>
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
-            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Classes Taken (Month)</span>
-            <p id="work-stat-classes" class="font-display font-extrabold text-2xl sm:text-3xl text-sage-700 dark:text-sage-200 mt-1.5">0</p>
-            <span id="work-stat-pending" class="text-[11px] text-slate-500 font-medium">0 Pending Admin</span>
+          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary">
+            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Pending Fees Due</span>
+            <p id="work-stat-fees-due" class="font-display font-extrabold text-2xl sm:text-3xl text-terracotta-600 dark:text-terracotta-100 mt-1">₹0</p>
+            <span id="work-stat-due-students" class="text-[11px] text-slate-500 font-medium">0 Students Due</span>
           </div>
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
-            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">EdTech / Project Progress</span>
-            <p id="work-stat-project" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-700 dark:text-oatmeal-100 mt-1.5">0%</p>
-            <span class="text-[11px] text-slate-500 font-medium">AppSheet & YouTube</span>
+          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary">
+            <span class="text-xs font-semibold text-slate-500 dark:text-sage-200/70">Today's Attendance</span>
+            <p id="work-stat-today-att" class="font-display font-extrabold text-2xl sm:text-3xl text-sage-700 dark:text-sage-200 mt-1">0 P</p>
+            <span id="work-stat-today-unmarked" class="text-[11px] text-slate-500 font-medium">0 A • 0 Left</span>
           </div>
         </div>
 
-        <!-- Unified Sub-Tabs & Action Strip -->
-        <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <button onclick="switchWorkSubtab('tuition')" id="wsub-tuition" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sage-600 text-white transition">🎓 Active Students & Attendance</button>
-            <button onclick="switchWorkSubtab('left')" id="wsub-left" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">🗂️ Kate Gaye Students (<span id="left-count-tab">0</span>)</button>
-            <button onclick="switchWorkSubtab('records')" id="wsub-records" class="touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">🏫 School & Admin</button>
+        <!-- Compact Sub-Tabs & Collapsible Tools Bar -->
+        <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-3.5 sm:p-4 shadow-sanctuary space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="switchWorkSubtab('tuition')" id="wsub-tuition" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-sage-600 text-white transition">🎓 Active</button>
+              <button onclick="switchWorkSubtab('left')" id="wsub-left" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">🗂️ Left (<span id="left-count-tab">0</span>)</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="openStudentProfileModal('')" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">+ Student</button>
+              <button onclick="toggleWorkToolsDrawer()" id="btn-work-tools-toggle" class="touch-target px-3.5 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 font-bold text-xs transition">⚙️ Import / CSV</button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">+ New Student Profile</button>
-            <button onclick="openBulkImportModal()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📋 Import Students</button>
-            <button onclick="openAttImportModal()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📅 Import Month Att</button>
-            <button onclick="exportAttendanceCSV()" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">⬇ Sheet CSV</button>
-            <button onclick="printBulkDueList()" class="touch-target px-3.5 py-2 rounded-2xl bg-terracotta-100 hover:bg-terracotta-500/20 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100 font-bold text-xs transition">🖨 Bulk Due Print</button>
+          <div id="work-tools-drawer" class="hidden flex flex-wrap gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
+            <button onclick="openBulkImportModal()" class="px-3 py-2 rounded-xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📋 Import Students</button>
+            <button onclick="openAttImportModal()" class="px-3 py-2 rounded-xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📅 Import Month Att</button>
+            <button onclick="exportAttendanceCSV()" class="px-3 py-2 rounded-xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">⬇ Sheet CSV</button>
+            <button onclick="printBulkDueList()" class="px-3 py-2 rounded-xl bg-terracotta-100 hover:bg-terracotta-500/20 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100 font-bold text-xs transition">🖨 Bulk Due Print</button>
+            <button onclick="openPromoteClassesModal()" class="px-3 py-2 rounded-xl bg-oatmeal-200 dark:bg-forest-950 font-bold text-xs transition">⬆️ 2027 Class Promote</button>
           </div>
         </div>
 
         <!-- SUB-TAB A: ACTIVE STUDENTS (AUTO ROLL NO 1+, DP PROFILE, ATTENDANCE & FEES) -->
         <div id="work-subview-tuition" class="space-y-6">
-          <!-- Smart Backup Reminder & Storage Health Strip -->
-          <div id="work-backup-health-banner" class="bg-terracotta-50 dark:bg-terracotta-500/10 rounded-3xl border border-terracotta-500/30 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2">
+          <!-- Compact Backup & Storage Strip -->
+          <div id="work-backup-health-banner" class="bg-terracotta-50 dark:bg-terracotta-500/10 rounded-2xl border border-terracotta-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-1.5">
               <span>💾</span>
               <span id="work-backup-status-text" class="font-semibold text-slate-700 dark:text-sage-100">Backup status check ho raha hai...</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="work-storage-meter-text" class="px-2.5 py-1 rounded-xl bg-white/80 dark:bg-forest-950 font-bold text-sage-700 dark:text-sage-200">Storage: 0 KB</span>
-              <button onclick="openSyncModal()" class="px-3 py-1 rounded-xl bg-sage-600 text-white font-bold">Backup / Sync</button>
+            <div class="flex items-center gap-1.5">
+              <span id="work-storage-meter-text" class="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-forest-950 font-bold text-sage-700 dark:text-sage-200">Storage: 0 KB</span>
+              <button onclick="openSyncModal()" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white font-bold">Backup</button>
             </div>
           </div>
 
@@ -408,7 +413,6 @@
                 <button onclick="setStudentQuickFilter('unmarked')" id="sfilt-unmarked" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Unmarked Today</button>
                 <button onclick="setStudentQuickFilter('due')" id="sfilt-due" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Fee Due Only</button>
               </div>
-              <button onclick="openPromoteClassesModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200">⬆️ 2027 Class Promote</button>
             </div>
           </div>
 
@@ -1198,7 +1202,10 @@
     function getTodayStr(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
-      return d.toISOString().split('T')[0];
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function getInitialSeedState() {
@@ -2208,6 +2215,12 @@
       });
     }
 
+
+    function toggleWorkToolsDrawer() {
+      const el = document.getElementById('work-tools-drawer');
+      if (el) el.classList.toggle('hidden');
+    }
+
     function switchWorkSubtab(sub) {
       currentWorkSubtab = sub;
       const views = {
@@ -2969,10 +2982,22 @@
       showToast('Complete Attendance & Profile CSV download ho gayi!');
     }
 
+    let lastTrackedLocalDate = getTodayStr(0);
+
+    function syncAttendanceDateToLocalToday(force = false) {
+      const todayLocal = getTodayStr(0);
+      const dateEl = document.getElementById('tuition-att-date');
+      if (!dateEl) return;
+      if (force || !dateEl.value || (lastTrackedLocalDate !== todayLocal && dateEl.value === lastTrackedLocalDate)) {
+        dateEl.value = todayLocal;
+      }
+      lastTrackedLocalDate = todayLocal;
+    }
+
     function renderTuitionStudents() {
       reindexStudentRollNumbers();
+      syncAttendanceDateToLocalToday(false);
       const dateEl = document.getElementById('tuition-att-date');
-      if (dateEl && !dateEl.value) dateEl.value = getTodayStr(0);
       const attDate = dateEl ? dateEl.value : getTodayStr(0);
       const q = (document.getElementById('tuition-search')?.value || '').trim().toLowerCase();
 
@@ -3139,13 +3164,19 @@
       const projectPct = projects.length ? Math.round((projects.filter(p => p.done).length / projects.length) * 100) : 0;
       const dueCycles = activeStudents.filter(s => { const c = computeStudentCycle(s.startDate); const p = getStudentTotalPaid(s); return c.completedMonths > 0 && (s.monthlyFee * c.completedMonths - p) > 0; }).length;
 
+      const attDateVal = document.getElementById('tuition-att-date')?.value || getTodayStr(0);
+      const todayP = activeStudents.filter(s => s.attendance && s.attendance[attDateVal] === 'P').length;
+      const todayA = activeStudents.filter(s => s.attendance && s.attendance[attDateVal] === 'A').length;
+      const todayUnmarked = Math.max(0, activeStudents.length - todayP - todayA);
+
       document.getElementById('work-stat-students').textContent = activeStudents.length;
-      document.getElementById('work-stat-due-cycles').textContent = `${leftStudents.length} Left • ${dueCycles} Month Pura (Due)`;
-      document.getElementById('work-stat-classes').textContent = classesTaken;
+      document.getElementById('work-stat-due-cycles').textContent = `${leftStudents.length} Left • ${dueCycles} Due`;
       document.getElementById('work-stat-fees-collected').textContent = `₹${feesCollected.toLocaleString('en-IN')}`;
-      document.getElementById('work-stat-fees-pending').textContent = `All-Time: ₹${allTimeFeesCollected.toLocaleString('en-IN')} • ₹${feesPending.toLocaleString('en-IN')} Due`;
-      document.getElementById('work-stat-pending').textContent = `${pendingAdmin} Pending Admin`;
-      document.getElementById('work-stat-project').textContent = `${projectPct}%`;
+      document.getElementById('work-stat-fees-pending').textContent = `All-Time: ₹${allTimeFeesCollected.toLocaleString('en-IN')}`;
+      document.getElementById('work-stat-fees-due').textContent = `₹${feesPending.toLocaleString('en-IN')}`;
+      document.getElementById('work-stat-due-students').textContent = `${dueCycles} Students Due`;
+      document.getElementById('work-stat-today-att').textContent = `${todayP} P`;
+      document.getElementById('work-stat-today-unmarked').textContent = `${todayA} A • ${todayUnmarked} Pending`;
 
       renderTuitionStudents();
 
@@ -3891,7 +3922,23 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       updateNetworkAndClock();
-      setInterval(updateNetworkAndClock, 30000);
+      setInterval(() => {
+        updateNetworkAndClock();
+        const nowLocal = getTodayStr(0);
+        if (nowLocal !== lastTrackedLocalDate) {
+          syncAttendanceDateToLocalToday(true);
+          renderAll();
+        }
+      }, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          const nowLocal = getTodayStr(0);
+          if (nowLocal !== lastTrackedLocalDate) {
+            syncAttendanceDateToLocalToday(true);
+            renderAll();
+          }
+        }
+      });
       window.addEventListener('online', updateNetworkAndClock);
       window.addEventListener('offline', updateNetworkAndClock);
       switchTab(state.activeTab || 'routine');
