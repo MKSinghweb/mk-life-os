@@ -360,18 +360,22 @@
           </div>
         </div>
 
-        <!-- Compact Sub-Tabs & Collapsible Tools Bar -->
-        <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-3.5 sm:p-4 shadow-sanctuary space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="switchWorkSubtab('tuition')" id="wsub-tuition" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-sage-600 text-white transition">🎓 Active</button>
-              <button onclick="switchWorkSubtab('left')" id="wsub-left" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">🗂️ Left (<span id="left-count-tab">0</span>)</button>
-              <button onclick="switchWorkSubtab('stationery')" id="wsub-stationery" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">✏️ Udhar (<span id="stationery-due-tab">₹0</span>)</button>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="openStudentProfileModal('')" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">+ Student</button>
-              <button onclick="toggleWorkToolsDrawer()" id="btn-work-tools-toggle" class="touch-target px-3.5 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 font-bold text-xs transition">⚙️ Import / CSV</button>
-            </div>
+        <!-- Clean Action Launcher Strip (Opens Dedicated Windows — Zero Scrolling!) -->
+        <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button onclick="openActiveStudentsWindow()" class="touch-target px-4 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>🎓 Active Students (<span id="active-btn-count">0</span>)</span>
+            </button>
+            <button onclick="openLeftStudentsWindow()" class="touch-target px-4 py-3 rounded-2xl bg-oatmeal-200 hover:bg-oatmeal-300 dark:bg-forest-950 text-slate-800 dark:text-sage-100 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <span>🗂️ Left (<span id="left-count-tab">0</span>)</span>
+            </button>
+            <button onclick="openStationeryWindow()" class="col-span-2 sm:col-span-1 touch-target px-4 py-3 rounded-2xl bg-terracotta-100 hover:bg-terracotta-500/20 dark:bg-terracotta-500/20 text-terracotta-700 dark:text-terracotta-100 font-bold text-xs sm:text-sm border border-terracotta-500/25 transition flex items-center justify-center gap-2">
+              <span>✏️ Stationery Ledger (<span id="stationery-due-tab">₹0</span>)</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
+            <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-700 hover:bg-sage-800 text-white font-bold text-xs transition">+ New Student</button>
+            <button onclick="toggleWorkToolsDrawer()" id="btn-work-tools-toggle" class="touch-target px-4 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 font-bold text-xs transition">⚙️ Import / CSV / Promote</button>
           </div>
           <div id="work-tools-drawer" class="hidden flex flex-wrap gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
             <button onclick="openBulkImportModal()" class="px-3 py-2 rounded-xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs transition">📋 Import Students</button>
@@ -382,94 +386,28 @@
           </div>
         </div>
 
-        <!-- SUB-TAB A: ACTIVE STUDENTS (AUTO ROLL NO 1+, DP PROFILE, ATTENDANCE & FEES) -->
-        <div id="work-subview-tuition" class="space-y-6">
-          <!-- Compact Backup & Storage Strip -->
-          <div id="work-backup-health-banner" class="bg-terracotta-50 dark:bg-terracotta-500/10 rounded-2xl border border-terracotta-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div class="flex items-center gap-1.5">
-              <span>💾</span>
-              <span id="work-backup-status-text" class="font-semibold text-slate-700 dark:text-sage-100">Backup status check ho raha hai...</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span id="work-storage-meter-text" class="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-forest-950 font-bold text-sage-700 dark:text-sage-200">Storage: 0 KB</span>
-              <button onclick="openSyncModal()" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white font-bold">Backup</button>
-            </div>
+        <!-- Compact Backup & Storage Strip -->
+        <div id="work-backup-health-banner" class="bg-terracotta-50 dark:bg-terracotta-500/10 rounded-2xl border border-terracotta-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-1.5">
+            <span>💾</span>
+            <span id="work-backup-status-text" class="font-semibold text-slate-700 dark:text-sage-100">Backup status check ho raha hai...</span>
           </div>
-
-          <!-- Attendance Date, Search, Quick Filters & Bulk Actions -->
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <label class="text-xs font-bold text-slate-500 dark:text-sage-200/70">Date:</label>
-              <input id="tuition-att-date" type="date" onchange="renderTuitionStudents()" class="px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
-              <input id="tuition-search" type="text" oninput="renderTuitionStudents()" placeholder="Roll No, Naam, Father ya Class..." class="px-3.5 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="markAllStudentsAttendance('P')" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">✓ Sabhi Present</button>
-              <button onclick="openFeePaymentModal('')" class="px-3.5 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs transition">+ Fee Jama Karein</button>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="setStudentQuickFilter('all')" id="sfilt-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white">Sabhi</button>
-                <button onclick="setStudentQuickFilter('unmarked')" id="sfilt-unmarked" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Unmarked Today</button>
-                <button onclick="setStudentQuickFilter('due')" id="sfilt-due" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Fee Due Only</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Active Student Cards with DP, Auto Roll No, 30-Day Cycle & Attendance -->
-          <div id="tuition-students-list" class="space-y-3"></div>
-
-          <!-- Fee Ledger History -->
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-display font-bold text-base sm:text-lg">Fees Jama History (Payment Records)</h3>
-              <div class="flex items-center gap-2">
-                <span id="fee-ledger-count" class="text-xs font-bold text-slate-400">0 Receipts</span>
-                <button onclick="printAllReceipts()" class="px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs">Print All</button>
-              </div>
-            </div>
-            <div id="fee-ledger-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          <div class="flex items-center gap-1.5">
+            <span id="work-storage-meter-text" class="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-forest-950 font-bold text-sage-700 dark:text-sage-200">Storage: 0 KB</span>
+            <button onclick="openSyncModal()" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white font-bold">Backup</button>
           </div>
         </div>
 
-        <!-- SUB-TAB B: KATE GAYE STUDENTS (LEFT / ARCHIVE LIST) -->
-        <div id="work-subview-left" class="hidden space-y-4">
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
-            <h3 class="font-display font-bold text-base sm:text-lg">Kate Gaye Students (Left / Inactive List)</h3>
-            <p class="text-xs text-slate-500 dark:text-sage-200/70 mt-1">In students ka naam main list se hatakar active Roll No. (1 se) automatic set kar diye gaye hain. Zaroorat padne par aap inka purana record dekh sakte hain ya wapas active list me jod sakte hain.</p>
-          </div>
-          <div id="left-students-list" class="space-y-3"></div>
-        </div>
-
-        <!-- SUB-TAB D: STUDENT STATIONERY UDHAR (PEN, PENCIL, COPY) -->
-        <div id="work-subview-stationery" class="hidden space-y-5">
-          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="font-display font-bold text-base sm:text-lg">✏️ Student Stationery Udhar (Pen, Pencil, Copy)</h3>
-                <p class="text-xs text-slate-500 dark:text-sage-200/70">Jis student ne baad me dene ke liye saman liya hai, uska naam aur amount yahan rakhein.</p>
-              </div>
-              <span id="stationery-summary-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-terracotta-100 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100">Pending: ₹0</span>
+        <!-- Recent Fee Receipts Quick Summary Card -->
+        <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-sm sm:text-base">Recent Fee Receipts</h3>
+            <div class="flex items-center gap-2">
+              <span id="fee-ledger-count" class="text-xs font-bold text-slate-400">0 Receipts</span>
+              <button onclick="printAllReceipts()" class="px-3 py-1 rounded-xl bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold text-xs">Print All</button>
             </div>
-            <form onsubmit="addStationeryUdhar(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              <select id="st-udhar-student-select" onchange="onStationeryStudentPick()" class="touch-target px-3 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-semibold">
-                <option value="">-- Active Student Chunein (Optional) --</option>
-              </select>
-              <input id="st-udhar-name" type="text" required placeholder="Student Name *" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <input id="st-udhar-items" type="text" required placeholder="Items (e.g. 2 Copy, 1 Pen)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <input id="st-udhar-amount" type="number" required min="1" placeholder="Amount (₹)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-              <button type="submit" class="touch-target px-4 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs sm:text-sm transition">+ Udhar Likhein</button>
-            </form>
           </div>
-
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="setStationeryFilter('pending')" id="stfilt-pending" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white">Pending Udhar</button>
-            <button onclick="setStationeryFilter('paid')" id="stfilt-paid" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Jama Ho Gaya</button>
-            <button onclick="setStationeryFilter('all')" id="stfilt-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Sabhi</button>
-          </div>
-
-          <div id="stationery-udhar-list" class="space-y-2.5"></div>
+          <div id="fee-ledger-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- SUB-TAB C: MCS SCHOOL & ADMIN RECORDS -->
@@ -1179,6 +1117,95 @@
         <button type="button" onclick="closePromoteClassesModal()" class="touch-target px-4 py-2 rounded-2xl text-xs font-bold text-slate-500">Cancel</button>
         <button type="button" onclick="applyClassPromotion()" class="touch-target px-5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm">Promote Active Students</button>
       </div>
+    </div>
+  </div>
+
+  <!-- WINDOW A: DEDICATED ACTIVE STUDENTS & ATTENDANCE WINDOW -->
+  <div id="active-students-window" class="fixed inset-0 z-40 hidden bg-oatmeal-100 dark:bg-forest-950 overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-4xl mx-auto space-y-4 pb-16">
+      <div class="sticky top-0 z-10 bg-oatmeal-100/95 dark:bg-forest-950/95 backdrop-blur-md py-2.5 flex items-center justify-between gap-2 border-b border-oatmeal-300 dark:border-sage-900">
+        <div class="flex items-center gap-2">
+          <button onclick="closeActiveStudentsWindow()" class="px-3 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-900 text-xs font-bold">← Back</button>
+          <h3 class="font-display font-bold text-base sm:text-lg">🎓 Active Students & Attendance</h3>
+        </div>
+        <button onclick="openStudentProfileModal('')" class="px-3.5 py-2 rounded-2xl bg-sage-600 text-white text-xs font-bold">+ Student</button>
+      </div>
+
+      <!-- Date, Search & Quick Controls -->
+      <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 shadow-sanctuary space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-500">Date:</label>
+            <input id="tuition-att-date" type="date" onchange="renderTuitionStudents()" class="px-3 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+            <input id="tuition-search" type="text" oninput="renderTuitionStudents()" placeholder="Roll No, Naam ya Class..." class="px-3 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="markAllStudentsAttendance('P')" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-xs">✓ Sabhi Present</button>
+            <button onclick="openFeePaymentModal('')" class="px-3 py-1.5 rounded-xl bg-terracotta-500 text-white font-bold text-xs">+ Fee</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
+          <button onclick="setStudentQuickFilter('all')" id="sfilt-all" class="px-3 py-1 rounded-xl text-xs font-bold bg-sage-600 text-white">Sabhi</button>
+          <button onclick="setStudentQuickFilter('unmarked')" id="sfilt-unmarked" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Unmarked Today</button>
+          <button onclick="setStudentQuickFilter('due')" id="sfilt-due" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Fee Due Only</button>
+        </div>
+      </div>
+
+      <!-- Active Student Cards -->
+      <div id="tuition-students-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- WINDOW B: DEDICATED LEFT STUDENTS WINDOW -->
+  <div id="left-students-window" class="fixed inset-0 z-40 hidden bg-oatmeal-100 dark:bg-forest-950 overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-4xl mx-auto space-y-4 pb-16">
+      <div class="sticky top-0 z-10 bg-oatmeal-100/95 dark:bg-forest-950/95 backdrop-blur-md py-2.5 flex items-center justify-between gap-2 border-b border-oatmeal-300 dark:border-sage-900">
+        <div class="flex items-center gap-2">
+          <button onclick="closeLeftStudentsWindow()" class="px-3 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-900 text-xs font-bold">← Back</button>
+          <h3 class="font-display font-bold text-base sm:text-lg">🗂️ Left / Inactive Students (<span id="left-window-count">0</span>)</h3>
+        </div>
+      </div>
+      <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-2xl border border-oatmeal-300/80 dark:border-sage-900 p-4 text-xs text-slate-500 dark:text-sage-200/75">
+        Kate gaye students ka purana record yahan surakshit hai. Wapas active list me laane ke liye <strong>↩ Wapas Jodein</strong> dabayein.
+      </div>
+      <div id="left-students-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- WINDOW C: DEDICATED STATIONERY LEDGER WINDOW (PEN, PENCIL, COPY DUE) -->
+  <div id="stationery-ledger-window" class="fixed inset-0 z-40 hidden bg-oatmeal-100 dark:bg-forest-950 overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-4xl mx-auto space-y-4 pb-16">
+      <div class="sticky top-0 z-10 bg-oatmeal-100/95 dark:bg-forest-950/95 backdrop-blur-md py-2.5 flex items-center justify-between gap-2 border-b border-oatmeal-300 dark:border-sage-900">
+        <div class="flex items-center gap-2">
+          <button onclick="closeStationeryWindow()" class="px-3 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-900 text-xs font-bold">← Back</button>
+          <h3 class="font-display font-bold text-base sm:text-lg">✏️ Stationery Ledger (Copy, Pen, Pencil)</h3>
+        </div>
+        <span id="stationery-summary-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100">Due: ₹0</span>
+      </div>
+
+      <!-- Entry Form for Student Stationery Items -->
+      <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 sm:p-5 shadow-sanctuary">
+        <p class="text-xs text-slate-500 dark:text-sage-200/75 mb-3">Student ne kaunsa saman liya hai (jaise 2 Copy, 1 Pen, Pencil) aur kitna amount baaki hai, yahan likhein:</p>
+        <form onsubmit="addStationeryUdhar(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <select id="st-udhar-student-select" onchange="onStationeryStudentPick()" class="touch-target px-3 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-semibold">
+            <option value="">-- Active Student Chunein --</option>
+          </select>
+          <input id="st-udhar-name" type="text" required placeholder="Student Name *" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          <input id="st-udhar-items" type="text" required placeholder="Kya Liya? (e.g. 2 Copy, 1 Pen)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          <input id="st-udhar-amount" type="number" required min="1" placeholder="Amount (₹) *" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          <button type="submit" class="touch-target px-4 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm transition">+ Record Save</button>
+        </form>
+      </div>
+
+      <!-- Status Filters -->
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="setStationeryFilter('pending')" id="stfilt-pending" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white">Pending Due</button>
+        <button onclick="setStationeryFilter('paid')" id="stfilt-paid" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Paid / Jama</button>
+        <button onclick="setStationeryFilter('all')" id="stfilt-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Sabhi</button>
+      </div>
+
+      <!-- Stationery Records List -->
+      <div id="stationery-udhar-list" class="space-y-2.5"></div>
     </div>
   </div>
 
@@ -2248,6 +2275,32 @@
     }
 
 
+
+    function openActiveStudentsWindow() {
+      renderTuitionStudents();
+      pushModalHistoryState('active-window');
+      document.getElementById('active-students-window').classList.remove('hidden');
+    }
+    function closeActiveStudentsWindow() {
+      document.getElementById('active-students-window').classList.add('hidden');
+    }
+    function openLeftStudentsWindow() {
+      renderTuitionStudents();
+      pushModalHistoryState('left-window');
+      document.getElementById('left-students-window').classList.remove('hidden');
+    }
+    function closeLeftStudentsWindow() {
+      document.getElementById('left-students-window').classList.add('hidden');
+    }
+    function openStationeryWindow() {
+      renderStationeryUdhar();
+      pushModalHistoryState('stationery-window');
+      document.getElementById('stationery-ledger-window').classList.remove('hidden');
+    }
+    function closeStationeryWindow() {
+      document.getElementById('stationery-ledger-window').classList.add('hidden');
+    }
+
     function toggleWorkToolsDrawer() {
       const el = document.getElementById('work-tools-drawer');
       if (el) el.classList.toggle('hidden');
@@ -2845,9 +2898,16 @@
       const dumpEl = document.getElementById('quick-dump-modal');
       const focusEl = document.getElementById('focus-modal');
 
+      const activeWinEl = document.getElementById('active-students-window');
+      const leftWinEl = document.getElementById('left-students-window');
+      const statWinEl = document.getElementById('stationery-ledger-window');
+
       if (formEl && !formEl.classList.contains('hidden')) formEl.classList.add('hidden');
       else if (feeEl && !feeEl.classList.contains('hidden')) feeEl.classList.add('hidden');
       else if (detailEl && !detailEl.classList.contains('hidden')) detailEl.classList.add('hidden');
+      else if (activeWinEl && !activeWinEl.classList.contains('hidden')) activeWinEl.classList.add('hidden');
+      else if (leftWinEl && !leftWinEl.classList.contains('hidden')) leftWinEl.classList.add('hidden');
+      else if (statWinEl && !statWinEl.classList.contains('hidden')) statWinEl.classList.add('hidden');
       else if (bulkEl && !bulkEl.classList.contains('hidden')) bulkEl.classList.add('hidden');
       else if (attEl && !attEl.classList.contains('hidden')) attEl.classList.add('hidden');
       else if (promoEl && !promoEl.classList.contains('hidden')) promoEl.classList.add('hidden');
@@ -3041,6 +3101,8 @@
       const activeStudents = state.tuitionStudents.filter(s => s.active !== false);
       const leftStudents = state.tuitionStudents.filter(s => s.active === false);
       document.getElementById('left-count-tab').textContent = leftStudents.length;
+      const lwc = document.getElementById('left-window-count'); if (lwc) lwc.textContent = leftStudents.length;
+      const abc = document.getElementById('active-btn-count'); if (abc) abc.textContent = activeStudents.length;
 
       const list = activeStudents.filter(s => {
         const matchesQuery = !q ||
@@ -3225,7 +3287,7 @@
       document.getElementById('st-udhar-amount').value = '';
       saveState();
       renderWorkModule();
-      showToast(`${name} ka ₹${amount} stationery udhar save ho gaya!`);
+      showToast(`${name} ka ₹${amount} stationery record save ho gaya!`);
     }
 
     function markStationeryPaid(id) {
@@ -3243,7 +3305,7 @@
       });
       saveState();
       renderWorkModule();
-      showToast(`${rec.studentName} ka ₹${rec.amount} udhar Jama ho gaya & Hisab ₹ me jud gaya!`);
+      showToast(`${rec.studentName} ka ₹${rec.amount} stationery due Paid ho gaya & Hisab ₹ me jud gaya!`);
     }
 
     function deleteStationeryUdhar(id) {
@@ -3258,7 +3320,7 @@
       const tabEl = document.getElementById('stationery-due-tab');
       if (tabEl) tabEl.textContent = `₹${pendingSum.toLocaleString('en-IN')}`;
       const pillEl = document.getElementById('stationery-summary-pill');
-      if (pillEl) pillEl.textContent = `Pending: ₹${pendingSum.toLocaleString('en-IN')}`;
+      if (pillEl) pillEl.textContent = `Due: ₹${pendingSum.toLocaleString('en-IN')}`;
 
       const sel = document.getElementById('st-udhar-student-select');
       if (sel) {
@@ -3277,7 +3339,7 @@
         return true;
       });
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 text-center text-xs text-slate-400">Is filter me koi stationery udhar record nahi hai.</div>`;
+        listEl.innerHTML = `<div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 text-center text-xs text-slate-400">Is filter me koi stationery record nahi hai.</div>`;
         return;
       }
       listEl.innerHTML = filtered.map(r => `
