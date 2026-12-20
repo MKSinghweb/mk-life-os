@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v19</title>
+  <title>MK Sir — Personal Life OS v20</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -119,20 +119,21 @@
             <span id="network-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 dark:bg-sage-900/80 dark:text-sage-200 border border-sage-200 dark:border-sage-800">
               <span class="w-1.5 h-1.5 rounded-full bg-sage-600"></span> Offline Sanctuary
             </span>
-            <button onclick="openSyncModal()" id="header-auth-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition">
-              <span>🔒 Local Only</span>
-            </button>
           </div>
           <p id="header-date-energy" class="text-xs text-slate-500 dark:text-sage-200/70 truncate">Munna Kumar • Calm & Systematic Flow</p>
         </div>
       </div>
 
-      <!-- Top Action Controls (Generous Touch Targets) -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Top Action Controls (Generous Touch Targets, Clean Mobile Spacing) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Cloud Account / Local Sync Pill -->
+        <button onclick="openSyncModal()" id="header-auth-pill" title="Cloud Account & Sync" class="touch-target inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition shrink-0">
+          <span>🔒 Local</span>
+        </button>
         <!-- Deep Focus Timer Trigger -->
-        <button onclick="openFocusModal()" title="Deep Focus Timer (Shortcut: F)" class="touch-target inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200/80 dark:bg-sage-900 dark:hover:bg-sage-800 text-sage-800 dark:text-sage-100 font-semibold text-xs sm:text-sm transition border border-sage-200/80 dark:border-sage-800">
+        <button onclick="openFocusModal()" title="Deep Focus Timer (Shortcut: F)" class="touch-target inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200/80 dark:bg-sage-900 dark:hover:bg-sage-800 text-sage-800 dark:text-sage-100 font-semibold text-xs sm:text-sm transition border border-sage-200/80 dark:border-sage-800">
           <span id="header-timer-dot" class="w-2 h-2 rounded-full bg-sage-600"></span>
-          <span id="header-timer-label">Focus 25m</span>
+          <span id="header-timer-label">25m</span>
         </button>
 
         <!-- Daily Ritual (Morning / Nightly Shutdown) -->
@@ -1761,7 +1762,7 @@
       const s = (focusSecondsLeft % 60).toString().padStart(2, '0');
       const formatted = `${m}:${s}`;
       document.getElementById('focus-timer-display').textContent = formatted;
-      document.getElementById('header-timer-label').textContent = focusInterval ? `${formatted}` : `Focus ${focusInitialMinutes}m`;
+      document.getElementById('header-timer-label').textContent = focusInterval ? `${formatted}` : `${focusInitialMinutes}m`;
       const dot = document.getElementById('header-timer-dot');
       if (focusInterval) {
         dot.className = 'w-2 h-2 rounded-full bg-terracotta-500 animate-ping';
@@ -4313,7 +4314,7 @@
 
       if (currentFbUser) {
         if (pill) {
-          pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-500/30 hover:opacity-90 transition';
+          pill.className = 'touch-target inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-500/30 hover:opacity-90 transition shrink-0';
           pill.innerHTML = `<span>☁️ Synced</span>`;
         }
         if (statusPill) {
@@ -4331,8 +4332,8 @@
         if (lastSyncLbl) lastSyncLbl.textContent = `Last Cloud Sync: ${savedSync}`;
       } else {
         if (pill) {
-          pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition';
-          pill.innerHTML = `<span>🔒 Local Only</span>`;
+          pill.className = 'touch-target inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition shrink-0';
+          pill.innerHTML = `<span>🔒 Local</span>`;
         }
         if (statusPill) {
           statusPill.textContent = 'Not Signed In';
@@ -4827,7 +4828,8 @@
     }
 
     function openSyncModal() {
-      document.getElementById('cloud-sync-url').value = localStorage.getItem(SYNC_URL_KEY) || '';
+      updateAuthUI();
+      pushModalHistoryState('sync-modal');
       document.getElementById('sync-modal').classList.remove('hidden');
     }
 
