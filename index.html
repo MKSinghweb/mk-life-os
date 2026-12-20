@@ -366,6 +366,7 @@
             <div class="flex flex-wrap gap-1.5">
               <button onclick="switchWorkSubtab('tuition')" id="wsub-tuition" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-sage-600 text-white transition">🎓 Active</button>
               <button onclick="switchWorkSubtab('left')" id="wsub-left" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">🗂️ Left (<span id="left-count-tab">0</span>)</button>
+              <button onclick="switchWorkSubtab('stationery')" id="wsub-stationery" class="touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition">✏️ Udhar (<span id="stationery-due-tab">₹0</span>)</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="openStudentProfileModal('')" class="touch-target px-3.5 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">+ Student</button>
@@ -439,6 +440,36 @@
             <p class="text-xs text-slate-500 dark:text-sage-200/70 mt-1">In students ka naam main list se hatakar active Roll No. (1 se) automatic set kar diye gaye hain. Zaroorat padne par aap inka purana record dekh sakte hain ya wapas active list me jod sakte hain.</p>
           </div>
           <div id="left-students-list" class="space-y-3"></div>
+        </div>
+
+        <!-- SUB-TAB D: STUDENT STATIONERY UDHAR (PEN, PENCIL, COPY) -->
+        <div id="work-subview-stationery" class="hidden space-y-5">
+          <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-5 shadow-sanctuary">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-display font-bold text-base sm:text-lg">✏️ Student Stationery Udhar (Pen, Pencil, Copy)</h3>
+                <p class="text-xs text-slate-500 dark:text-sage-200/70">Jis student ne baad me dene ke liye saman liya hai, uska naam aur amount yahan rakhein.</p>
+              </div>
+              <span id="stationery-summary-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-terracotta-100 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100">Pending: ₹0</span>
+            </div>
+            <form onsubmit="addStationeryUdhar(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <select id="st-udhar-student-select" onchange="onStationeryStudentPick()" class="touch-target px-3 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-semibold">
+                <option value="">-- Active Student Chunein (Optional) --</option>
+              </select>
+              <input id="st-udhar-name" type="text" required placeholder="Student Name *" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+              <input id="st-udhar-items" type="text" required placeholder="Items (e.g. 2 Copy, 1 Pen)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+              <input id="st-udhar-amount" type="number" required min="1" placeholder="Amount (₹)" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+              <button type="submit" class="touch-target px-4 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs sm:text-sm transition">+ Udhar Likhein</button>
+            </form>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setStationeryFilter('pending')" id="stfilt-pending" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white">Pending Udhar</button>
+            <button onclick="setStationeryFilter('paid')" id="stfilt-paid" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Jama Ho Gaya</button>
+            <button onclick="setStationeryFilter('all')" id="stfilt-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200">Sabhi</button>
+          </div>
+
+          <div id="stationery-udhar-list" class="space-y-2.5"></div>
         </div>
 
         <!-- SUB-TAB C: MCS SCHOOL & ADMIN RECORDS -->
@@ -1376,6 +1407,7 @@
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.tuitionStudents)) parsed.tuitionStudents = [];
         if (!Array.isArray(parsed.feePayments)) parsed.feePayments = [];
+        if (!Array.isArray(parsed.stationeryUdhar)) parsed.stationeryUdhar = [];
         return parsed;
       } catch {
         return getInitialSeedState();
@@ -2226,22 +2258,26 @@
       const views = {
         tuition: document.getElementById('work-subview-tuition'),
         left: document.getElementById('work-subview-left'),
+        stationery: document.getElementById('work-subview-stationery'),
         records: document.getElementById('work-subview-records')
       };
       const btns = {
         tuition: document.getElementById('wsub-tuition'),
         left: document.getElementById('wsub-left'),
+        stationery: document.getElementById('wsub-stationery'),
         records: document.getElementById('wsub-records')
       };
       Object.keys(views).forEach(k => {
+        if (!views[k] || !btns[k]) return;
         if (k === sub) {
           views[k].classList.remove('hidden');
-          btns[k].className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sage-600 text-white transition';
+          btns[k].className = 'touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-sage-600 text-white transition';
         } else {
           views[k].classList.add('hidden');
-          btns[k].className = 'touch-target px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition';
+          btns[k].className = 'touch-target px-3.5 py-2 rounded-2xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 transition';
         }
       });
+      if (sub === 'stationery') renderStationeryUdhar();
     }
 
     function addExactMonths(dateStr, monthsToAdd) {
@@ -2440,6 +2476,7 @@
       if (matchedStudents > 0) {
         saveState();
         renderTuitionStudents();
+      renderStationeryUdhar();
         closeAttImportModal();
         showToast(`${matchedStudents} students ki ${totalMarks} attendance entries (${ym}) import ho gayin!`);
       } else {
@@ -3140,6 +3177,126 @@
           </div>
         `).join('');
       }
+    }
+
+
+    let stationeryFilter = 'pending';
+
+    function setStationeryFilter(f) {
+      stationeryFilter = f;
+      ['pending', 'paid', 'all'].forEach(k => {
+        const b = document.getElementById('stfilt-' + k);
+        if (!b) return;
+        b.className = k === f
+          ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white'
+          : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200';
+      });
+      renderStationeryUdhar();
+    }
+
+    function onStationeryStudentPick() {
+      const sel = document.getElementById('st-udhar-student-select');
+      const stu = state.tuitionStudents.find(s => s.id === sel.value);
+      if (stu) document.getElementById('st-udhar-name').value = stu.name;
+    }
+
+    function addStationeryUdhar(e) {
+      e.preventDefault();
+      const sel = document.getElementById('st-udhar-student-select');
+      const name = document.getElementById('st-udhar-name').value.trim();
+      const items = document.getElementById('st-udhar-items').value.trim();
+      const amount = Math.max(1, Number(document.getElementById('st-udhar-amount').value) || 0);
+      if (!name || !items || !amount) return;
+
+      const stu = state.tuitionStudents.find(s => s.id === sel.value);
+      state.stationeryUdhar.unshift({
+        id: 'st_' + Date.now(),
+        studentId: stu ? stu.id : '',
+        studentName: name,
+        cls: stu ? stu.cls : '',
+        items,
+        amount,
+        date: getTodayStr(0),
+        paid: false,
+        paidDate: ''
+      });
+
+      document.getElementById('st-udhar-items').value = '';
+      document.getElementById('st-udhar-amount').value = '';
+      saveState();
+      renderWorkModule();
+      showToast(`${name} ka ₹${amount} stationery udhar save ho gaya!`);
+    }
+
+    function markStationeryPaid(id) {
+      const rec = state.stationeryUdhar.find(r => r.id === id);
+      if (!rec || rec.paid) return;
+      rec.paid = true;
+      rec.paidDate = getTodayStr(0);
+      state.transactions.unshift({
+        id: 'f_st_' + Date.now(),
+        desc: `Stationery Udhar Paid: ${rec.studentName} (${rec.items})`,
+        amount: rec.amount,
+        category: 'Tuition & School Income',
+        type: 'income',
+        date: rec.paidDate
+      });
+      saveState();
+      renderWorkModule();
+      showToast(`${rec.studentName} ka ₹${rec.amount} udhar Jama ho gaya & Hisab ₹ me jud gaya!`);
+    }
+
+    function deleteStationeryUdhar(id) {
+      state.stationeryUdhar = state.stationeryUdhar.filter(r => r.id !== id);
+      saveState();
+      renderWorkModule();
+    }
+
+    function renderStationeryUdhar() {
+      const arr = Array.isArray(state.stationeryUdhar) ? state.stationeryUdhar : [];
+      const pendingSum = arr.filter(r => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const tabEl = document.getElementById('stationery-due-tab');
+      if (tabEl) tabEl.textContent = `₹${pendingSum.toLocaleString('en-IN')}`;
+      const pillEl = document.getElementById('stationery-summary-pill');
+      if (pillEl) pillEl.textContent = `Pending: ₹${pendingSum.toLocaleString('en-IN')}`;
+
+      const sel = document.getElementById('st-udhar-student-select');
+      if (sel) {
+        const curVal = sel.value;
+        const activeStu = state.tuitionStudents.filter(s => s.active !== false);
+        sel.innerHTML = `<option value="">-- Active Student Chunein (Optional) --</option>`
+          + activeStu.map(s => `<option value="${s.id}">Roll ${s.rollNo} • ${escapeHtml(s.name)} (${escapeHtml(s.cls)})</option>`).join('');
+        sel.value = curVal;
+      }
+
+      const listEl = document.getElementById('stationery-udhar-list');
+      if (!listEl) return;
+      const filtered = arr.filter(r => {
+        if (stationeryFilter === 'pending') return !r.paid;
+        if (stationeryFilter === 'paid') return !!r.paid;
+        return true;
+      });
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 text-center text-xs text-slate-400">Is filter me koi stationery udhar record nahi hai.</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(r => `
+        <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-2xl border ${r.paid ? 'border-emerald-500/40' : 'border-terracotta-500/40'} p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="font-display text-sm">${escapeHtml(r.studentName)}</strong>
+              ${r.cls ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200">${escapeHtml(r.cls)}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${r.paid ? 'bg-emerald-600 text-white' : 'bg-terracotta-500 text-white'}">${r.paid ? '✓ Jama (' + escapeHtml(r.paidDate || '') + ')' : 'Pending'}</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-sage-200/80 mt-1">Items: <strong>${escapeHtml(r.items)}</strong> • Date: ${formatDisplayDate(r.date)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-base ${r.paid ? 'text-emerald-700 dark:text-emerald-400' : 'text-terracotta-600'}">₹${Number(r.amount).toLocaleString('en-IN')}</span>
+            ${!r.paid ? `<button onclick="markStationeryPaid('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Jama Karein</button>` : ''}
+            <button onclick="deleteStationeryUdhar('${r.id}')" class="px-2 py-1.5 rounded-xl text-slate-400 hover:text-rose-500 text-xs">✕</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderWorkModule() {
