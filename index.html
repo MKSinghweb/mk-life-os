@@ -1386,6 +1386,30 @@
         </div>
       </div>
 
+      <!-- Layer 4: Google Sheets Silent Snapshot Webhook (Append-Only Vault) -->
+      <div class="p-4 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 mb-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sage-800 dark:text-sage-200">📊 Google Sheet Silent Snapshot Vault</span>
+          <span id="sheet-vault-status" class="text-[10px] font-bold text-slate-500">Not Configured</span>
+        </div>
+        <p class="text-[11px] text-slate-600 dark:text-sage-200/80">Apps Script Web App URL aur Secret Token sirf is device ke <code>localStorage</code> me save honge (GitHub par nahi jayenge).</p>
+        <input id="sheet-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs" />
+        <input id="sheet-webhook-token" type="password" placeholder="Your SECRET_TOKEN (device-local only)" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="saveSheetVaultConfig()" class="touch-target py-2 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">Save Webhook</button>
+          <button type="button" onclick="sendSheetSnapshot(true)" class="touch-target py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">📸 Snapshot Now</button>
+        </div>
+      </div>
+
+      <!-- Layer 5: Soft Trash (30-Day Recycle Bin / Undo) -->
+      <div class="p-4 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/10 border border-terracotta-500/25 mb-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-terracotta-700 dark:text-terracotta-100">🗑️ Soft Trash (Undo / Restore)</span>
+          <span id="soft-trash-count" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-terracotta-100 text-terracotta-700">0 Items</span>
+        </div>
+        <div id="soft-trash-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
       <div class="pt-3 border-t border-oatmeal-200 dark:border-sage-800 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs text-slate-500">Fresh start ya Demo Data:</span>
         <div class="flex gap-2">
@@ -2365,6 +2389,8 @@
     }
 
     function deleteRoutineTask(id) {
+      const found = state.routineTasks.find(t => t.id === id);
+      if (found) moveToSoftTrash('routineTasks', found);
       state.routineTasks = state.routineTasks.filter(t => t.id !== id);
       saveState();
       renderRoutineModule();
@@ -3910,6 +3936,8 @@
     }
 
     function deleteWorkItem(id) {
+      const found = state.workItems.find(i => i.id === id);
+      if (found) moveToSoftTrash('workItems', found);
       state.workItems = state.workItems.filter(i => i.id !== id);
       saveState();
       renderWorkModule();
@@ -4408,6 +4436,11 @@
         const stamp = new Date().toLocaleString('en-IN');
         localStorage.setItem('mk_sir_last_cloud_sync', stamp);
         updateAuthUI();
+        const lastSnapMs = Number(localStorage.getItem('mk_life_os_last_snap_ms') || 0);
+        if (manual || (Date.now() - lastSnapMs > 30 * 60 * 1000)) {
+          localStorage.setItem('mk_life_os_last_snap_ms', String(Date.now()));
+          sendSheetSnapshot(false);
+        }
         if (manual) showToast('Cloud par data successfully push ho gaya!');
       } catch (err) {
         if (manual) showToast('Cloud push error: ' + (err.message || 'Check Firestore rules'), 'error');
@@ -4598,6 +4631,8 @@
     }
 
     function deleteTransaction(id) {
+      const found = state.transactions.find(t => t.id === id);
+      if (found) moveToSoftTrash('transactions', found);
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveState();
       renderFinanceModule();
@@ -4665,6 +4700,8 @@
     }
 
     function deleteBrainItem(id) {
+      const found = state.brainItems.find(b => b.id === id);
+      if (found) moveToSoftTrash('brainItems', found);
       state.brainItems = state.brainItems.filter(b => b.id !== id);
       saveState();
       renderBrainModule();
@@ -4829,6 +4866,7 @@
 
     function openSyncModal() {
       updateAuthUI();
+      loadSheetVaultUI();
       pushModalHistoryState('sync-modal');
       document.getElementById('sync-modal').classList.remove('hidden');
     }
@@ -4958,6 +4996,119 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+
+    // =========================================================
+    // GOOGLE SHEETS SILENT SNAPSHOT HOOK & SOFT TRASH (v22)
+    // =========================================================
+    const SHEET_WEBHOOK_URL_KEY = 'mk_life_os_sheet_webhook_url';
+    const SHEET_WEBHOOK_TOKEN_KEY = 'mk_life_os_sheet_webhook_token';
+    const LAST_SHEET_SNAP_KEY = 'mk_life_os_last_sheet_snap_ts';
+
+    function loadSheetVaultUI() {
+      const urlEl = document.getElementById('sheet-webhook-url');
+      const tokEl = document.getElementById('sheet-webhook-token');
+      const statusEl = document.getElementById('sheet-vault-status');
+      const url = localStorage.getItem(SHEET_WEBHOOK_URL_KEY) || '';
+      const tok = localStorage.getItem(SHEET_WEBHOOK_TOKEN_KEY) || '';
+      if (urlEl) urlEl.value = url;
+      if (tokEl) tokEl.value = tok;
+      if (statusEl) {
+        const last = localStorage.getItem(LAST_SHEET_SNAP_KEY);
+        statusEl.textContent = url ? (last ? `Last: ${last}` : 'Ready') : 'Not Configured';
+      }
+      renderSoftTrashList();
+    }
+
+    function saveSheetVaultConfig() {
+      const url = (document.getElementById('sheet-webhook-url')?.value || '').trim();
+      const tok = (document.getElementById('sheet-webhook-token')?.value || '').trim();
+      localStorage.setItem(SHEET_WEBHOOK_URL_KEY, url);
+      localStorage.setItem(SHEET_WEBHOOK_TOKEN_KEY, tok);
+      loadSheetVaultUI();
+      showToast('Webhook config is device par save ho gayi!');
+    }
+
+    async function sendSheetSnapshot(manual = false) {
+      const url = (localStorage.getItem(SHEET_WEBHOOK_URL_KEY) || '').trim();
+      const token = (localStorage.getItem(SHEET_WEBHOOK_TOKEN_KEY) || '').trim();
+      if (!url || !token) {
+        if (manual) showToast('Pehle Webhook URL aur SECRET_TOKEN save karein.', 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (manual) showToast('Offline hain — online aane par snapshot bhejein.', 'info');
+        return;
+      }
+      try {
+        const uid = (currentFbUser && currentFbUser.uid) ? currentFbUser.uid : 'local-device';
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            token,
+            uid,
+            appVersion: 'v22',
+            payload: state
+          })
+        });
+        const stamp = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(LAST_SHEET_SNAP_KEY, stamp);
+        loadSheetVaultUI();
+        if (manual) showToast('Google Sheet Vault me silent snapshot bhej diya gaya!');
+      } catch {
+        if (manual) showToast('Snapshot bhejne me error aaya.', 'error');
+      }
+    }
+
+    function moveToSoftTrash(collectionName, item) {
+      if (!item) return;
+      if (!Array.isArray(state.softTrash)) state.softTrash = [];
+      state.softTrash.unshift({
+        trashId: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        collection: collectionName,
+        deletedAt: new Date().toISOString(),
+        label: item.name || item.title || item.desc || item.text || item.topic || 'Record',
+        item
+      });
+      if (state.softTrash.length > 80) state.softTrash = state.softTrash.slice(0, 80);
+    }
+
+    function renderSoftTrashList() {
+      const listEl = document.getElementById('soft-trash-list');
+      const countEl = document.getElementById('soft-trash-count');
+      const trash = Array.isArray(state.softTrash) ? state.softTrash : [];
+      if (countEl) countEl.textContent = `${trash.length} Items`;
+      if (!listEl) return;
+      if (!trash.length) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-500">Trash khali hai.</p>`;
+        return;
+      }
+      listEl.innerHTML = trash.slice(0, 15).map(entry => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-forest-950 text-[11px]">
+          <div class="min-w-0 truncate">
+            <span class="font-bold text-terracotta-700 dark:text-terracotta-200">[${escapeHtml(entry.collection)}]</span>
+            <span>${escapeHtml(entry.label)}</span>
+          </div>
+          <button type="button" onclick="restoreFromSoftTrash('${entry.trashId}')" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white font-bold shrink-0">Restore</button>
+        </div>
+      `).join('');
+    }
+
+    function restoreFromSoftTrash(trashId) {
+      const trash = Array.isArray(state.softTrash) ? state.softTrash : [];
+      const idx = trash.findIndex(t => t.trashId === trashId);
+      if (idx === -1) return;
+      const entry = trash[idx];
+      if (!Array.isArray(state[entry.collection])) state[entry.collection] = [];
+      state[entry.collection].unshift(entry.item);
+      state.softTrash.splice(idx, 1);
+      saveState();
+      renderAll();
+      renderSoftTrashList();
+      showToast(`"${entry.label}" wapas restore ho gaya!`);
     }
 
     function renderAll() {
