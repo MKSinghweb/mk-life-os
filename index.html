@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v20</title>
+  <title>MK Sir — Personal Life OS v23</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -1325,96 +1325,66 @@
     </div>
   </div>
 
-  <!-- MODAL 4: DATA & SYNC VAULT (FIREBASE AUTH users/{uid} + BACKUP) -->
+  <!-- MODAL 4: CLEAN FIREBASE CLOUD SYNC & ACCOUNT LOGIN -->
   <!-- ========================================================= -->
   <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-lg w-full p-6 shadow-sanctuary-lg animate-view max-h-[90vh] overflow-y-auto">
+    <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-md w-full p-6 shadow-sanctuary-lg animate-view max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display font-bold text-lg">☁️ Cloud Sync & Backup Vault</h3>
+        <h3 class="font-display font-bold text-lg">☁️ Firebase Live Account Sync</h3>
         <button onclick="closeSyncModal()" class="p-2 rounded-xl text-slate-400 hover:bg-oatmeal-200 dark:hover:bg-sage-800">✕</button>
       </div>
 
-      <!-- Layer 1: Firebase Auth + Firestore users/{uid} Isolation -->
+      <!-- Firebase Auth + Live Firestore users/{uid} Sync -->
       <div class="p-4 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 mb-4">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-sage-800 dark:text-sage-200">🔐 Mk-life-os Account Sync</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sage-800 dark:text-sage-200">🔐 Mk-life-os Login</span>
           <span id="fb-sync-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-forest-900 text-slate-600 dark:text-sage-200">Not Signed In</span>
         </div>
 
         <!-- Signed-Out Login / Signup Form -->
         <div id="fb-auth-logged-out" class="space-y-2.5">
-          <p class="text-[11px] text-slate-600 dark:text-sage-200/80">Apne Email & Password se login karein taaki aapke sabhi devices par data <code>users/{uid}</code> me isolated aur safe rahe.</p>
-          <input id="fb-email-input" type="email" placeholder="Your Email ID (e.g. name@gmail.com)" class="touch-target w-full px-3.5 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs font-medium" />
-          <input id="fb-pass-input" type="password" placeholder="Password (min 6 characters)" class="touch-target w-full px-3.5 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs font-medium" />
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="firebaseSignIn()" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">Sign In (Login)</button>
+          <p class="text-[11px] text-slate-600 dark:text-sage-200/80 leading-relaxed">
+            Apne <strong>Email ID</strong> (ya simple Login ID jaise <code>munna</code>) aur <strong>Password</strong> se Sign Up / Sign In karein. Har device par aapka data live sync rahega aur bina internet ke bhi chalega.
+          </p>
+          <input id="fb-email-input" type="text" placeholder="Email ya Login ID (e.g. munna ya name@gmail.com)" class="touch-target w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs font-medium" />
+          <input id="fb-pass-input" type="password" placeholder="Password (kam se kam 6 characters)" class="touch-target w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs font-medium" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="firebaseSignIn()" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-sm">Sign In (Login)</button>
             <button type="button" onclick="firebaseSignUp()" class="touch-target py-2.5 px-3 rounded-xl bg-oatmeal-200 hover:bg-oatmeal-300 dark:bg-forest-900 text-slate-800 dark:text-sage-100 font-bold text-xs">Create Account</button>
           </div>
         </div>
 
-        <!-- Signed-In Sync Controls -->
+        <!-- Signed-In Live Sync Controls -->
         <div id="fb-auth-logged-in" class="hidden space-y-2.5">
-          <div class="text-xs bg-white/80 dark:bg-forest-900 p-2.5 rounded-xl border border-sage-200 dark:border-sage-800">
+          <div class="text-xs bg-white/85 dark:bg-forest-900 p-3 rounded-xl border border-sage-200 dark:border-sage-800 space-y-1">
             <p class="font-bold text-sage-800 dark:text-sage-100 truncate" id="fb-user-email-label">-</p>
-            <p class="text-[10px] text-slate-500 font-mono truncate" id="fb-user-uid-label">UID: -</p>
-            <p class="text-[11px] text-slate-500 mt-0.5" id="fb-last-sync-label">Last Cloud Sync: Not synced yet</p>
+            <p class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">● Live Real-Time Sync Active (Offline Ready)</p>
+            <p class="text-[11px] text-slate-500" id="fb-last-sync-label">Last Cloud Sync: Not synced yet</p>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="pushStateToFirestore(true)" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">⬆ Push to Cloud</button>
-            <button type="button" onclick="pullStateFromFirestore(true)" class="touch-target py-2.5 px-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs">⬇ Pull from Cloud</button>
+            <button type="button" onclick="pushStateToFirestore(true)" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">🔄 Sync Now</button>
+            <button type="button" onclick="firebaseSignOutUser()" class="touch-target py-2.5 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs">Sign Out</button>
           </div>
-          <button type="button" onclick="firebaseSignOutUser()" class="w-full py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px]">Sign Out</button>
         </div>
       </div>
 
-      <!-- Layer 2 & 3: Local JSON Snapshot (Replace or Safe Merge) -->
-      <div class="p-4 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300/80 dark:border-sage-800 mb-4 space-y-2.5">
-        <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-sage-200">💾 Google Drive / Offline .JSON Snapshot</span>
-        <p class="text-[11px] text-slate-500 dark:text-sage-200/75">Har Sunday <strong>Export .JSON</strong> karke Google Drive me rakhein. Import ke liye <strong>Safe Merge</strong> (duplicate skip) ya Full Restore chunein.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="exportBackupJSON()" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs flex items-center justify-center gap-1">
-            <span>⬇ Export JSON</span>
-          </button>
-          <label class="touch-target py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer">
-            <span>🔀 Safe Merge</span>
-            <input type="file" accept=".json" onchange="importBackupJSON(event, true)" class="hidden" />
-          </label>
-          <label class="touch-target py-2.5 px-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer">
-            <span>⬆ Full Restore</span>
+      <!-- Optional Local JSON Emergency Backup -->
+      <div class="p-3.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300/80 dark:border-sage-800 mb-3 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-slate-600 dark:text-sage-200">Optional Local File Backup:</span>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-[11px]">⬇ Export</button>
+          <label class="px-3 py-1.5 rounded-xl bg-oatmeal-200 dark:bg-forest-900 text-slate-700 dark:text-sage-200 font-bold text-[11px] cursor-pointer">
+            ⬆ Restore
             <input type="file" accept=".json" onchange="importBackupJSON(event, false)" class="hidden" />
           </label>
         </div>
       </div>
 
-      <!-- Layer 4: Google Sheets Silent Snapshot Webhook (Append-Only Vault) -->
-      <div class="p-4 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 mb-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-sage-800 dark:text-sage-200">📊 Google Sheet Silent Snapshot Vault</span>
-          <span id="sheet-vault-status" class="text-[10px] font-bold text-slate-500">Not Configured</span>
-        </div>
-        <p class="text-[11px] text-slate-600 dark:text-sage-200/80">Apps Script Web App URL aur Secret Token sirf is device ke <code>localStorage</code> me save honge (GitHub par nahi jayenge).</p>
-        <input id="sheet-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs" />
-        <input id="sheet-webhook-token" type="password" placeholder="Your SECRET_TOKEN (device-local only)" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-sage-200 dark:border-sage-800 text-xs" />
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="saveSheetVaultConfig()" class="touch-target py-2 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">Save Webhook</button>
-          <button type="button" onclick="sendSheetSnapshot(true)" class="touch-target py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">📸 Snapshot Now</button>
-        </div>
-      </div>
-
-      <!-- Layer 5: Soft Trash (30-Day Recycle Bin / Undo) -->
-      <div class="p-4 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/10 border border-terracotta-500/25 mb-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-terracotta-700 dark:text-terracotta-100">🗑️ Soft Trash (Undo / Restore)</span>
-          <span id="soft-trash-count" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-terracotta-100 text-terracotta-700">0 Items</span>
-        </div>
-        <div id="soft-trash-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-      </div>
-
-      <div class="pt-3 border-t border-oatmeal-200 dark:border-sage-800 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs text-slate-500">Fresh start ya Demo Data:</span>
+      <div class="pt-2.5 border-t border-oatmeal-200 dark:border-sage-800 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-500">Data Reset:</span>
         <div class="flex gap-2">
-          <button onclick="resetToCleanEmpty()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs">Clear All (Fresh)</button>
-          <button onclick="restoreSampleData()" class="px-3.5 py-2 rounded-xl bg-oatmeal-200 hover:bg-oatmeal-300 dark:bg-sage-900 text-slate-700 dark:text-sage-200 font-bold text-xs">Load MK Sir Demo</button>
+          <button onclick="resetToCleanEmpty()" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px]">Fresh Empty</button>
+          <button onclick="restoreSampleData()" class="px-3 py-1.5 rounded-xl bg-oatmeal-200 hover:bg-oatmeal-300 dark:bg-sage-900 text-slate-700 dark:text-sage-200 font-bold text-[11px]">Demo Data</button>
         </div>
       </div>
     </div>
@@ -3487,6 +3457,8 @@
     }
 
     function deleteStationeryUdhar(id) {
+      const found = state.stationeryUdhar.find(r => r.id === id);
+      if (found) moveToSoftTrash('stationeryUdhar', found);
       state.stationeryUdhar = state.stationeryUdhar.filter(r => r.id !== id);
       saveState();
       renderWorkModule();
@@ -4072,6 +4044,8 @@
     }
 
     function deleteStudyTopic(id) {
+      const found = state.studyTopics.find(t => t.id === id);
+      if (found) moveToSoftTrash('studyTopics', found);
       state.studyTopics = state.studyTopics.filter(t => t.id !== id);
       saveState();
       renderStudyModule();
@@ -4296,7 +4270,7 @@
     }
 
     // =========================================================
-    // FIREBASE AUTH + FIRESTORE users/{uid} ISOLATED SYNC
+    // FIREBASE AUTH + LIVE FIRESTORE users/{uid} SYNC (OFFLINE-FIRST)
     // =========================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBQrxoNZyzJLwdd8fmJ9Bos82ow876C9Oo",
@@ -4311,6 +4285,23 @@
     let fbDb = null;
     let currentFbUser = null;
     let cloudSyncDebounceTimer = null;
+    let firestoreUnsubscribe = null;
+    let isApplyingRemoteSnapshot = false;
+    let lastPushedHash = '';
+    const CLIENT_TAB_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+
+    function normalizeLoginIdentifier(rawInput) {
+      const val = (rawInput || '').trim().toLowerCase();
+      if (!val) return '';
+      if (val.includes('@')) return val;
+      const cleanId = val.replace(/[^a-z0-9._-]/g, '');
+      return cleanId ? `${cleanId}@mk-life-os.local` : '';
+    }
+
+    function formatDisplayLoginId(email) {
+      if (!email) return 'Signed In User';
+      return email.endsWith('@mk-life-os.local') ? email.replace('@mk-life-os.local', '') : email;
+    }
 
     function initFirebaseSanctuary() {
       try {
@@ -4325,13 +4316,65 @@
         fbAuth.onAuthStateChanged(async (user) => {
           currentFbUser = user || null;
           updateAuthUI();
-          if (user && navigator.onLine) {
-            await pullStateFromFirestore(false);
+          if (firestoreUnsubscribe) {
+            firestoreUnsubscribe();
+            firestoreUnsubscribe = null;
+          }
+          if (user) {
+            startLiveFirestoreListener(user.uid);
           }
         });
       } catch (err) {
         console.warn('Firebase init deferred:', err);
       }
+    }
+
+    function startLiveFirestoreListener(uid) {
+      if (!fbDb || !uid) return;
+      const docRef = fbDb.collection('users').doc(uid).collection('lifeOsState').doc('main');
+      firestoreUnsubscribe = docRef.onSnapshot({ includeMetadataChanges: false }, async (snap) => {
+        if (!snap.exists) {
+          if (navigator.onLine) await pushStateToFirestore(false);
+          return;
+        }
+        const data = snap.data() || {};
+        if (data.lastWriter === CLIENT_TAB_ID) {
+          const stamp = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          localStorage.setItem('mk_sir_last_cloud_sync', stamp);
+          updateAuthUI();
+          return;
+        }
+        if (!data.payload) return;
+        let remoteState = null;
+        try {
+          remoteState = JSON.parse(data.payload);
+        } catch {
+          return;
+        }
+        if (!remoteState || !remoteState.routineTasks) return;
+
+        const localTs = state._updatedAt || '';
+        const remoteTs = data.updatedAt || remoteState._updatedAt || '';
+
+        if (!localTs || remoteTs > localTs) {
+          isApplyingRemoteSnapshot = true;
+          try {
+            state = mergeStatesSafely(state, remoteState, true);
+            state._updatedAt = remoteTs || new Date().toISOString();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            const stamp = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            localStorage.setItem('mk_sir_last_cloud_sync', stamp);
+            updateAuthUI();
+          } finally {
+            isApplyingRemoteSnapshot = false;
+          }
+        } else if (localTs > remoteTs && navigator.onLine) {
+          await pushStateToFirestore(false);
+        }
+      }, (err) => {
+        console.warn('Live listener error:', err);
+      });
     }
 
     function updateAuthUI() {
@@ -4343,25 +4386,23 @@
       if (currentFbUser) {
         if (pill) {
           pill.className = 'touch-target inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-500/30 hover:opacity-90 transition shrink-0';
-          pill.innerHTML = `<span>☁️ Synced</span>`;
+          pill.innerHTML = navigator.onLine ? `<span>☁️ Live</span>` : `<span>📴 Offline Queue</span>`;
         }
         if (statusPill) {
-          statusPill.textContent = 'Connected';
+          statusPill.textContent = navigator.onLine ? 'Live Connected' : 'Offline Ready';
           statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white';
         }
         if (loggedOutBox) loggedOutBox.classList.add('hidden');
         if (loggedInBox) loggedInBox.classList.remove('hidden');
         const emailLbl = document.getElementById('fb-user-email-label');
-        const uidLbl = document.getElementById('fb-user-uid-label');
         const lastSyncLbl = document.getElementById('fb-last-sync-label');
-        if (emailLbl) emailLbl.textContent = currentFbUser.email || 'Signed In User';
-        if (uidLbl) uidLbl.textContent = `UID: ${currentFbUser.uid}`;
-        const savedSync = localStorage.getItem('mk_sir_last_cloud_sync') || 'Not synced yet';
+        if (emailLbl) emailLbl.textContent = `ID: ${formatDisplayLoginId(currentFbUser.email)}`;
+        const savedSync = localStorage.getItem('mk_sir_last_cloud_sync') || 'Synced';
         if (lastSyncLbl) lastSyncLbl.textContent = `Last Cloud Sync: ${savedSync}`;
       } else {
         if (pill) {
           pill.className = 'touch-target inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition shrink-0';
-          pill.innerHTML = `<span>🔒 Local</span>`;
+          pill.innerHTML = `<span>🔒 Sign In</span>`;
         }
         if (statusPill) {
           statusPill.textContent = 'Not Signed In';
@@ -4374,26 +4415,26 @@
 
     async function firebaseSignIn() {
       if (!fbAuth) { showToast('Internet connect karke page refresh karein.', 'error'); return; }
-      const email = document.getElementById('fb-email-input').value.trim();
+      const email = normalizeLoginIdentifier(document.getElementById('fb-email-input').value);
       const pass = document.getElementById('fb-pass-input').value;
-      if (!email || !pass) { showToast('Email aur Password dono likhein.', 'error'); return; }
+      if (!email || !pass) { showToast('Login ID / Email aur Password dono likhein.', 'error'); return; }
       try {
         await fbAuth.signInWithEmailAndPassword(email, pass);
-        showToast('Login successful! Cloud se data check ho raha hai...');
+        showToast('Login successful! Firebase se live data sync ho raha hai...');
       } catch (err) {
-        showToast('Login failed: ' + (err.message || 'Check email/password'), 'error');
+        showToast('Login failed: ' + (err.message || 'ID/Password check karein'), 'error');
       }
     }
 
     async function firebaseSignUp() {
       if (!fbAuth) { showToast('Internet connect karke page refresh karein.', 'error'); return; }
-      const email = document.getElementById('fb-email-input').value.trim();
+      const email = normalizeLoginIdentifier(document.getElementById('fb-email-input').value);
       const pass = document.getElementById('fb-pass-input').value;
-      if (!email || pass.length < 6) { showToast('Valid Email aur kam se kam 6 digit password rakhein.', 'error'); return; }
+      if (!email || pass.length < 6) { showToast('Valid ID/Email aur kam se kam 6 character ka password rakhein.', 'error'); return; }
       try {
         await fbAuth.createUserWithEmailAndPassword(email, pass);
         await pushStateToFirestore(true);
-        showToast('Account ban gaya aur current data cloud par save ho gaya!');
+        showToast('Account ban gaya aur data Firebase cloud par save ho gaya!');
       } catch (err) {
         showToast('Signup error: ' + (err.message || 'Try again'), 'error');
       }
@@ -4401,68 +4442,61 @@
 
     async function firebaseSignOutUser() {
       if (!fbAuth) return;
+      if (firestoreUnsubscribe) {
+        firestoreUnsubscribe();
+        firestoreUnsubscribe = null;
+      }
       await fbAuth.signOut();
-      showToast('Signed out (Local offline data safe hai).', 'info');
+      showToast('Signed out.', 'info');
     }
 
     function scheduleDebouncedCloudPush() {
-      if (!currentFbUser || !fbDb || !navigator.onLine) return;
+      if (isApplyingRemoteSnapshot || !currentFbUser || !fbDb) return;
+      localStorage.setItem('mk_sir_pending_cloud_sync', '1');
       clearTimeout(cloudSyncDebounceTimer);
       cloudSyncDebounceTimer = setTimeout(() => {
         pushStateToFirestore(false);
-      }, 15000);
+      }, 1500);
     }
 
     async function pushStateToFirestore(manual = false) {
       if (!currentFbUser || !fbDb) {
-        if (manual) showToast('Pehle account me Sign In karein.', 'error');
-        return;
-      }
-      if (!navigator.onLine) {
-        if (manual) showToast('Abhi offline hain — online hote hi sync ho jayega.', 'info');
+        if (manual) showToast('Pehle Login ID & Password se Sign In karein.', 'error');
         return;
       }
       try {
         const nowIso = new Date().toISOString();
         state._updatedAt = nowIso;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        if (!manual && serialized === lastPushedHash) return;
+
         const docRef = fbDb.collection('users').doc(currentFbUser.uid).collection('lifeOsState').doc('main');
         await docRef.set({
-          payload: JSON.stringify(state),
+          payload: serialized,
           updatedAt: nowIso,
-          appVersion: 'v19'
+          lastWriter: CLIENT_TAB_ID,
+          appVersion: 'v23'
         }, { merge: true });
 
-        const stamp = new Date().toLocaleString('en-IN');
+        lastPushedHash = serialized;
+        localStorage.removeItem('mk_sir_pending_cloud_sync');
+        const stamp = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
         localStorage.setItem('mk_sir_last_cloud_sync', stamp);
         updateAuthUI();
-        const lastSnapMs = Number(localStorage.getItem('mk_life_os_last_snap_ms') || 0);
-        if (manual || (Date.now() - lastSnapMs > 30 * 60 * 1000)) {
-          localStorage.setItem('mk_life_os_last_snap_ms', String(Date.now()));
-          sendSheetSnapshot(false);
-        }
-        if (manual) showToast('Cloud par data successfully push ho gaya!');
+        if (manual) showToast('Firebase Cloud par live sync complete ho gaya!');
       } catch (err) {
-        if (manual) showToast('Cloud push error: ' + (err.message || 'Check Firestore rules'), 'error');
+        if (manual) showToast('Cloud sync pending (offline ya network issue): ' + (err.message || ''), 'info');
       }
     }
 
     async function pullStateFromFirestore(manual = false) {
-      if (!currentFbUser || !fbDb) {
-        if (manual) showToast('Pehle account me Sign In karein.', 'error');
-        return;
-      }
-      if (!navigator.onLine) {
-        if (manual) showToast('Abhi offline hain.', 'info');
-        return;
-      }
+      if (!currentFbUser || !fbDb) return;
       try {
         const docRef = fbDb.collection('users').doc(currentFbUser.uid).collection('lifeOsState').doc('main');
         const snap = await docRef.get();
         if (!snap.exists) {
-          // First time cloud setup: upload local data to cloud
           await pushStateToFirestore(false);
-          if (manual) showToast('Cloud par pehla snapshot upload ho gaya!');
           return;
         }
         const data = snap.data();
@@ -4473,18 +4507,20 @@
         const remoteTs = data.updatedAt || remoteState._updatedAt || '';
 
         if (manual || !localTs || remoteTs > localTs) {
-          state = mergeStatesSafely(state, remoteState, true);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
-          const stamp = new Date().toLocaleString('en-IN');
-          localStorage.setItem('mk_sir_last_cloud_sync', stamp);
-          updateAuthUI();
-          if (manual) showToast('Cloud se latest data pull & merge ho gaya!');
+          isApplyingRemoteSnapshot = true;
+          try {
+            state = mergeStatesSafely(state, remoteState, true);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          } finally {
+            isApplyingRemoteSnapshot = false;
+          }
+          if (manual) showToast('Cloud se latest data sync ho gaya!');
         } else if (localTs > remoteTs) {
           await pushStateToFirestore(false);
         }
       } catch (err) {
-        if (manual) showToast('Cloud pull error: ' + (err.message || 'Check Firestore rules'), 'error');
+        if (manual) showToast('Cloud pull error: ' + (err.message || ''), 'error');
       }
     }
 
@@ -4506,7 +4542,6 @@
       const primary = preferIncoming ? incomingObj : localObj;
       const secondary = preferIncoming ? localObj : incomingObj;
 
-      // Merge tuitionStudents including attendance & examMarks maps
       const stuMap = new Map();
       (secondary.tuitionStudents || []).forEach(s => { if (s && s.id) stuMap.set(s.id, { ...s }); });
       (primary.tuitionStudents || []).forEach(s => {
@@ -4866,7 +4901,6 @@
 
     function openSyncModal() {
       updateAuthUI();
-      loadSheetVaultUI();
       pushModalHistoryState('sync-modal');
       document.getElementById('sync-modal').classList.remove('hidden');
     }
@@ -5050,7 +5084,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v22',
+            appVersion: 'v23',
             payload: state
           })
         });
@@ -5154,8 +5188,18 @@
           }
         }
       });
-      window.addEventListener('online', updateNetworkAndClock);
-      window.addEventListener('offline', updateNetworkAndClock);
+      window.addEventListener('online', () => {
+        updateNetworkAndClock();
+        updateAuthUI();
+        if (currentFbUser && (localStorage.getItem('mk_sir_pending_cloud_sync') === '1' || state._updatedAt)) {
+          pushStateToFirestore(false);
+          showToast('Internet connected — offline changes Firebase par sync ho gaye!');
+        }
+      });
+      window.addEventListener('offline', () => {
+        updateNetworkAndClock();
+        updateAuthUI();
+      });
       switchTab(state.activeTab || 'routine');
     });
   </script>
