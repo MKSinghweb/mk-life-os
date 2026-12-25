@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23.1</title>
+  <title>MK Sir — Personal Life OS v23.2.2</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -282,7 +282,7 @@
             <div class="mt-5 pt-3 border-t border-oatmeal-200 dark:border-sage-900 flex items-center justify-between text-[11px] text-slate-500 dark:text-sage-200/60">
               <span>Rest Day</span>
               <div class="flex items-center gap-1.5">
-                <span class="w-3.5 h-3.5 rounded-md bg-oatmeal-200 dark:bg-sage-950 border border-oatmeal-300 dark:border-sage-800"></span>
+                <span class="w-3.5 h-3.5 rounded-md bg-oatmeal-200 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800"></span>
                 <span class="w-3.5 h-3.5 rounded-md bg-sage-200 dark:bg-sage-800"></span>
                 <span class="w-3.5 h-3.5 rounded-md bg-sage-500"></span>
                 <span class="w-3.5 h-3.5 rounded-md bg-sage-700"></span>
@@ -567,7 +567,7 @@
             <div>
               <h3 class="font-display font-bold text-base sm:text-lg">Is Mahine Ka Hisab (INR)</h3>
               <div class="grid grid-cols-2 gap-3 mt-3.5">
-                <div class="p-3.5 rounded-2xl bg-sage-50 dark:bg-sage-950/60 border border-sage-200 dark:border-sage-800">
+                <div class="p-3.5 rounded-2xl bg-sage-50 dark:bg-forest-950 border border-sage-200 dark:border-sage-800">
                   <span class="text-[11px] font-semibold text-sage-700 dark:text-sage-300">Total Income</span>
                   <p id="fin-total-income" class="font-display font-extrabold text-lg sm:text-xl text-sage-700 dark:text-sage-200 mt-0.5">₹0</p>
                 </div>
@@ -819,14 +819,14 @@
         <select id="focus-topic-select" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-oatmeal-50 focus:outline-none"></select>
       </div>
 
-      <!-- Countdown Timer Display & Duration Presets -->
-      <div class="my-4 py-4 px-4 rounded-3xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200/80 dark:border-sage-800">
+      <!-- Countdown Timer Display & Duration Presets (High-Contrast Light & Forest Dusk Dark Mode) -->
+      <div class="my-4 py-5 px-4 rounded-3xl bg-sage-50 dark:bg-forest-950 border border-sage-200/80 dark:border-sage-800 shadow-inner">
         <div id="focus-timer-display" class="font-display font-extrabold text-5xl sm:text-6xl tracking-tight text-sage-800 dark:text-oatmeal-50 tabular-nums">25:00</div>
-        <p id="focus-status-text" class="text-xs text-slate-500 dark:text-sage-200/70 mt-1.5">Shanti se ek kaam par dhyan lagayein.</p>
-        <div class="flex justify-center gap-2 mt-3">
-          <button type="button" onclick="setFocusDuration(15)" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-900 hover:bg-sage-200 text-slate-700 dark:text-sage-200 transition">15m</button>
-          <button type="button" onclick="setFocusDuration(25)" class="px-3 py-1 rounded-xl text-xs font-bold bg-sage-600 text-white transition">25m</button>
-          <button type="button" onclick="setFocusDuration(50)" class="px-3 py-1 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-900 hover:bg-sage-200 text-slate-700 dark:text-sage-200 transition">50m</button>
+        <p id="focus-status-text" class="text-xs text-slate-600 dark:text-sage-200/80 mt-1.5">Shanti se ek kaam par dhyan lagayein.</p>
+        <div class="flex justify-center gap-2 mt-3.5" id="focus-duration-btns">
+          <button type="button" onclick="setFocusDuration(15)" data-dur="15" class="dur-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-900 text-slate-700 dark:text-sage-200 border border-transparent dark:border-sage-800 transition">15m</button>
+          <button type="button" onclick="setFocusDuration(25)" data-dur="25" class="dur-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white shadow-sm transition">25m</button>
+          <button type="button" onclick="setFocusDuration(50)" data-dur="50" class="dur-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-900 text-slate-700 dark:text-sage-200 border border-transparent dark:border-sage-800 transition">50m</button>
         </div>
       </div>
 
@@ -840,15 +840,16 @@
           <span id="ambient-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-sage-900 text-slate-600 dark:text-sage-200">Silent</span>
         </div>
 
-        <!-- 7 Mood Pills Grid -->
-        <div id="soundscape-pills-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 my-2.5">
+        <!-- Premium Instrumental & Study Focus Soundscapes -->
+        <div id="soundscape-pills-grid" class="grid grid-cols-2 gap-1.5 my-2.5">
           <button type="button" onclick="selectSoundscape('silent')" data-sound="silent" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🔇 Silent</button>
-          <button type="button" onclick="selectSoundscape('rain')" data-sound="rain" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🌧️ Soft Rain</button>
-          <button type="button" onclick="selectSoundscape('brown')" data-sound="brown" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🌊 Brown Noise</button>
-          <button type="button" onclick="selectSoundscape('birds')" data-sound="birds" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🐦 Forest Birds</button>
-          <button type="button" onclick="selectSoundscape('river')" data-sound="river" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🏞️ River Stream</button>
-          <button type="button" onclick="selectSoundscape('bowl')" data-sound="bowl" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🔔 432Hz Bowl</button>
-          <button type="button" onclick="selectSoundscape('lofi')" data-sound="lofi" class="sound-pill col-span-2 sm:col-span-3 px-3 py-2 rounded-xl text-[11px] font-bold border transition text-center truncate">🎹 Calm Lo-Fi Study Chords</button>
+          <button type="button" onclick="selectSoundscape('piano')" data-sound="piano" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🎹 Grand Piano Flow</button>
+          <button type="button" onclick="selectSoundscape('gamma')" data-sound="gamma" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🧠 40Hz Deep Focus</button>
+          <button type="button" onclick="selectSoundscape('tanpura')" data-sound="tanpura" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🪕 Classical Tanpura</button>
+          <button type="button" onclick="selectSoundscape('nightrain')" data-sound="nightrain" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🌧️ Rain & Piano</button>
+          <button type="button" onclick="selectSoundscape('lofi')" data-sound="lofi" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🎧 Warm Lo-Fi Beats</button>
+          <button type="button" onclick="selectSoundscape('alpha')" data-sound="alpha" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">✨ Alpha Study Pad</button>
+          <button type="button" onclick="selectSoundscape('birds')" data-sound="birds" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🌿 Morning Sanctuary</button>
         </div>
 
         <!-- Smooth Volume Slider -->
@@ -882,7 +883,7 @@
       </div>
 
       <!-- Morning Intention Block -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 mb-4">
+      <div class="p-4 sm:p-5 rounded-2xl bg-sage-50 dark:bg-forest-950 border border-sage-200 dark:border-sage-800 mb-4">
         <span class="text-[11px] font-bold uppercase tracking-wider text-sage-700 dark:text-sage-300">☀️ Morning Intention (5:00 AM Routine)</span>
         <div class="mt-3 space-y-2.5">
           <label class="flex items-center gap-3 text-xs sm:text-sm font-semibold cursor-pointer">
@@ -1071,7 +1072,7 @@
       <p class="text-xs text-slate-500 dark:text-sage-200/75 mb-3 leading-relaxed">
         Apni purani Google Sheet ya Excel se rows copy karke neeche paste karein (ya CSV file upload karein). Ek click me sabhi students ke profile aur Roll No. (1 se) ban jayenge.
       </p>
-      <div class="p-3 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 text-[11px] text-sage-800 dark:text-sage-200 mb-3">
+      <div class="p-3 rounded-2xl bg-sage-50 dark:bg-forest-950 border border-sage-200 dark:border-sage-800 text-[11px] text-sage-800 dark:text-sage-200 mb-3">
         <strong>Format (Comma ya Tab se alag):</strong><br>
         <code>Name, Class, Father Name, Mother Name, Phone, Join Date (DD-MM-YYYY), Monthly Fee, Purane Paid Months</code><br>
         <em>Example:</em> <code>Arjun Kumar, 5th, Prakash Singh, Arti Devi, 7870032649, 02-03-2026, 600, 8</code>
@@ -1113,7 +1114,7 @@
           </select>
         </div>
       </div>
-      <div class="p-3 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 text-[11px] text-sage-800 dark:text-sage-200 mb-3">
+      <div class="p-3 rounded-2xl bg-sage-50 dark:bg-forest-950 border border-sage-200 dark:border-sage-800 text-[11px] text-sage-800 dark:text-sage-200 mb-3">
         <strong>Tip:</strong> Google Sheet me row select karke Copy karein aur yahan Paste karein (ya CSV upload karein). Sirf <code>P</code> aur <code>A</code> save honge; khali cells ya Sunday skip ho jayenge.
       </div>
       <div class="mb-2.5">
@@ -1320,7 +1321,7 @@
       </div>
 
       <!-- Firebase Auth + Live Firestore users/{uid} Sync -->
-      <div class="p-4 rounded-2xl bg-sage-50 dark:bg-sage-950/70 border border-sage-200 dark:border-sage-800 mb-4">
+      <div class="p-4 rounded-2xl bg-sage-50 dark:bg-forest-950 border border-sage-200 dark:border-sage-800 mb-4">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-extrabold uppercase tracking-wider text-sage-800 dark:text-sage-200">🔐 Mk-life-os Login</span>
           <span id="fb-sync-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-forest-900 text-slate-600 dark:text-sage-200">Not Signed In</span>
@@ -1406,7 +1407,7 @@
         activeTab: 'routine',
         darkMode: false,
         focusMinutesToday: 50,
-        ambientSound: 'rain',
+        ambientSound: 'piano',
         ambientVolume: 55,
         morningRitual: {
           date: today,
@@ -1695,13 +1696,14 @@
     let isAmbientPlaying = false;
 
     const SOUNDSCAPE_META = {
-      silent: { label: 'Silent', desc: 'Shant mahol — bina kisi background sound ke' },
-      rain:   { label: 'Soft Rain', desc: 'Halki baarish — deep reading aur concentration ke liye' },
-      brown:  { label: 'Brown Noise', desc: 'Deep warm focus hum — aas-paas ka shor block karein' },
-      birds:  { label: 'Forest Birds', desc: 'Subah ki thandi hawa aur pakshiyon ki meethi awaaz' },
-      river:  { label: 'River Stream', desc: 'Behti nadi ki kal-kal dhara — calm & refreshing' },
-      bowl:   { label: '432Hz Bowl', desc: '432Hz harmonic meditation drone & gentle chime' },
-      lofi:   { label: 'Lo-Fi Chords', desc: 'Warm electric-piano study chords + soft vinyl warmth' }
+      silent:    { label: 'Silent', desc: 'Shant mahol — bina kisi background sound ke' },
+      piano:     { label: 'Grand Piano', desc: 'Melodious concert piano arpeggios — deep reading ke liye' },
+      gamma:     { label: '40Hz Focus', desc: '40Hz Gamma binaural pulse + warm harmonic pad (sharp memory)' },
+      tanpura:   { label: 'Tanpura Drone', desc: 'Shant Indian classical Sa-Pa-Sa meditative resonance' },
+      nightrain: { label: 'Rain & Piano', desc: 'Halki baarish ki boondein + soft night piano notes' },
+      lofi:      { label: 'Warm Lo-Fi', desc: 'Soft Rhodes study chords + gentle rhythmic pulse' },
+      alpha:     { label: 'Alpha Pad', desc: '10Hz Alpha wave celestial synth — stress-free concentration' },
+      birds:     { label: 'Sanctuary', desc: 'Subah ki thandi hawa, behta paani aur meethi pakshi dhun' }
     };
 
     function openFocusModal(preselectTopic = '') {
@@ -1716,12 +1718,22 @@
         const match = Array.from(select.options).find(o => o.value.includes(preselectTopic));
         if (match) select.value = match.value;
       }
+      renderDurationPills();
       renderSoundscapeUI();
       document.getElementById('focus-modal').classList.remove('hidden');
     }
 
     function closeFocusModal() {
       document.getElementById('focus-modal').classList.add('hidden');
+    }
+
+    function renderDurationPills() {
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const isSel = Number(btn.dataset.dur) === focusInitialMinutes;
+        btn.className = isSel
+          ? 'dur-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-600 text-white shadow-sm transition'
+          : 'dur-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-oatmeal-200 dark:bg-forest-900 text-slate-700 dark:text-sage-200 border border-transparent dark:border-sage-800 transition';
+      });
     }
 
     function setFocusDuration(mins) {
@@ -1733,6 +1745,7 @@
       }
       focusInitialMinutes = mins;
       focusSecondsLeft = mins * 60;
+      renderDurationPills();
       updateFocusTimerUI();
     }
 
@@ -1741,12 +1754,13 @@
       const s = (focusSecondsLeft % 60).toString().padStart(2, '0');
       const formatted = `${m}:${s}`;
       document.getElementById('focus-timer-display').textContent = formatted;
-      document.getElementById('header-timer-label').textContent = focusInterval ? `${formatted}` : `${focusInitialMinutes}m`;
+      const hdrLbl = document.getElementById('header-timer-label');
+      if (hdrLbl) hdrLbl.textContent = focusInterval ? `${formatted}` : `${focusInitialMinutes}m`;
       const dot = document.getElementById('header-timer-dot');
-      if (focusInterval) {
-        dot.className = 'w-2 h-2 rounded-full bg-terracotta-500 animate-ping';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-sage-600';
+      if (dot) {
+        dot.className = focusInterval
+          ? 'w-2 h-2 rounded-full bg-terracotta-500 animate-ping'
+          : 'w-2 h-2 rounded-full bg-sage-600';
       }
     }
 
@@ -1761,7 +1775,7 @@
       } else {
         btn.textContent = '⏸ Pause';
         document.getElementById('focus-status-text').textContent = 'Deep focus active... distraction door rakhein.';
-        const chosenMode = state.ambientSound || 'rain';
+        const chosenMode = state.ambientSound || 'piano';
         if (chosenMode !== 'silent') {
           startAmbientEngine(chosenMode);
         }
@@ -1805,9 +1819,9 @@
     }
 
     function renderSoundscapeUI() {
-      const current = state.ambientSound || 'rain';
+      const current = state.ambientSound || 'piano';
       const vol = state.ambientVolume !== undefined ? state.ambientVolume : 55;
-      const meta = SOUNDSCAPE_META[current] || SOUNDSCAPE_META.rain;
+      const meta = SOUNDSCAPE_META[current] || SOUNDSCAPE_META.piano;
 
       const slider = document.getElementById('ambient-volume-slider');
       const volLabel = document.getElementById('ambient-volume-label');
@@ -1820,15 +1834,15 @@
       if (badgeEl) {
         badgeEl.textContent = isAmbientPlaying ? `Playing • ${meta.label}` : meta.label;
         badgeEl.className = isAmbientPlaying
-          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-600 text-white'
-          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-sage-900 text-slate-600 dark:text-sage-200';
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-600 text-white shrink-0'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-sage-900 text-slate-600 dark:text-sage-200 shrink-0';
       }
 
       document.querySelectorAll('.sound-pill').forEach(btn => {
         const isSelected = btn.dataset.sound === current;
         btn.className = isSelected
-          ? `sound-pill ${btn.dataset.sound === 'lofi' ? 'col-span-2 sm:col-span-3 text-center' : 'text-left'} px-3 py-2 rounded-xl text-[11px] font-bold border border-sage-600 bg-sage-600 text-white shadow-sm transition truncate`
-          : `sound-pill ${btn.dataset.sound === 'lofi' ? 'col-span-2 sm:col-span-3 text-center' : 'text-left'} px-3 py-2 rounded-xl text-[11px] font-bold border border-oatmeal-300 dark:border-sage-800 bg-oatmeal-50 dark:bg-forest-900 text-slate-700 dark:text-sage-200 hover:bg-oatmeal-200 dark:hover:bg-sage-900 transition truncate`;
+          ? 'sound-pill text-left px-3 py-2 rounded-xl text-[11px] font-bold border border-sage-600 bg-sage-600 text-white shadow-sm transition truncate'
+          : 'sound-pill text-left px-3 py-2 rounded-xl text-[11px] font-bold border border-oatmeal-300 dark:border-sage-800 bg-oatmeal-50 dark:bg-forest-900 text-slate-700 dark:text-sage-200 hover:bg-oatmeal-200 dark:hover:bg-sage-900 transition truncate';
       });
     }
 
@@ -1841,7 +1855,7 @@
         showToast('Silent mode chuna gaya.', 'info');
       } else {
         startAmbientEngine(mode);
-        showToast(`${SOUNDSCAPE_META[mode].label} active!`);
+        showToast(`${SOUNDSCAPE_META[mode].label} music active!`);
       }
     }
 
@@ -1852,7 +1866,7 @@
       const volLabel = document.getElementById('ambient-volume-label');
       if (volLabel) volLabel.textContent = `${numeric}%`;
       if (masterGainNode && audioCtx) {
-        masterGainNode.gain.setTargetAtTime((numeric / 100) * 0.45, audioCtx.currentTime, 0.06);
+        masterGainNode.gain.setTargetAtTime((numeric / 100) * 0.55, audioCtx.currentTime, 0.06);
       }
     }
 
@@ -1865,7 +1879,7 @@
       renderSoundscapeUI();
     }
 
-    // Pure Web Audio API Multi-Mood Synthesizer (100% Offline, Zero External Files)
+    // Studio-Grade Offline Web Audio Synthesizer (Stereo Delay Reverb + Rich Harmonics)
     function startAmbientEngine(mode) {
       stopAmbientEngine();
       if (mode === 'silent') return;
@@ -1875,253 +1889,261 @@
         if (!audioCtx) audioCtx = new AudioContext();
         if (audioCtx.state === 'suspended') audioCtx.resume();
 
-        const volRatio = ((state.ambientVolume !== undefined ? state.ambientVolume : 55) / 100) * 0.45;
+        const volRatio = ((state.ambientVolume !== undefined ? state.ambientVolume : 55) / 100) * 0.55;
         masterGainNode = audioCtx.createGain();
         masterGainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        masterGainNode.gain.exponentialRampToValueAtTime(Math.max(0.002, volRatio), audioCtx.currentTime + 0.35);
+        masterGainNode.gain.exponentialRampToValueAtTime(Math.max(0.002, volRatio), audioCtx.currentTime + 0.4);
+
+        const delayNode = audioCtx.createDelay(1.0);
+        delayNode.delayTime.value = 0.36;
+        const feedbackGain = audioCtx.createGain();
+        feedbackGain.gain.value = 0.34;
+        const wetFilter = audioCtx.createBiquadFilter();
+        wetFilter.type = 'lowpass';
+        wetFilter.frequency.value = 1600;
+        const wetGain = audioCtx.createGain();
+        wetGain.gain.value = 0.38;
+
+        delayNode.connect(wetFilter);
+        wetFilter.connect(feedbackGain);
+        feedbackGain.connect(delayNode);
+        wetFilter.connect(wetGain);
+        wetGain.connect(masterGainNode);
         masterGainNode.connect(audioCtx.destination);
 
         const nodes = [];
         const timers = [];
 
-        // Helper to create reusable noise buffer
-        const createNoiseBuffer = (type = 'pink') => {
+        const playPianoNote = (freq, startTime, duration = 2.6, velocity = 0.14) => {
+          if (!audioCtx || !masterGainNode) return;
+          const partials = [
+            { mult: 1, amp: velocity, type: 'triangle' },
+            { mult: 2, amp: velocity * 0.32, type: 'sine' },
+            { mult: 3, amp: velocity * 0.09, type: 'sine' }
+          ];
+          const noteFilter = audioCtx.createBiquadFilter();
+          noteFilter.type = 'lowpass';
+          noteFilter.frequency.setValueAtTime(2200, startTime);
+          noteFilter.frequency.exponentialRampToValueAtTime(520, startTime + duration);
+          noteFilter.connect(masterGainNode);
+          noteFilter.connect(delayNode);
+
+          partials.forEach(p => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = p.type;
+            osc.frequency.setValueAtTime(freq * p.mult, startTime);
+            g.gain.setValueAtTime(0.0001, startTime);
+            g.gain.linearRampToValueAtTime(p.amp, startTime + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+            osc.connect(g);
+            g.connect(noteFilter);
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.05);
+          });
+        };
+
+        const createSoftRainSource = (gainLevel = 0.16) => {
           const bufferSize = 3 * audioCtx.sampleRate;
           const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
           const data = buffer.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, lastOut = 0;
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
           for (let i = 0; i < bufferSize; i++) {
             const white = Math.random() * 2 - 1;
-            if (type === 'brown') {
-              data[i] = (lastOut + 0.02 * white) / 1.02;
-              lastOut = data[i];
-              data[i] *= 1.8;
-            } else if (type === 'pink') {
-              b0 = 0.99886 * b0 + white * 0.0555179;
-              b1 = 0.99332 * b1 + white * 0.0750759;
-              b2 = 0.96900 * b2 + white * 0.1538520;
-              b3 = 0.86650 * b3 + white * 0.3104856;
-              b4 = 0.55000 * b4 + white * 0.5329522;
-              b5 = -0.7616 * b5 - white * 0.0168980;
-              data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
-              b6 = white * 0.115926;
-            } else {
-              data[i] = white * 0.35;
-            }
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.07;
+            b6 = white * 0.115926;
           }
-          return buffer;
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+          const lp = audioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 950;
+          const g = audioCtx.createGain();
+          g.gain.value = gainLevel;
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(masterGainNode);
+          src.start();
+          nodes.push(src);
         };
 
-        if (mode === 'rain') {
-          const src = audioCtx.createBufferSource();
-          src.buffer = createNoiseBuffer('pink');
-          src.loop = true;
-
-          const lowpass = audioCtx.createBiquadFilter();
-          lowpass.type = 'lowpass';
-          lowpass.frequency.value = 1100;
-
-          const highpass = audioCtx.createBiquadFilter();
-          highpass.type = 'highpass';
-          highpass.frequency.value = 140;
-
-          src.connect(highpass);
-          highpass.connect(lowpass);
-          lowpass.connect(masterGainNode);
-          src.start();
-          nodes.push(src);
-        }
-
-        else if (mode === 'brown') {
-          const src = audioCtx.createBufferSource();
-          src.buffer = createNoiseBuffer('brown');
-          src.loop = true;
-
-          const lowpass = audioCtx.createBiquadFilter();
-          lowpass.type = 'lowpass';
-          lowpass.frequency.value = 260;
-
-          src.connect(lowpass);
-          lowpass.connect(masterGainNode);
-          src.start();
-          nodes.push(src);
-        }
-
-        else if (mode === 'river') {
-          const src = audioCtx.createBufferSource();
-          src.buffer = createNoiseBuffer('pink');
-          src.loop = true;
-
-          const bandpass = audioCtx.createBiquadFilter();
-          bandpass.type = 'bandpass';
-          bandpass.frequency.value = 520;
-          bandpass.Q.value = 0.85;
-
-          // Gentle LFO wave modulation for natural water flow
-          const lfo = audioCtx.createOscillator();
-          lfo.frequency.value = 0.18;
-          const lfoGain = audioCtx.createGain();
-          lfoGain.gain.value = 180;
-          lfo.connect(lfoGain);
-          lfoGain.connect(bandpass.frequency);
-
-          src.connect(bandpass);
-          bandpass.connect(masterGainNode);
-          src.start();
-          lfo.start();
-          nodes.push(src, lfo);
-        }
-
-        else if (mode === 'birds') {
-          // Soft morning forest breeze backdrop
-          const breeze = audioCtx.createBufferSource();
-          breeze.buffer = createNoiseBuffer('pink');
-          breeze.loop = true;
-          const breezeFilter = audioCtx.createBiquadFilter();
-          breezeFilter.type = 'lowpass';
-          breezeFilter.frequency.value = 340;
-          const breezeGain = audioCtx.createGain();
-          breezeGain.gain.value = 0.35;
-          breeze.connect(breezeFilter);
-          breezeFilter.connect(breezeGain);
-          breezeGain.connect(masterGainNode);
-          breeze.start();
-          nodes.push(breeze);
-
-          // Periodic gentle melodic bird chirps
-          const triggerChirp = () => {
+        if (mode === 'piano') {
+          const progressions = [
+            [220.00, 261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 261.63],
+            [174.61, 220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 220.00],
+            [130.81, 196.00, 246.94, 293.66, 329.63, 293.66, 246.94, 196.00],
+            [196.00, 246.94, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94]
+          ];
+          let bar = 0;
+          const playBar = () => {
             if (!audioCtx || !masterGainNode) return;
             const now = audioCtx.currentTime;
-            const notesCount = 2 + Math.floor(Math.random() * 2);
-            const baseFreq = 2100 + Math.random() * 1100;
+            const notes = progressions[bar % progressions.length];
+            bar++;
+            notes.forEach((f, idx) => {
+              playPianoNote(f, now + idx * 0.48, 2.5, idx === 0 ? 0.16 : 0.11);
+            });
+          };
+          playBar();
+          timers.push(setInterval(playBar, 3840));
+        }
 
-            for (let n = 0; n < notesCount; n++) {
-              const t0 = now + n * 0.14;
-              const osc = audioCtx.createOscillator();
+        else if (mode === 'gamma') {
+          const merger = audioCtx.createChannelMerger(2);
+          const oscL = audioCtx.createOscillator();
+          const oscR = audioCtx.createOscillator();
+          const pad = audioCtx.createOscillator();
+          oscL.type = 'sine'; oscL.frequency.value = 200;
+          oscR.type = 'sine'; oscR.frequency.value = 240;
+          pad.type = 'triangle'; pad.frequency.value = 100;
+
+          const gL = audioCtx.createGain(); gL.gain.value = 0.11;
+          const gR = audioCtx.createGain(); gR.gain.value = 0.11;
+          const gPad = audioCtx.createGain(); gPad.gain.value = 0.08;
+
+          oscL.connect(gL); gL.connect(merger, 0, 0);
+          oscR.connect(gR); gR.connect(merger, 0, 1);
+          merger.connect(masterGainNode);
+
+          pad.connect(gPad);
+          gPad.connect(masterGainNode);
+          gPad.connect(delayNode);
+
+          oscL.start(); oscR.start(); pad.start();
+          nodes.push(oscL, oscR, pad);
+        }
+
+        else if (mode === 'tanpura') {
+          const strings = [
+            { freq: 196.00, delay: 0.0, amp: 0.11 },
+            { freq: 261.63, delay: 0.9, amp: 0.13 },
+            { freq: 261.63, delay: 1.8, amp: 0.12 },
+            { freq: 130.81, delay: 2.7, amp: 0.16 }
+          ];
+          const pluckCycle = () => {
+            if (!audioCtx || !masterGainNode) return;
+            const now = audioCtx.currentTime;
+            strings.forEach(s => {
+              const t0 = now + s.delay;
+              const osc1 = audioCtx.createOscillator();
+              const osc2 = audioCtx.createOscillator();
+              osc1.type = 'sawtooth';
+              osc2.type = 'triangle';
+              osc1.frequency.value = s.freq;
+              osc2.frequency.value = s.freq * 2.002;
+
+              const bp = audioCtx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(s.freq * 2.5, t0);
+              bp.Q.value = 1.6;
+
               const g = audioCtx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(baseFreq, t0);
-              osc.frequency.exponentialRampToValueAtTime(baseFreq * (1.18 + Math.random() * 0.15), t0 + 0.06);
-              osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.92, t0 + 0.12);
-
               g.gain.setValueAtTime(0.0001, t0);
-              g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.025);
-              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+              g.gain.linearRampToValueAtTime(s.amp, t0 + 0.18);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.4);
 
-              osc.connect(g);
+              osc1.connect(bp);
+              osc2.connect(bp);
+              bp.connect(g);
               g.connect(masterGainNode);
-              osc.start(t0);
-              osc.stop(t0 + 0.13);
-            }
+              g.connect(delayNode);
+              osc1.start(t0); osc2.start(t0);
+              osc1.stop(t0 + 3.5); osc2.stop(t0 + 3.5);
+            });
           };
-
-          triggerChirp();
-          timers.push(setInterval(triggerChirp, 3400));
+          pluckCycle();
+          timers.push(setInterval(pluckCycle, 3600));
         }
 
-        else if (mode === 'bowl') {
-          // 432Hz Healing Singing Bowl Harmonic Drone (216Hz + 432Hz + 648Hz)
-          const freqs = [216, 432, 648];
-          const amps = [0.22, 0.28, 0.08];
-
-          freqs.forEach((f, idx) => {
-            const osc = audioCtx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.value = f;
-
-            const g = audioCtx.createGain();
-            g.gain.value = amps[idx];
-
-            // Slow breathing LFO
-            const lfo = audioCtx.createOscillator();
-            lfo.frequency.value = 0.09 + idx * 0.03;
-            const lfoDepth = audioCtx.createGain();
-            lfoDepth.gain.value = amps[idx] * 0.35;
-            lfo.connect(lfoDepth);
-            lfoDepth.connect(g.gain);
-
-            osc.connect(g);
-            g.connect(masterGainNode);
-            osc.start();
-            lfo.start();
-            nodes.push(osc, lfo);
-          });
-
-          // Soft periodic Tibetan bowl strike chime every 12 seconds
-          const strikeBowl = () => {
+        else if (mode === 'nightrain') {
+          createSoftRainSource(0.22);
+          const melody = [329.63, 293.66, 261.63, 246.94, 220.00, 261.63, 329.63, 392.00];
+          let idx = 0;
+          const dripNote = () => {
             if (!audioCtx || !masterGainNode) return;
             const now = audioCtx.currentTime;
-            const chime = audioCtx.createOscillator();
-            const cg = audioCtx.createGain();
-            chime.type = 'sine';
-            chime.frequency.setValueAtTime(864, now);
-            cg.gain.setValueAtTime(0.0001, now);
-            cg.gain.exponentialRampToValueAtTime(0.09, now + 0.08);
-            cg.gain.exponentialRampToValueAtTime(0.0001, now + 4.5);
-            chime.connect(cg);
-            cg.connect(masterGainNode);
-            chime.start(now);
-            chime.stop(now + 4.6);
+            playPianoNote(melody[idx % melody.length], now, 3.2, 0.12);
+            idx++;
           };
-          strikeBowl();
-          timers.push(setInterval(strikeBowl, 12000));
+          dripNote();
+          timers.push(setInterval(dripNote, 2400));
         }
 
         else if (mode === 'lofi') {
-          // Gentle vinyl warmth crackle
-          const vinyl = audioCtx.createBufferSource();
-          vinyl.buffer = createNoiseBuffer('pink');
-          vinyl.loop = true;
-          const vFilter = audioCtx.createBiquadFilter();
-          vFilter.type = 'bandpass';
-          vFilter.frequency.value = 1800;
-          const vGain = audioCtx.createGain();
-          vGain.gain.value = 0.06;
-          vinyl.connect(vFilter);
-          vFilter.connect(vGain);
-          vGain.connect(masterGainNode);
-          vinyl.start();
-          nodes.push(vinyl);
-
-          // Warm Electric Piano Progression: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+          createSoftRainSource(0.07);
           const chords = [
-            [174.61, 220.00, 261.63, 329.63], // Fmaj7
-            [164.81, 196.00, 246.94, 293.66], // Em7
-            [146.83, 174.61, 220.00, 261.63], // Dm7
-            [130.81, 196.00, 246.94, 329.63]  // Cmaj7
+            [174.61, 220.00, 261.63, 329.63],
+            [164.81, 196.00, 246.94, 293.66],
+            [146.83, 174.61, 220.00, 261.63],
+            [130.81, 196.00, 246.94, 329.63]
           ];
           let step = 0;
-
           const playChord = () => {
             if (!audioCtx || !masterGainNode) return;
             const now = audioCtx.currentTime;
             const chord = chords[step % chords.length];
             step++;
-
-            const lp = audioCtx.createBiquadFilter();
-            lp.type = 'lowpass';
-            lp.frequency.value = 780;
-            lp.connect(masterGainNode);
-
-            chord.forEach((freq, i) => {
-              const osc = audioCtx.createOscillator();
-              osc.type = i === 0 ? 'sine' : 'triangle';
-              osc.frequency.setValueAtTime(freq, now + i * 0.04);
-
-              const cg = audioCtx.createGain();
-              cg.gain.setValueAtTime(0.0001, now + i * 0.04);
-              cg.gain.exponentialRampToValueAtTime(0.09, now + i * 0.04 + 0.45);
-              cg.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
-
-              osc.connect(cg);
-              cg.connect(lp);
-              osc.start(now + i * 0.04);
-              osc.stop(now + 3.9);
-            });
+            chord.forEach((f, i) => playPianoNote(f, now + i * 0.06, 3.5, 0.10));
           };
-
           playChord();
-          timers.push(setInterval(playChord, 4000));
+          timers.push(setInterval(playChord, 3800));
+        }
+
+        else if (mode === 'alpha') {
+          const freqs = [174.61, 220.00, 261.63, 329.63];
+          freqs.forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            const g = audioCtx.createGain();
+            g.gain.value = 0.065;
+
+            const lfo = audioCtx.createOscillator();
+            lfo.frequency.value = i === 0 ? 10 : (0.12 + i * 0.04);
+            const lfoG = audioCtx.createGain();
+            lfoG.gain.value = 0.022;
+            lfo.connect(lfoG);
+            lfoG.connect(g.gain);
+
+            osc.connect(g);
+            g.connect(masterGainNode);
+            g.connect(delayNode);
+            osc.start(); lfo.start();
+            nodes.push(osc, lfo);
+          });
+        }
+
+        else if (mode === 'birds') {
+          createSoftRainSource(0.10);
+          const triggerChirp = () => {
+            if (!audioCtx || !masterGainNode) return;
+            const now = audioCtx.currentTime;
+            const baseFreq = 2200 + Math.random() * 900;
+            for (let n = 0; n < 2; n++) {
+              const t0 = now + n * 0.15;
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(baseFreq, t0);
+              osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.2, t0 + 0.07);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.025);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
+              osc.connect(g);
+              g.connect(delayNode);
+              osc.start(t0);
+              osc.stop(t0 + 0.14);
+            }
+          };
+          triggerChirp();
+          timers.push(setInterval(triggerChirp, 3800));
         }
 
         isAmbientPlaying = true;
@@ -2133,6 +2155,10 @@
             try { n.stop(); } catch {}
             try { n.disconnect(); } catch {}
           });
+          try { delayNode.disconnect(); } catch {}
+          try { feedbackGain.disconnect(); } catch {}
+          try { wetFilter.disconnect(); } catch {}
+          try { wetGain.disconnect(); } catch {}
           if (masterGainNode) {
             try { masterGainNode.disconnect(); } catch {}
             masterGainNode = null;
@@ -2209,7 +2235,7 @@
       { id: 'peak', label: '🌿 Peak Focus (5:00 – 9:30 AM)', tag: 'Deep UPSC/BPSC & Workout', badgeBg: 'bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200' },
       { id: 'active', label: '🏫 Active Work (9:30 AM – 3:00 PM)', tag: 'MCS School & Admin', badgeBg: 'bg-oatmeal-200 text-slate-700 dark:bg-forest-950 dark:text-sage-200' },
       { id: 'medium', label: '🌤️ Medium Energy (3:30 – 7:30 PM)', tag: 'Tuition & Terrace Garden', badgeBg: 'bg-terracotta-100 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100' },
-      { id: 'low', label: '🌙 Calm Wind-Down (7:30 – 10:30 PM)', tag: 'Light Reading & Check-in', badgeBg: 'bg-sage-50 text-sage-700 dark:bg-sage-950 dark:text-sage-300' }
+      { id: 'low', label: '🌙 Calm Wind-Down (7:30 – 10:30 PM)', tag: 'Light Reading & Check-in', badgeBg: 'bg-sage-50 text-sage-700 dark:bg-forest-950 dark:text-sage-300' }
     ];
 
     function renderRoutineModule() {
@@ -2952,7 +2978,7 @@
 
             <!-- Compact Stats Strip -->
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="p-2.5 rounded-2xl bg-sage-50 dark:bg-sage-950/60"><span class="text-[10px] text-slate-500">Att (${attPct}%)</span><p class="font-bold text-xs text-sage-700 dark:text-sage-200">${pCount} P / ${aCount} A</p></div>
+              <div class="p-2.5 rounded-2xl bg-sage-50 dark:bg-forest-950"><span class="text-[10px] text-slate-500">Att (${attPct}%)</span><p class="font-bold text-xs text-sage-700 dark:text-sage-200">${pCount} P / ${aCount} A</p></div>
               <div class="p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40"><span class="text-[10px] text-slate-500">Total Paid</span><p class="font-bold text-xs text-emerald-700 dark:text-emerald-400">₹${paidSum.toLocaleString('en-IN')}</p></div>
               <div class="p-2.5 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/10"><span class="text-[10px] text-slate-500">Total Due</span><p class="font-bold text-xs text-terracotta-600">₹${dueAmt.toLocaleString('en-IN')}</p></div>
             </div>
@@ -4473,7 +4499,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23.1'
+          appVersion: 'v23.2'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5087,7 +5113,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23.1',
+            appVersion: 'v23.2',
             payload: state
           })
         });
