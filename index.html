@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23</title>
+  <title>MK Sir — Personal Life OS v23.1</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -104,59 +104,40 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
 
   <!-- ========================================================= -->
-  <!-- CALM SANCTUARY HEADER                                     -->
-  <!-- ========================================================= -->
-  <header class="sticky top-0 z-30 bg-oatmeal-100/90 dark:bg-forest-950/90 backdrop-blur-md border-b border-oatmeal-300/80 dark:border-sage-900/70 px-4 sm:px-8 py-3.5">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-11 h-11 rounded-2xl bg-sage-600 text-oatmeal-50 flex items-center justify-center font-display font-extrabold text-lg shadow-sanctuary shrink-0">
-          MK
-        </div>
+  <!-- CALM SANCTUARY HEADER (CLEAN & UNCONGESTED) -->
+  <header class="sticky top-0 z-30 bg-oatmeal-100/95 dark:bg-forest-950/95 backdrop-blur-md border-b border-oatmeal-300/80 dark:border-sage-900/70 px-3 sm:px-8 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sage-600 text-oatmeal-50 flex items-center justify-center font-display font-extrabold text-sm sm:text-base shadow-sanctuary shrink-0">MK</div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="font-display font-bold text-base sm:text-lg tracking-tight text-slate-800 dark:text-oatmeal-50 truncate">Personal Life OS</h1>
-            <span id="network-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 dark:bg-sage-900/80 dark:text-sage-200 border border-sage-200 dark:border-sage-800">
+            <h1 class="font-display font-bold text-sm sm:text-lg tracking-tight text-slate-800 dark:text-oatmeal-50 truncate">Life OS</h1>
+            <span id="network-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 dark:bg-sage-900/80 dark:text-sage-200 border border-sage-200 dark:border-sage-800">
               <span class="w-1.5 h-1.5 rounded-full bg-sage-600"></span> Offline Sanctuary
             </span>
           </div>
-          <p id="header-date-energy" class="text-xs text-slate-500 dark:text-sage-200/70 truncate">Munna Kumar • Calm & Systematic Flow</p>
+          <p id="header-date-energy" class="hidden sm:block text-xs text-slate-500 dark:text-sage-200/70 truncate">Munna Kumar • Calm & Systematic Flow</p>
         </div>
       </div>
 
-      <!-- Top Action Controls (Generous Touch Targets, Clean Mobile Spacing) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Cloud Account / Local Sync Pill -->
-        <button onclick="openSyncModal()" id="header-auth-pill" title="Cloud Account & Sync" class="touch-target inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-100 border border-terracotta-500/25 hover:opacity-90 transition shrink-0">
-          <span>🔒 Local</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openSyncModal()" id="header-auth-pill" title="Firebase Account & Sync" class="touch-target inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-500/30 hover:opacity-90 transition shrink-0">
+          <span>☁️ Live</span>
         </button>
-        <!-- Deep Focus Timer Trigger -->
-        <button onclick="openFocusModal()" title="Deep Focus Timer (Shortcut: F)" class="touch-target inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-2xl bg-sage-100 hover:bg-sage-200/80 dark:bg-sage-900 dark:hover:bg-sage-800 text-sage-800 dark:text-sage-100 font-semibold text-xs sm:text-sm transition border border-sage-200/80 dark:border-sage-800">
+        <button onclick="openQuickDumpModal()" title="Quick Capture (N)" class="touch-target inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-sanctuary transition shrink-0">
+          <span>+</span>
+          <span class="hidden sm:inline">Capture</span>
+        </button>
+        <button onclick="toggleDarkMode()" title="Light / Dark Mode" class="touch-target p-2 rounded-xl bg-oatmeal-50 hover:bg-oatmeal-200 dark:bg-forest-900 dark:hover:bg-sage-900 text-slate-600 dark:text-sage-200 border border-oatmeal-300/80 dark:border-sage-800 transition shrink-0">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+        <button onclick="openFocusModal()" title="Focus Timer (F)" class="hidden sm:inline-flex touch-target items-center gap-1 px-3 py-1.5 rounded-xl bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-100 font-semibold text-xs border border-sage-200 dark:border-sage-800">
           <span id="header-timer-dot" class="w-2 h-2 rounded-full bg-sage-600"></span>
           <span id="header-timer-label">25m</span>
         </button>
-
-        <!-- Daily Ritual (Morning / Nightly Shutdown) -->
-        <button onclick="openRitualModal()" title="Morning & Nightly Ritual" class="touch-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-terracotta-100 hover:bg-terracotta-500/20 dark:bg-terracotta-500/20 text-terracotta-600 dark:text-terracotta-100 font-semibold text-xs sm:text-sm transition border border-terracotta-500/25">
-          <span>🌿</span>
-          <span class="hidden md:inline">Daily Ritual</span>
-        </button>
-
-        <!-- Quick Capture Button (Shortcut: N) -->
-        <button onclick="openQuickDumpModal()" title="Quick Capture (Shortcut: N)" class="touch-target inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-sanctuary transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span class="hidden sm:inline">Capture</span>
-        </button>
-
-        <!-- Data & Sync Vault -->
-        <button onclick="openSyncModal()" title="Data & Sync Vault" class="touch-target p-2.5 rounded-2xl bg-oatmeal-50 hover:bg-oatmeal-200 dark:bg-forest-900 dark:hover:bg-sage-900 text-slate-600 dark:text-sage-200 border border-oatmeal-300/80 dark:border-sage-800 transition">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-        </button>
-
-        <!-- Forest Dusk Dark Mode Toggle -->
-        <button onclick="toggleDarkMode()" title="Light / Forest Dusk Mode" class="touch-target p-2.5 rounded-2xl bg-oatmeal-50 hover:bg-oatmeal-200 dark:bg-forest-900 dark:hover:bg-sage-900 text-slate-600 dark:text-sage-200 border border-oatmeal-300/80 dark:border-sage-800 transition">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <button onclick="openRitualModal()" title="Daily Ritual" class="hidden md:inline-flex touch-target items-center gap-1 px-3 py-1.5 rounded-xl bg-terracotta-100 text-terracotta-700 font-semibold text-xs border border-terracotta-500/25">
+          <span>🌿</span><span>Ritual</span>
         </button>
       </div>
     </div>
@@ -269,9 +250,10 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 <span>Auto-Shift to Today</span>
               </button>
-              <button onclick="openRitualModal()" class="touch-target w-full py-2 px-4 rounded-2xl bg-sage-50 hover:bg-sage-100 dark:bg-sage-900/60 text-sage-700 dark:text-sage-200 font-semibold text-xs transition">
-                🌿 Morning / Nightly Ritual Kholiye
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="openFocusModal()" class="touch-target py-2 px-3 rounded-2xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900 text-sage-800 dark:text-sage-100 font-bold text-xs transition">⏱ Focus Timer</button>
+                <button onclick="openRitualModal()" class="touch-target py-2 px-3 rounded-2xl bg-sage-50 hover:bg-sage-100 dark:bg-sage-900/60 text-sage-700 dark:text-sage-200 font-semibold text-xs transition">🌿 Daily Ritual</button>
+              </div>
             </div>
           </div>
         </div>
@@ -471,7 +453,10 @@
                 <span id="study-overall-pct" class="font-display font-extrabold text-xl text-terracotta-100">0% Mastery</span>
               </div>
               <h2 class="font-display font-bold text-xl sm:text-2xl mt-3">UPSC PSIR, 72nd BPSC & B.Ed. Vault</h2>
-              <p class="text-sage-100/90 text-xs sm:text-sm mt-1.5 leading-relaxed">Naya topic add karte hi system automatically +1 din (R1), +7 din (R2), aur +21 din (R3) ka revision schedule bana deta hai.</p>
+              <p class="text-sage-100/90 text-xs sm:text-sm mt-1.5 leading-relaxed">Aaj jo 1–2 topics padhe hain unhe yahan daalein. App apne aap +1 din (R1), +7 din (R2), aur +21 din (R3) me yaad dilayega.</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" onclick="quickSeedStudySamples()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition">✨ Sample PSIR / BPSC Topics Add</button>
+            </div>
             </div>
             <div class="mt-5">
               <div class="w-full bg-black/25 rounded-full h-2.5 overflow-hidden">
@@ -3927,6 +3912,18 @@
     // =========================================================
     // MODULE 3 LOGIC: STUDY & SPACED REPETITION VAULT (R1-R3)
     // =========================================================
+    function quickSeedStudySamples() {
+      const today = getTodayStr(0);
+      const samples = [
+        { id: 's_seed_1_' + Date.now(), subject: 'UPSC PSIR Paper 1', topic: 'Plato: Theory of Justice & Philosopher King', notesLink: 'Register Note', stage: 0, nextDueDate: getTodayStr(1), createdDate: today },
+        { id: 's_seed_2_' + Date.now(), subject: '72nd BPSC & Bihar Special', topic: '1857 Revolt in Bihar & Kunwar Singh', notesLink: 'BPSC Notes', stage: 0, nextDueDate: getTodayStr(1), createdDate: today }
+      ];
+      state.studyTopics = [...samples, ...(state.studyTopics || [])];
+      saveState();
+      renderStudyModule();
+      showToast('2 sample revision topics add ho gaye (Kal R1 due hoga)!');
+    }
+
     function renderStudyModule() {
       const today = getTodayStr(0);
       const topics = state.studyTopics;
@@ -4476,7 +4473,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23'
+          appVersion: 'v23.1'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -4791,7 +4788,13 @@
       const today = getTodayStr(0);
       const pendingTasks = state.routineTasks.filter(t => !t.done).length;
       const dueRevisions = state.studyTopics.filter(t => t.stage < 3 && t.nextDueDate <= today).length;
-      const pendingFees = state.workItems.filter(w => w.type === 'fee' && !w.done).reduce((s, w) => s + (Number(w.amount) || 0), 0);
+      const activeStudentsMirror = (state.tuitionStudents || []).filter(s => s.active !== false);
+      const studentDueMirror = activeStudentsMirror.reduce((sum, s) => {
+        const cyc = computeStudentCycle(s.startDate);
+        const paid = getStudentTotalPaid(s);
+        return sum + Math.max(0, (Number(s.monthlyFee) || 0) * cyc.completedMonths - paid);
+      }, 0);
+      const pendingFees = studentDueMirror + state.workItems.filter(w => w.type === 'fee' && !w.done).reduce((s, w) => s + (Number(w.amount) || 0), 0);
       document.getElementById('mirror-pending').innerHTML = [
         `<li>📌 <strong>${pendingTasks} Routine Tasks</strong> aur <strong>${dueRevisions} Revisions</strong> pending hain.</li>`,
         `<li>💰 Tuition Fees Pending: <strong>₹${pendingFees.toLocaleString('en-IN')}</strong> collect karna baaki hai.</li>`
@@ -5084,7 +5087,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23',
+            appVersion: 'v23.1',
             payload: state
           })
         });
