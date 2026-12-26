@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23.6</title>
+  <title>MK Sir — Personal Life OS v23.7</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -101,7 +101,7 @@
 <body class="antialiased selection:bg-sage-600 selection:text-white pb-28 lg:pb-10">
 
   <!-- Gentle Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+  <div id="toast-container" class="fixed top-3 inset-x-3 sm:inset-x-auto sm:right-4 z-[95] flex flex-col items-center sm:items-end gap-2 pointer-events-none max-w-md mx-auto sm:mx-0"></div>
 
   <!-- ========================================================= -->
   <!-- CALM SANCTUARY HEADER (CLEAN & UNCONGESTED) -->
@@ -944,7 +944,7 @@
 
   <!-- ========================================================= -->
   <!-- MODAL 3B: STUDENT PROFILE ADD / EDIT (WITH DP PHOTO) -->
-  <div id="student-form-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="student-form-modal" class="fixed inset-0 z-[60] hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-lg w-full p-6 shadow-sanctuary-lg animate-view max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <h3 id="stu-form-title" class="font-display font-bold text-lg">🎓 New Student Profile</h3>
@@ -2824,7 +2824,7 @@
     let tempStudentPhotoPanY = 0;
 
     function resetStudentPhotoAdjust() {
-      resetStudentPhotoAdjust();
+      const z = document.getElementById('stu-dp-zoom'); if (z) z.value = 100;
       const px = document.getElementById('stu-dp-pan-x'); if (px) px.value = 0;
       const py = document.getElementById('stu-dp-pan-y'); if (py) py.value = 0;
       applyStudentPhotoCropPreview();
@@ -3198,6 +3198,12 @@
       return Array.from(months).sort().reverse();
     }
 
+    function editStudentFromDetail(stuId) {
+      const detailEl = document.getElementById('student-detail-modal');
+      if (detailEl) detailEl.classList.add('hidden');
+      openStudentProfileModal(stuId);
+    }
+
     function openStudentDetailModal(stuId, selectedMonth = '') {
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return;
@@ -3313,7 +3319,7 @@
 
           <!-- Bottom Actions -->
           <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="closeStudentDetailModal(); openStudentProfileModal('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-oatmeal-200 dark:bg-sage-900 text-xs font-bold">✏️ Edit</button>
+            <button type="button" onclick="editStudentFromDetail('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-oatmeal-200 dark:bg-sage-900 text-xs font-bold">✏️ Edit</button>
             <button onclick="closeStudentDetailModal(); openFeePaymentModal('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-terracotta-500 text-white text-xs font-bold">+ Fee</button>
             <div class="w-full flex flex-wrap items-center gap-2 pt-1">
               <select id="card-mode-select" class="px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
@@ -4828,7 +4834,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23.6'
+          appVersion: 'v23.7'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5442,7 +5448,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23.6',
+            appVersion: 'v23.7',
             payload: state
           })
         });
