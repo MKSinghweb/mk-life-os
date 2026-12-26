@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23.3</title>
+  <title>MK Sir — Personal Life OS v23.4</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -186,7 +186,7 @@
           <span id="sidebar-clock" class="text-xs font-mono text-sage-200/80">12:00 PM</span>
         </div>
         <p id="sidebar-top-priority" class="font-editorial italic text-sm sm:text-base leading-relaxed text-white">
-          "UPSC PSIR Paper 1 Deep Study & Calm Consistency"
+          "Focus Slot 1 • Deep Reading"
         </p>
         <div class="mt-4 pt-3.5 border-t border-sage-700/80 flex items-center justify-between text-xs">
           <span class="text-sage-200/80">Deep Focus Today:</span>
@@ -220,7 +220,7 @@
 
             <!-- 10-Second Gentle Task Add -->
             <form onsubmit="quickAddRoutineTask(event)" class="mt-5 space-y-2.5">
-              <input id="routine-quick-input" type="text" required placeholder="Naya kaam likhein (e.g., PSIR Plato Notes 1 hr)..." class="touch-target w-full px-4 py-2.5 rounded-2xl bg-oatmeal-50 text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
+              <input id="routine-quick-input" type="text" required placeholder="Naya kaam likhein (e.g., Chapter 4 Notes)..." class="touch-target w-full px-4 py-2.5 rounded-2xl bg-oatmeal-50 text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
               <div class="flex gap-2.5">
                 <select id="routine-quick-zone" class="touch-target flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-sage-800/90 text-oatmeal-50 border border-white/15 text-xs sm:text-sm font-semibold focus:outline-none">
                   <option value="peak">🌿 Peak (5–9:30 AM)</option>
@@ -415,7 +415,7 @@
                 <option value="fee">💰 Other Fee Entry (₹)</option>
               </select>
               <select id="work-stream" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-medium">
-                <option value="MCS Public School (Std 4)">MCS Public School (Std 4)</option>
+                <option value="Morning Batch">Morning Batch</option>
                 <option value="Evening Tuition Batch">Evening Tuition Batch</option>
                 <option value="EdTech / AppSheet / YT">EdTech / AppSheet / YT</option>
               </select>
@@ -452,10 +452,10 @@
                 <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide">Spaced Repetition Engine (R1 • R2 • R3)</span>
                 <span id="study-overall-pct" class="font-display font-extrabold text-xl text-terracotta-100">0% Mastery</span>
               </div>
-              <h2 class="font-display font-bold text-xl sm:text-2xl mt-3">UPSC PSIR, 72nd BPSC & B.Ed. Vault</h2>
+              <h2 class="font-display font-bold text-xl sm:text-2xl mt-3">Study & Revision Vault</h2>
               <p class="text-sage-100/90 text-xs sm:text-sm mt-1.5 leading-relaxed">Auto +1, +7, +21 day revision.</p>
             <div class="flex flex-wrap gap-2 mt-3">
-              <button type="button" onclick="quickSeedStudySamples()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition">✨ Sample PSIR / BPSC Topics Add</button>
+              <button type="button" onclick="quickSeedStudySamples()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition">✨ Sample Topics Add</button>
             </div>
             </div>
             <div class="mt-5">
@@ -473,7 +473,7 @@
               <p id="last-test-display" class="text-xs text-slate-500 dark:text-sage-200/70 mt-1">Latest Score: Not logged yet</p>
             </div>
             <form onsubmit="logWeeklyTest(event)" class="mt-3.5 space-y-2.5">
-              <input id="test-topic-input" type="text" required placeholder="Subject (e.g. PSIR Paper 1)" class="touch-target w-full px-3.5 py-2 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
+              <input id="test-topic-input" type="text" required placeholder="Subject / Book" class="touch-target w-full px-3.5 py-2 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
               <div class="flex gap-2">
                 <input id="test-score-input" type="number" required min="0" max="250" placeholder="Score" class="touch-target w-1/2 px-3.5 py-2 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
                 <input id="test-max-input" type="number" required min="1" max="250" value="20" placeholder="Out of" class="touch-target w-1/2 px-3.5 py-2 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
@@ -490,13 +490,13 @@
           <h3 class="font-display font-bold text-base sm:text-lg mb-3.5">Naya Studied Topic Add Karein (Auto R1-R2-R3)</h3>
           <form onsubmit="addStudyTopic(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <select id="study-subject" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-semibold">
-              <option value="UPSC PSIR Paper 1">UPSC PSIR Paper 1</option>
-              <option value="UPSC PSIR Paper 2">UPSC PSIR Paper 2</option>
-              <option value="72nd BPSC & Bihar Special">72nd BPSC & Bihar Special</option>
-              <option value="B.Ed. Semester 1">B.Ed. Semester 1</option>
-              <option value="Current Affairs / Editorial">Current Affairs / Editorial</option>
+              <option value="Subject 1">Subject 1</option>
+              <option value="Subject 2">Subject 2</option>
+              <option value="Subject 3">Subject 3</option>
+              <option value="Subject 4">Subject 4</option>
+              <option value="Daily Notes">Daily Notes</option>
             </select>
-            <input id="study-topic-name" type="text" required placeholder="Topic Name (e.g. Kautilya Mandal Theory)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <input id="study-topic-name" type="text" required placeholder="Topic Name" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
             <input id="study-notes-link" type="text" placeholder="Register Page ya PDF Link (Optional)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
             <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm transition">
               + Start R1-R3 Cycle
@@ -1413,19 +1413,19 @@
           date: today,
           water: true,
           sattu: true,
-          topPriority: 'UPSC PSIR Paper 1 (Western Political Thought) Deep Study & Revision'
+          topPriority: 'Focus Slot 1 • Core Notes'
         },
         consistencyHistory: history,
-        nextWeekFocus: 'UPSC PSIR Paper 1 complete karke 2 answer writing tests dena + Evening tuition fees 100% collect karna.',
+        nextWeekFocus: 'Subject 1 complete karke 2 answer writing tests dena + Evening tuition fees 100% collect karna.',
         routineTasks: [
           { id: 'r1', title: '5:00 AM Uthna + Lukewarm Water, Sattu & Light Workout', zone: 'peak', done: true, date: today },
-          { id: 'r2', title: 'UPSC PSIR Paper 1: Plato & Aristotle Comparative Notes (Deep Study)', zone: 'peak', done: false, date: today },
-          { id: 'r3', title: '72nd BPSC Bihar Special History 30 MCQs', zone: 'peak', done: false, date: today },
-          { id: 'r4', title: 'MCS Public School Salmari — Std 4 Classes & Copy Correction', zone: 'active', done: true, date: today },
+          { id: 'r2', title: 'Slot A: Theory Notes & Summary', zone: 'peak', done: false, date: today },
+          { id: 'r3', title: 'Slot A: Practice Questions', zone: 'peak', done: false, date: today },
+          { id: 'r4', title: 'Slot B: Morning Classes & Review', zone: 'active', done: true, date: today },
           { id: 'r5', title: 'Evening Private Tuition Batches (Primary & Secondary)', zone: 'medium', done: false, date: today },
           { id: 'r6', title: 'Rooftop Terrace Garden Watering & Organic Compost Check', zone: 'medium', done: false, date: today },
-          { id: 'r7', title: 'B.Ed. Semester 1 Childhood & Growing Up Light Reading', zone: 'low', done: false, date: today },
-          { id: 'r_prev_1', title: 'PSIR Current Affairs Editorial Summary (Kal ka pending)', zone: 'peak', done: false, date: yesterday }
+          { id: 'r7', title: 'Subject 4 Childhood & Growing Up Light Reading', zone: 'low', done: false, date: today },
+          { id: 'r_prev_1', title: 'Pending Notes Summary', zone: 'peak', done: false, date: yesterday }
         ],
         dailyCheckin: {
           date: today,
@@ -1440,17 +1440,17 @@
           reflection: 'Subah 5 baje uthne se PSIR ka deep study session bina kisi shor ke complete hua.'
         },
         workItems: [
-          { id: 'w1', type: 'class', stream: 'MCS Public School (Std 4)', title: 'Std 4 English & EVS Chapter 6 Taught', meta: '31/34 Present', amount: 0, done: true, date: today },
+          { id: 'w1', type: 'class', stream: 'Morning Batch', title: 'Std 4 English & EVS Chapter 6 Taught', meta: '31/34 Present', amount: 0, done: true, date: today },
           { id: 'w2', type: 'class', stream: 'Evening Tuition Batch', title: 'Batch A & B Maths/Science Revision', meta: '18/20 Present', amount: 0, done: true, date: today },
           { id: 'w3', type: 'fee', stream: 'Evening Tuition Batch', title: 'Rohan & Priya Monthly Tuition Fee', meta: 'Paid', amount: 1600, done: true, date: today },
           { id: 'w4', type: 'fee', stream: 'Evening Tuition Batch', title: 'Ankit Kumar (Class 8) Pending Fee', meta: 'Pending', amount: 800, done: false, date: today },
-          { id: 'w5', type: 'admin', stream: 'MCS Public School (Std 4)', title: 'Monthly Attendance Register & Unit Test Marks Sheet', meta: 'Admin', amount: 0, done: false, date: today },
+          { id: 'w5', type: 'admin', stream: 'Morning Batch', title: 'Monthly Attendance Register & Unit Test Marks Sheet', meta: 'Admin', amount: 0, done: false, date: today },
           { id: 'w6', type: 'project', stream: 'EdTech / AppSheet / YT', title: 'AppSheet Student Attendance & Fee Tracker App Setup', meta: '75%', amount: 0, done: true, date: today }
         ],
         studyTopics: [
           {
             id: 's1',
-            subject: 'UPSC PSIR Paper 1',
+            subject: 'Subject 1',
             topic: 'Western Political Thought: Plato Justice & Ideal State',
             notesLink: 'PSIR Register Pg 14-22',
             stage: 1,
@@ -1459,7 +1459,7 @@
           },
           {
             id: 's2',
-            subject: '72nd BPSC & Bihar Special',
+            subject: 'Subject 3',
             topic: '1857 Revolt in Bihar & Veer Kunwar Singh Role',
             notesLink: 'BPSC Spectrum + Bihar Samagra',
             stage: 2,
@@ -1468,7 +1468,7 @@
           },
           {
             id: 's3',
-            subject: 'UPSC PSIR Paper 2',
+            subject: 'Subject 2',
             topic: 'India-Nepal & India-Bangladesh Border Relations',
             notesLink: 'MEA Brief PDF',
             stage: 1,
@@ -1477,12 +1477,12 @@
           }
         ],
         weeklyTests: [
-          { id: 't1', topic: 'PSIR Paper 1 Short Answer', score: 15, max: 20, date: getTodayStr(-2) }
+          { id: 't1', topic: 'Practice Test', score: 15, max: 20, date: getTodayStr(-2) }
         ],
         transactions: [
           { id: 'f1', desc: 'Bike Petrol (Salmari Pump)', amount: 250, category: 'Fuel & Travel', type: 'expense', date: today },
           { id: 'f2', desc: 'Chana Sattu, Lemon & Morning Fruits', amount: 140, category: 'Food & Health', type: 'expense', date: today },
-          { id: 'f3', desc: 'UPSC PSIR Printed Notes & Spiral Binding', amount: 420, category: 'Study & Books', type: 'expense', date: yesterday },
+          { id: 'f3', desc: 'Printed Notes & Binding', amount: 420, category: 'Study & Books', type: 'expense', date: yesterday },
           { id: 'f4', desc: 'Evening Tuition Batch Fees Received', amount: 4800, category: 'Tuition & School Income', type: 'income', date: yesterday },
           { id: 'f5', desc: 'Jio 5G Mobile Recharge (Galaxy A34)', amount: 349, category: 'Bills & Recharge', type: 'expense', date: getTodayStr(-3) }
         ],
@@ -1641,7 +1641,7 @@
         zoneSub = 'Sabse mushkil padhai (UPSC PSIR / BPSC) aur workout abhi shanti se karein.';
       } else if (hr >= 9.5 && hr < 15) {
         zoneTitle = 'Active Work Zone (9:30 AM – 3:00 PM)';
-        zoneSub = 'MCS Public School Salmari classes, copy checking aur admin work.';
+        zoneSub = 'Morning classes & routine work.';
       } else if (hr >= 15 && hr < 19.5) {
         zoneTitle = 'Medium Energy Zone (3:30 – 7:30 PM)';
         zoneSub = 'Evening tuition batches aur chhat ke garden ki dekhbhal.';
@@ -2232,8 +2232,8 @@
     // MODULE 1 LOGIC: ROUTINE, ENERGY ZONES & 14-DAY HEATMAP
     // =========================================================
     const ENERGY_ZONES = [
-      { id: 'peak', label: '🌿 Peak Focus (5:00 – 9:30 AM)', tag: 'Deep UPSC/BPSC & Workout', badgeBg: 'bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200' },
-      { id: 'active', label: '🏫 Active Work (9:30 AM – 3:00 PM)', tag: 'MCS School & Admin', badgeBg: 'bg-oatmeal-200 text-slate-700 dark:bg-forest-950 dark:text-sage-200' },
+      { id: 'peak', label: '🌿 Peak Focus (5:00 – 9:30 AM)', tag: 'Deep Focus', badgeBg: 'bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200' },
+      { id: 'active', label: '🏫 Active Work (9:30 AM – 3:00 PM)', tag: 'Morning Work', badgeBg: 'bg-oatmeal-200 text-slate-700 dark:bg-forest-950 dark:text-sage-200' },
       { id: 'medium', label: '🌤️ Medium Energy (3:30 – 7:30 PM)', tag: 'Tuition & Terrace Garden', badgeBg: 'bg-terracotta-100 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-100' },
       { id: 'low', label: '🌙 Calm Wind-Down (7:30 – 10:30 PM)', tag: 'Light Reading & Check-in', badgeBg: 'bg-sage-50 text-sage-700 dark:bg-forest-950 dark:text-sage-300' }
     ];
@@ -2859,7 +2859,7 @@
       showToast(`${count} active students promote ho gaye!`);
     }
 
-    function generateStudentCardCanvas(stuId) {
+    function generateStudentCardCanvas(stuId, requestedMode = 'auto') {
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return null;
       const cyc = computeStudentCycle(stu.startDate);
@@ -2867,14 +2867,20 @@
       const due = Math.max(0, (Number(stu.monthlyFee) || 0) * cyc.completedMonths - paid);
       const latestReceipt = state.feePayments.find(p => p.studentId === stu.id);
 
+      let mode = requestedMode;
+      if (mode === 'auto') {
+        mode = due > 0 ? 'due' : 'receipt';
+      }
+      const isReceipt = mode === 'receipt';
+
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 680;
       const ctx = canvas.getContext('2d');
 
       const grad = ctx.createLinearGradient(0, 0, 1080, 680);
-      grad.addColorStop(0, '#2D4239');
-      grad.addColorStop(1, '#4A6B5D');
+      grad.addColorStop(0, isReceipt ? '#2D4239' : '#5C4632');
+      grad.addColorStop(1, isReceipt ? '#4A6B5D' : '#9C6A3E');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1080, 680);
 
@@ -2883,25 +2889,35 @@
       ctx.roundRect(36, 36, 1008, 608, 36);
       ctx.fill();
 
-      ctx.fillStyle = '#2D4239';
+      ctx.fillStyle = isReceipt ? '#2D4239' : '#7C4D2B';
       ctx.beginPath();
       ctx.roundRect(36, 36, 1008, 128, [36, 36, 0, 0]);
       ctx.fill();
 
       ctx.fillStyle = '#FAF9F6';
       ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('MK Sir Tuition — Fee & Status Card', 78, 98);
-      ctx.fillStyle = '#C3D9CE';
+      ctx.fillText(
+        isReceipt ? 'MK Sir Tuition — Fee Receipt (Rashid)' : 'MK Sir Tuition — Fee Due Reminder',
+        78,
+        98
+      );
+      ctx.fillStyle = '#E1ECE7';
       ctx.font = '500 22px Inter, sans-serif';
-      ctx.fillText('Salmari, Katihar • Official Receipt', 78, 134);
+      ctx.fillText(
+        isReceipt
+          ? `Mode: ${latestReceipt ? latestReceipt.mode : 'Cash'} • ${latestReceipt ? latestReceipt.cycleLabel : 'Fee Payment'}`
+          : `Next Cycle: ${formatDisplayDate(cyc.nextDueStr)} • Salmari`,
+        78,
+        134
+      );
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#F9ECE2';
       ctx.font = 'bold 24px Inter, sans-serif';
-      ctx.fillText(latestReceipt ? latestReceipt.receiptNo : 'STATUS', 1002, 96);
+      ctx.fillText(isReceipt && latestReceipt ? latestReceipt.receiptNo : (isReceipt ? 'RECEIPT' : 'DUE NOTICE'), 1002, 96);
       ctx.fillStyle = '#E1ECE7';
       ctx.font = '500 20px Inter, sans-serif';
-      ctx.fillText(latestReceipt ? latestReceipt.date : getTodayStr(0), 1002, 132);
+      ctx.fillText(isReceipt && latestReceipt ? latestReceipt.date : getTodayStr(0), 1002, 132);
       ctx.textAlign = 'left';
 
       const drawPhotoBox = (imgEl) => {
@@ -2936,11 +2952,18 @@
         ctx.fillText(`Father: ${stu.fatherName || '-'}`, 312, 348);
         ctx.fillText(`Join: ${formatDisplayDate(stu.startDate)}   •   Next: ${formatDisplayDate(cyc.nextDueStr)}`, 312, 390);
 
-        const boxes = [
-          { label: 'TOTAL PAID', val: `₹${paid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
-          { label: 'PENDING DUE', val: `₹${due.toLocaleString('en-IN')}`, bg: due > 0 ? '#F9ECE2' : '#E1ECE7', fg: due > 0 ? '#B07544' : '#2D4239' },
-          { label: 'MONTHLY FEE', val: `₹${(Number(stu.monthlyFee) || 0).toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
-        ];
+        const boxes = isReceipt
+          ? [
+              { label: 'LAST / TOTAL PAID', val: `₹${paid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
+              { label: 'REMAINING DUE', val: `₹${due.toLocaleString('en-IN')}`, bg: due > 0 ? '#F9ECE2' : '#E1ECE7', fg: due > 0 ? '#B07544' : '#2D4239' },
+              { label: 'MONTHLY FEE', val: `₹${(Number(stu.monthlyFee) || 0).toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
+            ]
+          : [
+              { label: 'DUE AMOUNT', val: `₹${due.toLocaleString('en-IN')}`, bg: '#F9ECE2', fg: '#B07544' },
+              { label: 'TOTAL PAID', val: `₹${paid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
+              { label: 'MONTHLY FEE', val: `₹${(Number(stu.monthlyFee) || 0).toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
+            ];
+
         boxes.forEach((b, i) => {
           const x = 78 + i * 316;
           ctx.fillStyle = b.bg;
@@ -2957,7 +2980,11 @@
 
         ctx.fillStyle = '#64748B';
         ctx.font = '500 20px Inter, sans-serif';
-        ctx.fillText('Dhanyawad • WhatsApp par share karne ke liye ready card', 78, 622);
+        ctx.fillText(
+          isReceipt ? 'Dhanyawad • Fee Receipt Record' : 'Namaste • Kripya samay par fee jama karein',
+          78,
+          622
+        );
       };
 
       return new Promise((resolve) => {
@@ -2976,7 +3003,8 @@
     async function shareStudentCardImage(stuId, format = 'png') {
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return;
-      const canvas = await generateStudentCardCanvas(stuId);
+      const modeSel = document.getElementById('card-mode-select')?.value || 'auto';
+      const canvas = await generateStudentCardCanvas(stuId, modeSel);
       if (!canvas) return;
 
       const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
@@ -3155,9 +3183,16 @@
           <div class="flex flex-wrap gap-2 pt-1">
             <button onclick="closeStudentDetailModal(); openStudentProfileModal('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-oatmeal-200 dark:bg-sage-900 text-xs font-bold">✏️ Edit</button>
             <button onclick="closeStudentDetailModal(); openFeePaymentModal('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-terracotta-500 text-white text-xs font-bold">+ Fee</button>
-            <button onclick="printStudentReceipt('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">🖨 Receipt</button>
-            <button type="button" onclick="shareStudentCardImage('${stu.id}','png')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">🖼 PNG Card</button>
-            <button type="button" onclick="shareStudentCardImage('${stu.id}','jpg')" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">📷 JPG Card</button>
+            <div class="w-full flex flex-wrap items-center gap-2 pt-1">
+              <select id="card-mode-select" class="px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+                <option value="auto">Auto (Receipt / Due)</option>
+                <option value="receipt">Receipt Mode (Rashid)</option>
+                <option value="due">Due Reminder Mode</option>
+              </select>
+              <button onclick="printStudentReceipt('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">🖨 Receipt</button>
+              <button type="button" onclick="shareStudentCardImage('${stu.id}','png')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">🖼 PNG</button>
+              <button type="button" onclick="shareStudentCardImage('${stu.id}','jpg')" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">📷 JPG</button>
+            </div>
           </div>
         </div>
       `;
@@ -4093,8 +4128,8 @@
     function quickSeedStudySamples() {
       const today = getTodayStr(0);
       const samples = [
-        { id: 's_seed_1_' + Date.now(), subject: 'UPSC PSIR Paper 1', topic: 'Plato: Theory of Justice & Philosopher King', notesLink: 'Register Note', stage: 0, nextDueDate: getTodayStr(1), createdDate: today },
-        { id: 's_seed_2_' + Date.now(), subject: '72nd BPSC & Bihar Special', topic: '1857 Revolt in Bihar & Kunwar Singh', notesLink: 'BPSC Notes', stage: 0, nextDueDate: getTodayStr(1), createdDate: today }
+        { id: 's_seed_1_' + Date.now(), subject: 'Subject 1', topic: 'Plato: Theory of Justice & Philosopher King', notesLink: 'Register Note', stage: 0, nextDueDate: getTodayStr(1), createdDate: today },
+        { id: 's_seed_2_' + Date.now(), subject: 'Subject 3', topic: '1857 Revolt in Bihar & Kunwar Singh', notesLink: 'BPSC Notes', stage: 0, nextDueDate: getTodayStr(1), createdDate: today }
       ];
       state.studyTopics = [...samples, ...(state.studyTopics || [])];
       saveState();
@@ -4651,7 +4686,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23.3'
+          appVersion: 'v23.4'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5265,7 +5300,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23.3',
+            appVersion: 'v23.4',
             payload: state
           })
         });
