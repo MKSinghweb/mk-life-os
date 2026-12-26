@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23.5</title>
+  <title>MK Sir — Personal Life OS v23.6</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -970,10 +970,25 @@
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2.5 pt-1">
-            <span class="text-[11px] font-bold text-slate-500">Resize / Zoom:</span>
-            <input id="stu-dp-zoom" type="range" min="100" max="180" value="100" oninput="applyStudentPhotoCropPreview()" class="flex-1 accent-sage-600" />
-            <span id="stu-dp-zoom-label" class="text-[11px] font-bold w-10 text-right tabular-nums">100%</span>
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-slate-500 w-16">Zoom:</span>
+              <input id="stu-dp-zoom" type="range" min="100" max="200" value="100" oninput="applyStudentPhotoCropPreview()" class="flex-1 accent-sage-600" />
+              <span id="stu-dp-zoom-label" class="text-[11px] font-bold w-10 text-right tabular-nums">100%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-slate-500 w-16">Left/Right:</span>
+              <input id="stu-dp-pan-x" type="range" min="-50" max="50" value="0" oninput="applyStudentPhotoCropPreview()" class="flex-1 accent-sage-600" />
+              <span id="stu-dp-pan-x-label" class="text-[11px] font-bold w-10 text-right tabular-nums">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-slate-500 w-16">Up/Down:</span>
+              <input id="stu-dp-pan-y" type="range" min="-50" max="50" value="0" oninput="applyStudentPhotoCropPreview()" class="flex-1 accent-sage-600" />
+              <span id="stu-dp-pan-y-label" class="text-[11px] font-bold w-10 text-right tabular-nums">0</span>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="resetStudentPhotoAdjust()" class="text-[11px] font-bold text-sage-700 dark:text-sage-300 underline">Center / Reset</button>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2587,7 +2602,7 @@
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           tempStudentPhotoRaw = canvas.toDataURL('image/jpeg', 0.82);
           tempStudentPhotoData = tempStudentPhotoRaw;
-          const z = document.getElementById('stu-dp-zoom'); if (z) z.value = 100;
+          resetStudentPhotoAdjust();
           tempStudentPhotoZoom = 100;
           const prev = document.getElementById('stu-dp-preview');
           const ph = document.getElementById('stu-dp-placeholder');
@@ -2619,7 +2634,7 @@
       tempStudentPhotoRaw = stu ? (stu.dp || '') : '';
       tempStudentPhotoData = tempStudentPhotoRaw;
       tempStudentPhotoZoom = 100;
-      const z = document.getElementById('stu-dp-zoom'); if (z) z.value = 100;
+      resetStudentPhotoAdjust();
 
       const prev = document.getElementById('stu-dp-preview');
       const ph = document.getElementById('stu-dp-placeholder');
@@ -2720,6 +2735,11 @@
     }
 
     function cycleStudentDayAttendance(stuId, dKey, monthKey = '') {
+      const todayStr = getTodayStr(0);
+      if (dKey !== todayStr) {
+        showToast(dKey < todayStr ? 'Purani date lock ho chuki hai — sirf aaj ki attendance edit ho sakti hai.' : 'Aane wali date par attendance mark nahi ho sakti.', 'info');
+        return;
+      }
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return;
       if (!stu.attendance) stu.attendance = {};
@@ -2800,17 +2820,33 @@
 
     let tempStudentPhotoRaw = '';
     let tempStudentPhotoZoom = 100;
+    let tempStudentPhotoPanX = 0;
+    let tempStudentPhotoPanY = 0;
 
-    function applyStudentPhotoCropPreview() {
-      const z = Math.max(100, Math.min(180, Number(document.getElementById('stu-dp-zoom')?.value) || 100));
-      tempStudentPhotoZoom = z;
-      const lbl = document.getElementById('stu-dp-zoom-label');
-      if (lbl) lbl.textContent = `${z}%`;
-      const prev = document.getElementById('stu-dp-preview');
-      if (prev) prev.style.transform = `scale(${z / 100})`;
+    function resetStudentPhotoAdjust() {
+      resetStudentPhotoAdjust();
+      const px = document.getElementById('stu-dp-pan-x'); if (px) px.value = 0;
+      const py = document.getElementById('stu-dp-pan-y'); if (py) py.value = 0;
+      applyStudentPhotoCropPreview();
     }
 
-    function renderCroppedPhotoDataUrl(srcDataUrl, zoomPct) {
+    function applyStudentPhotoCropPreview() {
+      const z = Math.max(100, Math.min(200, Number(document.getElementById('stu-dp-zoom')?.value) || 100));
+      const px = Math.max(-50, Math.min(50, Number(document.getElementById('stu-dp-pan-x')?.value) || 0));
+      const py = Math.max(-50, Math.min(50, Number(document.getElementById('stu-dp-pan-y')?.value) || 0));
+      tempStudentPhotoZoom = z;
+      tempStudentPhotoPanX = px;
+      tempStudentPhotoPanY = py;
+      const lbl = document.getElementById('stu-dp-zoom-label'); if (lbl) lbl.textContent = `${z}%`;
+      const lx = document.getElementById('stu-dp-pan-x-label'); if (lx) lx.textContent = `${px}`;
+      const ly = document.getElementById('stu-dp-pan-y-label'); if (ly) ly.textContent = `${py}`;
+      const prev = document.getElementById('stu-dp-preview');
+      if (prev) {
+        prev.style.transform = `translate(${px * 0.45}%, ${py * 0.45}%) scale(${z / 100})`;
+      }
+    }
+
+    function renderCroppedPhotoDataUrl(srcDataUrl, zoomPct, panX = 0, panY = 0) {
       return new Promise((resolve) => {
         if (!srcDataUrl) { resolve(''); return; }
         const img = new Image();
@@ -2823,8 +2859,8 @@
           const scale = Math.max(size / img.width, size / img.height) * (zoomPct / 100);
           const dw = img.width * scale;
           const dh = img.height * scale;
-          const dx = (size - dw) / 2;
-          const dy = (size - dh) / 2;
+          const dx = (size - dw) / 2 + (panX / 100) * size * 0.9;
+          const dy = (size - dh) / 2 + (panY / 100) * size * 0.9;
           ctx.drawImage(img, dx, dy, dw, dh);
           resolve(canvas.toDataURL('image/jpeg', 0.78));
         };
@@ -2837,9 +2873,10 @@
       tempStudentPhotoRaw = '';
       tempStudentPhotoData = '';
       tempStudentPhotoZoom = 100;
+      tempStudentPhotoPanX = 0;
+      tempStudentPhotoPanY = 0;
       const f = document.getElementById('stu-dp-file'); if (f) f.value = '';
-      const z = document.getElementById('stu-dp-zoom'); if (z) z.value = 100;
-      const lbl = document.getElementById('stu-dp-zoom-label'); if (lbl) lbl.textContent = '100%';
+      resetStudentPhotoAdjust();
       const prev = document.getElementById('stu-dp-preview');
       const ph = document.getElementById('stu-dp-placeholder');
       if (prev) { prev.src = ''; prev.classList.add('hidden'); }
@@ -2862,8 +2899,8 @@
         dp: tempStudentPhotoData
       };
       if (!payload.name) return;
-      if (tempStudentPhotoRaw && tempStudentPhotoZoom > 100) {
-        payload.dp = await renderCroppedPhotoDataUrl(tempStudentPhotoRaw, tempStudentPhotoZoom);
+      if (tempStudentPhotoRaw && (tempStudentPhotoZoom > 100 || tempStudentPhotoPanX !== 0 || tempStudentPhotoPanY !== 0)) {
+        payload.dp = await renderCroppedPhotoDataUrl(tempStudentPhotoRaw, tempStudentPhotoZoom, tempStudentPhotoPanX, tempStudentPhotoPanY);
       } else if (tempStudentPhotoRaw) {
         payload.dp = tempStudentPhotoRaw;
       } else {
@@ -3187,8 +3224,10 @@
       for (let pad = 0; pad < firstWeekdayOffset; pad++) {
         calCells += `<div class="p-1.5 rounded-xl opacity-0 pointer-events-none"></div>`;
       }
+      const todayIso = getTodayStr(0);
       for (let d = 1; d <= daysInMonth; d++) {
         const dKey = `${ym}-${String(d).padStart(2, '0')}`;
+        const isTodayCell = dKey === todayIso;
         const isMondayHoliday = new Date(yr, mo - 1, d).getDay() === 1;
         const rawSt = attMap[dKey] || '';
         const st = rawSt || (isMondayHoliday ? 'H' : '-');
@@ -3201,8 +3240,9 @@
           : isMondayHoliday
           ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/70'
           : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-500';
-        const titleTxt = isMondayHoliday && !rawSt ? 'Monday Weekly Holiday (H) — Tap to mark P/A' : 'Tap to toggle P / A / -';
-        calCells += `<button type="button" onclick="cycleStudentDayAttendance('${stu.id}','${dKey}','${ym}')" title="${titleTxt}" class="p-1.5 rounded-xl text-center text-[10px] font-bold transition hover:opacity-85 ${cls}">${d}<br>${st}</button>`;
+        const ringCls = isTodayCell ? 'ring-2 ring-terracotta-500 scale-[1.03]' : 'opacity-90 cursor-not-allowed';
+        const titleTxt = isTodayCell ? 'Aaj ki date — Tap karke P / A / - badlein' : 'Locked (Purani/Aane wali date lock hai)';
+        calCells += `<button type="button" onclick="cycleStudentDayAttendance('${stu.id}','${dKey}','${ym}')" title="${titleTxt}" class="p-1.5 rounded-xl text-center text-[10px] font-bold transition ${cls} ${ringCls}">${d}${isTodayCell ? '•' : ''}<br>${st}</button>`;
       }
 
       const monthOptions = availableMonths.map(mKey => `<option value="${mKey}" ${mKey === ym ? 'selected' : ''}>${mKey}</option>`).join('');
@@ -3391,7 +3431,12 @@
     }
 
     function setStudentAttendance(stuId, status) {
-      const dateStr = document.getElementById('tuition-att-date').value || getTodayStr(0);
+      const todayStr = getTodayStr(0);
+      const dateStr = document.getElementById('tuition-att-date').value || todayStr;
+      if (dateStr !== todayStr) {
+        showToast('Purani ya aane wali date lock hai — sirf aaj (' + formatDisplayDate(todayStr) + ') ki attendance change ho sakti hai.', 'info');
+        return;
+      }
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return;
       if (!stu.attendance) stu.attendance = {};
@@ -3401,7 +3446,12 @@
     }
 
     function markAllStudentsAttendance(status) {
-      const dateStr = document.getElementById('tuition-att-date').value || getTodayStr(0);
+      const todayStr = getTodayStr(0);
+      const dateStr = document.getElementById('tuition-att-date').value || todayStr;
+      if (dateStr !== todayStr) {
+        showToast('Sirf aaj (' + formatDisplayDate(todayStr) + ') ki attendance mark ho sakti hai.', 'info');
+        return;
+      }
       state.tuitionStudents.filter(s => s.active !== false).forEach(s => {
         if (!s.attendance) s.attendance = {};
         s.attendance[dateStr] = status;
@@ -4778,7 +4828,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23.5'
+          appVersion: 'v23.6'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5392,7 +5442,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23.5',
+            appVersion: 'v23.6',
             payload: state
           })
         });
