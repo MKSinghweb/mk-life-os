@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23.4</title>
+  <title>MK Sir — Personal Life OS v23.5</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -952,14 +952,28 @@
       </div>
       <form onsubmit="saveStudentProfile(event)" class="space-y-3">
         <input type="hidden" id="edit-stu-id" value="" />
-        <!-- Photo / DP Upload -->
-        <div class="flex items-center gap-4 p-3 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800">
-          <img id="stu-dp-preview" src="" alt="DP" class="w-16 h-16 rounded-2xl object-cover bg-sage-200 dark:bg-sage-800 hidden shrink-0" />
-          <div id="stu-dp-placeholder" class="w-16 h-16 rounded-2xl bg-sage-600 text-white flex items-center justify-center font-display font-extrabold text-xl shrink-0">DP</div>
-          <div class="flex-1 min-w-0">
-            <label class="block text-xs font-bold mb-1">Student Photo (DP)</label>
-            <input id="stu-dp-file" type="file" accept="image/*" onchange="handleStudentPhotoUpload(event)" class="text-xs w-full" />
-            <p class="text-[11px] text-slate-400 mt-0.5">Auto-compressed for fast offline saving</p>
+        <!-- Photo / DP Upload, Change, Resize & Remove -->
+        <div class="p-3 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 space-y-2.5">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-sage-200 dark:bg-sage-800 shrink-0 flex items-center justify-center relative">
+              <img id="stu-dp-preview" src="" alt="DP" class="w-full h-full object-cover hidden" style="transform: scale(1); transform-origin: center;" />
+              <div id="stu-dp-placeholder" class="w-full h-full bg-sage-600 text-white flex items-center justify-center font-display font-extrabold text-xl">DP</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <label class="block text-xs font-bold mb-1">Student Photo (DP)</label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="px-3 py-1.5 rounded-xl bg-sage-600 text-white text-xs font-bold cursor-pointer">
+                  Change DP
+                  <input id="stu-dp-file" type="file" accept="image/*" onchange="handleStudentPhotoUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="removeStudentPhoto()" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 pt-1">
+            <span class="text-[11px] font-bold text-slate-500">Resize / Zoom:</span>
+            <input id="stu-dp-zoom" type="range" min="100" max="180" value="100" oninput="applyStudentPhotoCropPreview()" class="flex-1 accent-sage-600" />
+            <span id="stu-dp-zoom-label" class="text-[11px] font-bold w-10 text-right tabular-nums">100%</span>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2571,12 +2585,17 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          tempStudentPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+          tempStudentPhotoRaw = canvas.toDataURL('image/jpeg', 0.82);
+          tempStudentPhotoData = tempStudentPhotoRaw;
+          const z = document.getElementById('stu-dp-zoom'); if (z) z.value = 100;
+          tempStudentPhotoZoom = 100;
           const prev = document.getElementById('stu-dp-preview');
           const ph = document.getElementById('stu-dp-placeholder');
-          prev.src = tempStudentPhotoData;
+          prev.src = tempStudentPhotoRaw;
+          prev.style.transform = 'scale(1)';
           prev.classList.remove('hidden');
           ph.classList.add('hidden');
+          applyStudentPhotoCropPreview();
         };
         img.src = ev.target.result;
       };
@@ -2597,18 +2616,24 @@
       document.getElementById('sf-paid-months').value = stu ? (stu.openingPaidMonths || 0) : 0;
       document.getElementById('sf-notes').value = stu ? (stu.notes || '') : '';
       document.getElementById('stu-dp-file').value = '';
-      tempStudentPhotoData = stu ? (stu.dp || '') : '';
+      tempStudentPhotoRaw = stu ? (stu.dp || '') : '';
+      tempStudentPhotoData = tempStudentPhotoRaw;
+      tempStudentPhotoZoom = 100;
+      const z = document.getElementById('stu-dp-zoom'); if (z) z.value = 100;
 
       const prev = document.getElementById('stu-dp-preview');
       const ph = document.getElementById('stu-dp-placeholder');
-      if (tempStudentPhotoData) {
-        prev.src = tempStudentPhotoData;
+      if (tempStudentPhotoRaw) {
+        prev.src = tempStudentPhotoRaw;
+        prev.style.transform = 'scale(1)';
         prev.classList.remove('hidden');
         ph.classList.add('hidden');
       } else {
+        prev.src = '';
         prev.classList.add('hidden');
         ph.classList.remove('hidden');
       }
+      applyStudentPhotoCropPreview();
       pushModalHistoryState('student-form'); document.getElementById('student-form-modal').classList.remove('hidden');
     }
 
@@ -2773,7 +2798,55 @@
     }
 
 
-    function saveStudentProfile(e) {
+    let tempStudentPhotoRaw = '';
+    let tempStudentPhotoZoom = 100;
+
+    function applyStudentPhotoCropPreview() {
+      const z = Math.max(100, Math.min(180, Number(document.getElementById('stu-dp-zoom')?.value) || 100));
+      tempStudentPhotoZoom = z;
+      const lbl = document.getElementById('stu-dp-zoom-label');
+      if (lbl) lbl.textContent = `${z}%`;
+      const prev = document.getElementById('stu-dp-preview');
+      if (prev) prev.style.transform = `scale(${z / 100})`;
+    }
+
+    function renderCroppedPhotoDataUrl(srcDataUrl, zoomPct) {
+      return new Promise((resolve) => {
+        if (!srcDataUrl) { resolve(''); return; }
+        const img = new Image();
+        img.onload = () => {
+          const size = 220;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.max(size / img.width, size / img.height) * (zoomPct / 100);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          const dx = (size - dw) / 2;
+          const dy = (size - dh) / 2;
+          ctx.drawImage(img, dx, dy, dw, dh);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => resolve(srcDataUrl);
+        img.src = srcDataUrl;
+      });
+    }
+
+    function removeStudentPhoto() {
+      tempStudentPhotoRaw = '';
+      tempStudentPhotoData = '';
+      tempStudentPhotoZoom = 100;
+      const f = document.getElementById('stu-dp-file'); if (f) f.value = '';
+      const z = document.getElementById('stu-dp-zoom'); if (z) z.value = 100;
+      const lbl = document.getElementById('stu-dp-zoom-label'); if (lbl) lbl.textContent = '100%';
+      const prev = document.getElementById('stu-dp-preview');
+      const ph = document.getElementById('stu-dp-placeholder');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      if (ph) ph.classList.remove('hidden');
+    }
+
+    async function saveStudentProfile(e) {
       e.preventDefault();
       const id = document.getElementById('edit-stu-id').value;
       const payload = {
@@ -2789,6 +2862,13 @@
         dp: tempStudentPhotoData
       };
       if (!payload.name) return;
+      if (tempStudentPhotoRaw && tempStudentPhotoZoom > 100) {
+        payload.dp = await renderCroppedPhotoDataUrl(tempStudentPhotoRaw, tempStudentPhotoZoom);
+      } else if (tempStudentPhotoRaw) {
+        payload.dp = tempStudentPhotoRaw;
+      } else {
+        payload.dp = '';
+      }
 
       if (id) {
         const existing = state.tuitionStudents.find(s => s.id === id);
@@ -2863,13 +2943,25 @@
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return null;
       const cyc = computeStudentCycle(stu.startDate);
-      const paid = getStudentTotalPaid(stu);
-      const due = Math.max(0, (Number(stu.monthlyFee) || 0) * cyc.completedMonths - paid);
-      const latestReceipt = state.feePayments.find(p => p.studentId === stu.id);
+      const monthlyFee = Number(stu.monthlyFee) || 0;
+      const totalPaid = getStudentTotalPaid(stu);
+      const totalDue = Math.max(0, monthlyFee * cyc.completedMonths - totalPaid);
+
+      const stuPayments = state.feePayments.filter(p => p.studentId === stu.id);
+      const latestReceipt = stuPayments[0] || null;
+      const curYm = getTodayStr(0).slice(0, 7);
+      const currentMonthPaid = stuPayments
+        .filter(p => (p.date || '').startsWith(curYm))
+        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+      const currentMonthDue = monthlyFee > 0
+        ? (totalDue > 0 ? Math.min(monthlyFee, totalDue) : Math.max(0, monthlyFee - currentMonthPaid))
+        : 0;
+      const displayPaid = latestReceipt ? (Number(latestReceipt.amount) || currentMonthPaid) : currentMonthPaid;
 
       let mode = requestedMode;
       if (mode === 'auto') {
-        mode = due > 0 ? 'due' : 'receipt';
+        mode = totalDue > 0 ? 'due' : 'receipt';
       }
       const isReceipt = mode === 'receipt';
 
@@ -2897,7 +2989,7 @@
       ctx.fillStyle = '#FAF9F6';
       ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(
-        isReceipt ? 'MK Sir Tuition — Fee Receipt (Rashid)' : 'MK Sir Tuition — Fee Due Reminder',
+        isReceipt ? 'MK Sir Tuition — Fee Receipt (Rashid)' : 'MK Sir Tuition — Current Due Notice',
         78,
         98
       );
@@ -2905,8 +2997,8 @@
       ctx.font = '500 22px Inter, sans-serif';
       ctx.fillText(
         isReceipt
-          ? `Mode: ${latestReceipt ? latestReceipt.mode : 'Cash'} • ${latestReceipt ? latestReceipt.cycleLabel : 'Fee Payment'}`
-          : `Next Cycle: ${formatDisplayDate(cyc.nextDueStr)} • Salmari`,
+          ? `Mode: ${latestReceipt ? latestReceipt.mode : 'Cash'} • ${latestReceipt ? latestReceipt.cycleLabel : curYm}`
+          : `Next Cycle: ${formatDisplayDate(cyc.nextDueStr)} • Current Month`,
         78,
         134
       );
@@ -2914,7 +3006,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = '#F9ECE2';
       ctx.font = 'bold 24px Inter, sans-serif';
-      ctx.fillText(isReceipt && latestReceipt ? latestReceipt.receiptNo : (isReceipt ? 'RECEIPT' : 'DUE NOTICE'), 1002, 96);
+      ctx.fillText(isReceipt && latestReceipt ? latestReceipt.receiptNo : (isReceipt ? 'RECEIPT' : 'DUE'), 1002, 96);
       ctx.fillStyle = '#E1ECE7';
       ctx.font = '500 20px Inter, sans-serif';
       ctx.fillText(isReceipt && latestReceipt ? latestReceipt.date : getTodayStr(0), 1002, 132);
@@ -2954,14 +3046,14 @@
 
         const boxes = isReceipt
           ? [
-              { label: 'LAST / TOTAL PAID', val: `₹${paid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
-              { label: 'REMAINING DUE', val: `₹${due.toLocaleString('en-IN')}`, bg: due > 0 ? '#F9ECE2' : '#E1ECE7', fg: due > 0 ? '#B07544' : '#2D4239' },
-              { label: 'MONTHLY FEE', val: `₹${(Number(stu.monthlyFee) || 0).toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
+              { label: 'PAID (RECEIPT)', val: `₹${displayPaid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
+              { label: 'BAKI / DUE', val: `₹${totalDue.toLocaleString('en-IN')}`, bg: totalDue > 0 ? '#F9ECE2' : '#E1ECE7', fg: totalDue > 0 ? '#B07544' : '#2D4239' },
+              { label: 'MONTHLY FEE', val: `₹${monthlyFee.toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
             ]
           : [
-              { label: 'DUE AMOUNT', val: `₹${due.toLocaleString('en-IN')}`, bg: '#F9ECE2', fg: '#B07544' },
-              { label: 'TOTAL PAID', val: `₹${paid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
-              { label: 'MONTHLY FEE', val: `₹${(Number(stu.monthlyFee) || 0).toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
+              { label: 'CURRENT DUE', val: `₹${currentMonthDue.toLocaleString('en-IN')}`, bg: '#F9ECE2', fg: '#B07544' },
+              { label: 'THIS MONTH PAID', val: `₹${currentMonthPaid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
+              { label: 'MONTHLY FEE', val: `₹${monthlyFee.toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
             ];
 
         boxes.forEach((b, i) => {
@@ -2981,7 +3073,7 @@
         ctx.fillStyle = '#64748B';
         ctx.font = '500 20px Inter, sans-serif';
         ctx.fillText(
-          isReceipt ? 'Dhanyawad • Fee Receipt Record' : 'Namaste • Kripya samay par fee jama karein',
+          isReceipt ? 'Dhanyawad • MK Sir Tuition' : 'Namaste • Kripya baki fee jama karein',
           78,
           622
         );
@@ -4686,7 +4778,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23.4'
+          appVersion: 'v23.5'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5300,7 +5392,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23.4',
+            appVersion: 'v23.5',
             payload: state
           })
         });
