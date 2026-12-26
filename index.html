@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.0</title>
+  <title>MK Sir — Personal Life OS v24.1</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -3056,9 +3056,9 @@
         .filter(p => (p.date || '').startsWith(curYm))
         .reduce((s, p) => s + (Number(p.amount) || 0), 0);
 
-      const currentMonthDue = monthlyFee > 0
-        ? (totalDue > 0 ? Math.min(monthlyFee, totalDue) : Math.max(0, monthlyFee - currentMonthPaid))
-        : 0;
+      const currentMonthDue = totalDue > 0
+        ? totalDue
+        : (monthlyFee > 0 ? Math.max(0, monthlyFee - currentMonthPaid) : 0);
       const displayPaid = latestReceipt ? (Number(latestReceipt.amount) || currentMonthPaid) : currentMonthPaid;
 
       let mode = requestedMode;
@@ -3155,7 +3155,7 @@
               { label: 'MONTHLY FEE', val: `₹${monthlyFee.toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
             ]
           : [
-              { label: 'CURRENT DUE', val: `₹${currentMonthDue.toLocaleString('en-IN')}`, bg: '#F9ECE2', fg: '#B07544' },
+              { label: 'TOTAL DUE', val: `₹${currentMonthDue.toLocaleString('en-IN')}`, bg: '#F9ECE2', fg: '#B07544' },
               { label: 'THIS MONTH PAID', val: `₹${currentMonthPaid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
               { label: 'MONTHLY FEE', val: `₹${monthlyFee.toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
             ];
@@ -4432,6 +4432,10 @@
       document.getElementById('work-stat-due-students').textContent = `${dueCycles} Students Due`;
       document.getElementById('work-stat-today-att').textContent = `${todayP} P`;
       document.getElementById('work-stat-today-unmarked').textContent = `${todayA} A • ${todayUnmarked} Pending`;
+      const stArr = Array.isArray(state.stationeryUdhar) ? state.stationeryUdhar : [];
+      const stDueTotal = stArr.filter(r => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const stTabEl = document.getElementById('stationery-due-tab');
+      if (stTabEl) stTabEl.textContent = `₹${stDueTotal.toLocaleString('en-IN')}`;
 
       renderTuitionStudents();
 
@@ -4975,6 +4979,7 @@
             state._updatedAt = remoteTs || new Date().toISOString();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
+            renderStationeryUdhar();
             const stamp = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
             localStorage.setItem('mk_sir_last_cloud_sync', stamp);
             updateAuthUI();
@@ -5088,7 +5093,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.0'
+          appVersion: 'v24.1'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5702,7 +5707,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.0',
+            appVersion: 'v24.1',
             payload: state
           })
         });
