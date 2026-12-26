@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23.9</title>
+  <title>MK Sir — Personal Life OS v24.0</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -1363,10 +1363,10 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Cards Per A4 Page (Size Adjust)</label>
           <select id="a4-cards-per-page" onchange="updateA4PageEstimate()" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
-            <option value="8" selected>8 Cards / A4 Page (2×4 Compact — Best Paper Saver)</option>
-            <option value="6">6 Cards / A4 Page (2×3 Medium)</option>
-            <option value="4">4 Cards / A4 Page (2×2 Large)</option>
-            <option value="2">2 Cards / A4 Page (1×2 Extra Large)</option>
+            <option value="8" selected>8 Cards / A4 Page (2×4 Full Sheet)</option>
+            <option value="6">6 Cards / A4 Page (2×3 Full Sheet)</option>
+            <option value="4">4 Cards / A4 Page (2×2 Landscape Full Sheet)</option>
+            <option value="2">2 Cards / A4 Page (1×2 Half-A4 Full Sheet)</option>
           </select>
         </div>
         <div>
@@ -2526,6 +2526,8 @@
 
     function openActiveStudentsWindow() {
       renderTuitionStudents();
+      renderStationeryUdhar();
+      renderMarksheetGrid();
       pushModalHistoryState('active-window');
       document.getElementById('active-students-window').classList.remove('hidden');
     }
@@ -3330,6 +3332,7 @@
       const mode = document.getElementById('a4-card-mode')?.value || 'auto';
       const cols = perPage === 2 ? 1 : 2;
       const rowsPerPage = Math.ceil(perPage / cols);
+      const isLandscape = perPage === 4;
 
       showToast(`${ids.length} cards A4 sheet par taiyar ho rahe hain...`, 'info');
       const imgUrls = [];
@@ -3360,7 +3363,7 @@
   <meta charset="UTF-8" />
   <title>MK Sir Tuition — A4 Student Cards</title>
   <style>
-    @page { size: A4 portrait; margin: 7mm; }
+    @page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 5mm; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #e5e7eb; font-family: Arial, sans-serif; }
     .toolbar {
@@ -3373,32 +3376,35 @@
       border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
     }
     .a4-sheet {
-      width: 196mm;
-      height: 282mm;
+      width: ${isLandscape ? '286mm' : '199mm'};
+      height: ${isLandscape ? '199mm' : '286mm'};
       margin: 8px auto;
       background: #ffffff;
-      padding: 3mm;
+      padding: 2mm;
       display: grid;
-      grid-template-columns: repeat(${cols}, 1fr);
-      grid-template-rows: repeat(${rowsPerPage}, 1fr);
-      gap: 3mm;
+      grid-template-columns: repeat(${cols}, minmax(0, 1fr));
+      grid-template-rows: repeat(${rowsPerPage}, minmax(0, 1fr));
+      gap: 2.5mm;
       page-break-after: always;
       break-after: page;
     }
     .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
     .card-cell {
-      border: 1px dashed #9ca3af;
-      border-radius: 6px;
-      padding: 1.5mm;
+      border: 1.2px dashed #9ca3af;
+      border-radius: 8px;
+      padding: 1mm;
+      width: 100%;
+      height: 100%;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: stretch;
       overflow: hidden;
     }
     .card-cell img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: fill;
+      border-radius: 6px;
       display: block;
     }
     @media print {
@@ -5082,7 +5088,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23.9'
+          appVersion: 'v24.0'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5696,7 +5702,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23.9',
+            appVersion: 'v24.0',
             payload: state
           })
         });
