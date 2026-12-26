@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v23.7</title>
+  <title>MK Sir — Personal Life OS v23.9</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -366,6 +366,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
             <div class="flex flex-wrap gap-2">
               <button onclick="openStudentProfileModal('')" class="touch-target px-4 py-2 rounded-2xl bg-sage-700 hover:bg-sage-800 text-white font-bold text-xs transition">+ New Student</button>
+              <button onclick="openA4CardPrintModal()" class="touch-target px-4 py-2 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white font-bold text-xs transition">🖨 A4 Cards</button>
               <button onclick="openMarksheetWindow()" class="touch-target px-4 py-2 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs transition">📊 Marksheet (<span id="marksheet-count-badge">0</span>)</button>
             </div>
             <button onclick="toggleWorkToolsDrawer()" id="btn-work-tools-toggle" class="touch-target px-4 py-2 rounded-2xl bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 font-bold text-xs transition">⚙️ Import / CSV / Promote</button>
@@ -1010,7 +1011,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">Phone Number</label>
-            <input id="sf-phone" type="tel" placeholder="e.g. 7870032649" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <input id="sf-phone" type="tel" placeholder="e.g. 9162160865" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">Join Date *</label>
@@ -1203,6 +1204,7 @@
           <div class="flex flex-wrap gap-1.5">
             <button onclick="markAllStudentsAttendance('P')" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-xs">✓ Sabhi Present</button>
             <button onclick="openFeePaymentModal('')" class="px-3 py-1.5 rounded-xl bg-terracotta-500 text-white font-bold text-xs">+ Fee</button>
+            <button onclick="openA4CardPrintModal()" class="px-3 py-1.5 rounded-xl bg-sage-800 text-white font-bold text-xs">🖨 A4 Cards</button>
           </div>
         </div>
         <div class="flex flex-wrap gap-1.5 pt-2 border-t border-oatmeal-200 dark:border-sage-900">
@@ -1336,6 +1338,67 @@
       <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-4 shadow-sanctuary">
         <h4 class="font-display font-bold text-sm mb-2.5">Saved Test Records</h4>
         <div id="marksheet-history-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- MODAL 3H: A4 ADJUSTABLE MULTI-STUDENT CARD PRINT STUDIO -->
+  <div id="a4-card-print-modal" class="fixed inset-0 z-[70] hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300 dark:border-sage-800 max-w-2xl w-full p-5 sm:p-6 shadow-sanctuary-lg animate-view max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg">🖨 A4 Batch Card Print (Paper Saver)</h3>
+          <p class="text-xs text-slate-500 dark:text-sage-200/75">Ek hi A4 page par multiple students ke cards adjust karke print karein.</p>
+        </div>
+        <button onclick="closeA4CardPrintModal()" class="p-2 rounded-xl text-slate-400 hover:bg-oatmeal-200 dark:hover:bg-sage-800">✕</button>
+      </div>
+
+      <!-- Tuition Phone & Layout Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">MK Sir Tuition Phone (Card Header)</label>
+          <input id="a4-tuition-phone" type="tel" oninput="saveTuitionPhoneSetting(this.value)" placeholder="e.g. 9162160865" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Cards Per A4 Page (Size Adjust)</label>
+          <select id="a4-cards-per-page" onchange="updateA4PageEstimate()" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+            <option value="8" selected>8 Cards / A4 Page (2×4 Compact — Best Paper Saver)</option>
+            <option value="6">6 Cards / A4 Page (2×3 Medium)</option>
+            <option value="4">4 Cards / A4 Page (2×2 Large)</option>
+            <option value="2">2 Cards / A4 Page (1×2 Extra Large)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Card Type</label>
+          <select id="a4-card-mode" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+            <option value="auto" selected>Auto (Due → Reminder, Paid → Receipt)</option>
+            <option value="due">Due Reminder Only</option>
+            <option value="receipt">Fee Receipt (Rashid) Only</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Quick Select Filter</label>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="selectA4StudentsPreset('due')" class="flex-1 py-2 px-2 rounded-xl bg-terracotta-500 text-white text-xs font-bold">Due Only</button>
+            <button type="button" onclick="selectA4StudentsPreset('all')" class="flex-1 py-2 px-2 rounded-xl bg-sage-600 text-white text-xs font-bold">All Active</button>
+            <button type="button" onclick="selectA4StudentsPreset('none')" class="py-2 px-2.5 rounded-xl bg-oatmeal-200 dark:bg-forest-900 text-xs font-bold">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Checklist -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold" id="a4-selection-summary">0 Students Selected • 0 A4 Pages</span>
+          <input id="a4-stu-search" type="text" oninput="renderA4StudentChecklist()" placeholder="Filter name / roll..." class="px-3 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
+        </div>
+        <div id="a4-student-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-oatmeal-200 dark:border-sage-800">
+        <button type="button" onclick="closeA4CardPrintModal()" class="touch-target px-4 py-2 rounded-2xl text-xs font-bold text-slate-500">Cancel</button>
+        <button type="button" onclick="generateAndPrintA4Cards()" class="touch-target px-5 py-2.5 rounded-2xl bg-sage-700 hover:bg-sage-800 text-white font-bold text-xs sm:text-sm shadow-sm">🖨 Open A4 Print Sheet</button>
       </div>
     </div>
   </div>
@@ -3030,12 +3093,14 @@
         78,
         98
       );
+      const storedPhone = localStorage.getItem('mk_sir_tuition_phone'); const tuitionPhone = (storedPhone === null || storedPhone === '7870032649' ? '9162160865' : storedPhone).trim();
       ctx.fillStyle = '#E1ECE7';
-      ctx.font = '500 22px Inter, sans-serif';
+      ctx.font = '600 21px Inter, sans-serif';
+      const subPrefix = tuitionPhone ? `📞 ${tuitionPhone}   •   ` : '';
       ctx.fillText(
         isReceipt
-          ? `Mode: ${latestReceipt ? latestReceipt.mode : 'Cash'} • ${latestReceipt ? latestReceipt.cycleLabel : curYm}`
-          : `Next Cycle: ${formatDisplayDate(cyc.nextDueStr)} • Current Month`,
+          ? `${subPrefix}${latestReceipt ? latestReceipt.mode : 'Cash'} (${latestReceipt ? latestReceipt.cycleLabel : curYm})`
+          : `${subPrefix}Next Cycle: ${formatDisplayDate(cyc.nextDueStr)}`,
         78,
         134
       );
@@ -3173,6 +3238,187 @@
           setTimeout(() => window.open(`https://wa.me/${digits}`, '_blank'), 600);
         }
       }, mime, 0.94);
+    }
+
+
+    let a4SelectedIds = new Set();
+
+    function saveTuitionPhoneSetting(val) {
+      localStorage.setItem('mk_sir_tuition_phone', (val || '').trim());
+    }
+
+    function openA4CardPrintModal() {
+      const phoneEl = document.getElementById('a4-tuition-phone');
+      if (phoneEl) { const sp = localStorage.getItem('mk_sir_tuition_phone'); phoneEl.value = (sp === null || sp === '7870032649') ? '9162160865' : sp; }
+      selectA4StudentsPreset('due', false);
+      if (a4SelectedIds.size === 0) selectA4StudentsPreset('all', false);
+      renderA4StudentChecklist();
+      pushModalHistoryState('a4-card-print');
+      document.getElementById('a4-card-print-modal').classList.remove('hidden');
+    }
+
+    function closeA4CardPrintModal() {
+      document.getElementById('a4-card-print-modal').classList.add('hidden');
+    }
+
+    function selectA4StudentsPreset(preset, rerender = true) {
+      const active = state.tuitionStudents.filter(s => s.active !== false);
+      if (preset === 'none') {
+        a4SelectedIds.clear();
+      } else if (preset === 'all') {
+        a4SelectedIds = new Set(active.map(s => s.id));
+      } else if (preset === 'due') {
+        a4SelectedIds = new Set(active.filter(s => {
+          const cyc = computeStudentCycle(s.startDate);
+          const due = Math.max(0, (Number(s.monthlyFee) || 0) * cyc.completedMonths - getStudentTotalPaid(s));
+          return due > 0;
+        }).map(s => s.id));
+      }
+      if (rerender) renderA4StudentChecklist();
+    }
+
+    function toggleA4StudentPick(stuId) {
+      if (a4SelectedIds.has(stuId)) a4SelectedIds.delete(stuId);
+      else a4SelectedIds.add(stuId);
+      updateA4PageEstimate();
+    }
+
+    function updateA4PageEstimate() {
+      const perPage = Math.max(1, Number(document.getElementById('a4-cards-per-page')?.value) || 8);
+      const count = a4SelectedIds.size;
+      const pages = count ? Math.ceil(count / perPage) : 0;
+      const lbl = document.getElementById('a4-selection-summary');
+      if (lbl) lbl.textContent = `${count} Students Selected • ${pages} A4 Page${pages === 1 ? '' : 's'}`;
+    }
+
+    function renderA4StudentChecklist() {
+      const q = (document.getElementById('a4-stu-search')?.value || '').trim().toLowerCase();
+      const active = state.tuitionStudents.filter(s => s.active !== false && (
+        !q || s.name.toLowerCase().includes(q) || String(s.rollNo).includes(q) || (s.cls || '').toLowerCase().includes(q)
+      ));
+      const box = document.getElementById('a4-student-checklist');
+      if (!box) return;
+      if (!active.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400 col-span-2 py-3 text-center">Koi active student nahi mila.</p>`;
+        updateA4PageEstimate();
+        return;
+      }
+      box.innerHTML = active.map(stu => {
+        const cyc = computeStudentCycle(stu.startDate);
+        const due = Math.max(0, (Number(stu.monthlyFee) || 0) * cyc.completedMonths - getStudentTotalPaid(stu));
+        const checked = a4SelectedIds.has(stu.id) ? 'checked' : '';
+        return `
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300/70 dark:border-sage-800 cursor-pointer text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" ${checked} onchange="toggleA4StudentPick('${stu.id}')" class="w-4 h-4 accent-sage-600 shrink-0" />
+              <span class="font-bold truncate">R${stu.rollNo} • ${escapeHtml(stu.name)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${due > 0 ? 'bg-terracotta-100 text-terracotta-700' : 'bg-emerald-100 text-emerald-800'}">${due > 0 ? 'Due ₹' + due : 'Paid'}</span>
+          </label>
+        `;
+      }).join('');
+      updateA4PageEstimate();
+    }
+
+    async function generateAndPrintA4Cards() {
+      const ids = Array.from(a4SelectedIds);
+      if (!ids.length) {
+        showToast('Kam se kam 1 student select karein.', 'error');
+        return;
+      }
+      const perPage = Math.max(1, Number(document.getElementById('a4-cards-per-page')?.value) || 8);
+      const mode = document.getElementById('a4-card-mode')?.value || 'auto';
+      const cols = perPage === 2 ? 1 : 2;
+      const rowsPerPage = Math.ceil(perPage / cols);
+
+      showToast(`${ids.length} cards A4 sheet par taiyar ho rahe hain...`, 'info');
+      const imgUrls = [];
+      for (const id of ids) {
+        const canvas = await generateStudentCardCanvas(id, mode);
+        if (canvas) imgUrls.push(canvas.toDataURL('image/jpeg', 0.90));
+      }
+
+      const pagesHtml = [];
+      for (let i = 0; i < imgUrls.length; i += perPage) {
+        const slice = imgUrls.slice(i, i + perPage);
+        const cardsHtml = slice.map(src => `
+          <div class="card-cell">
+            <img src="${src}" alt="Student Card" />
+          </div>
+        `).join('');
+        pagesHtml.push(`<div class="a4-sheet">${cardsHtml}</div>`);
+      }
+
+      const w = window.open('', '_blank');
+      if (!w) {
+        showToast('Popup allow karein A4 print ke liye.', 'error');
+        return;
+      }
+      w.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>MK Sir Tuition — A4 Student Cards</title>
+  <style>
+    @page { size: A4 portrait; margin: 7mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #e5e7eb; font-family: Arial, sans-serif; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 10; background: #2D4239; color: #fff;
+      padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px;
+    }
+    .toolbar button {
+      background: #C68B59; color: #fff; border: none; padding: 8px 16px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .a4-sheet {
+      width: 196mm;
+      height: 282mm;
+      margin: 8px auto;
+      background: #ffffff;
+      padding: 3mm;
+      display: grid;
+      grid-template-columns: repeat(${cols}, 1fr);
+      grid-template-rows: repeat(${rowsPerPage}, 1fr);
+      gap: 3mm;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+    .card-cell {
+      border: 1px dashed #9ca3af;
+      border-radius: 6px;
+      padding: 1.5mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .card-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .a4-sheet { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>MK Sir Tuition • ${imgUrls.length} Cards (${pagesHtml.length} A4 Page${pagesHtml.length > 1 ? 's' : ''}) — Dashed line se cut karein</span>
+    <button onclick="window.print()">🖨 Print A4 Sheet</button>
+  </div>
+  ${pagesHtml.join('')}
+  <script>setTimeout(() => window.print(), 450);<\/script>
+</body>
+</html>`);
+      w.document.close();
+      closeA4CardPrintModal();
     }
 
     function sendWhatsAppReminder(stuId) {
@@ -3375,6 +3621,7 @@
       const bulkEl = document.getElementById('bulk-import-modal');
       const attEl = document.getElementById('att-import-modal');
       const promoEl = document.getElementById('promote-class-modal');
+      const a4El = document.getElementById('a4-card-print-modal');
       const syncEl = document.getElementById('sync-modal');
       const ritualEl = document.getElementById('ritual-modal');
       const dumpEl = document.getElementById('quick-dump-modal');
@@ -3394,6 +3641,7 @@
       else if (msWinEl && !msWinEl.classList.contains('hidden')) msWinEl.classList.add('hidden');
       else if (bulkEl && !bulkEl.classList.contains('hidden')) bulkEl.classList.add('hidden');
       else if (attEl && !attEl.classList.contains('hidden')) attEl.classList.add('hidden');
+      else if (a4El && !a4El.classList.contains('hidden')) a4El.classList.add('hidden');
       else if (promoEl && !promoEl.classList.contains('hidden')) promoEl.classList.add('hidden');
       else if (syncEl && !syncEl.classList.contains('hidden')) syncEl.classList.add('hidden');
       else if (ritualEl && !ritualEl.classList.contains('hidden')) ritualEl.classList.add('hidden');
@@ -3513,7 +3761,7 @@
       const cards = payments.map(p => `
         <div style="border:2px solid #4A6B5D;border-radius:14px;padding:18px;margin-bottom:16px;font-family:Arial,sans-serif;background:#FAF9F6;">
           <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #999;padding-bottom:8px;margin-bottom:10px;">
-            <div><strong style="font-size:17px;color:#2D4239;">MK Sir Tuition — Fee Receipt</strong><br><span style="font-size:12px;color:#555;">Salmari, Katihar (Bihar)</span></div>
+            <div><strong style="font-size:17px;color:#2D4239;">MK Sir Tuition — Fee Receipt</strong><br><span style="font-size:12px;color:#555;">📞 9162160865 • Salmari, Katihar (Bihar)</span></div>
             <div style="text-align:right;font-size:12px;"><strong>Receipt:</strong> ${escapeHtml(p.receiptNo)}<br><strong>Date:</strong> ${escapeHtml(p.date)}</div>
           </div>
           <p style="margin:6px 0;font-size:14px;"><strong>Roll No:</strong> ${escapeHtml(p.rollNo || '-')} • <strong>Student:</strong> ${escapeHtml(p.studentName)} (${escapeHtml(p.cls)})</p>
@@ -4834,7 +5082,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v23.7'
+          appVersion: 'v23.9'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5448,7 +5696,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v23.7',
+            appVersion: 'v23.9',
             payload: state
           })
         });
