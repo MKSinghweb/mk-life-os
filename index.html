@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.6</title>
+  <title>MK Sir — Personal Life OS v24.7</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -1379,12 +1379,19 @@
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">Card Type</label>
-          <select id="a4-card-mode" class="touch-target w-full px-3 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
-            <option value="auto" selected>Auto (Due → Reminder, Paid → Receipt)</option>
-            <option value="due">Due Reminder Only</option>
-            <option value="receipt">Fee Receipt (Rashid) Only</option>
-          </select>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Card Type & Theme Style</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="a4-card-mode" class="touch-target w-full px-2.5 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+              <option value="auto" selected>Auto (Due / Paid)</option>
+              <option value="due">Due Notice</option>
+              <option value="receipt">Receipt Only</option>
+            </select>
+            <select id="a4-card-theme" onchange="saveCardThemeSetting(this.value)" class="touch-target w-full px-2.5 py-2 rounded-xl bg-white dark:bg-forest-900 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+              <option value="emerald">1: Emerald</option>
+              <option value="navy">2: Navy & Gold</option>
+              <option value="minimal">3: Minimalist</option>
+            </select>
+          </div>
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Quick Select Filter</label>
@@ -3074,11 +3081,11 @@
       showToast(`${count} active students promote ho gaye!`);
     }
 
-    function generateStudentCardCanvas(stuId, requestedMode = 'auto') {
+    function generateStudentCardCanvas(stuId, requestedMode = 'auto', requestedTheme = '') {
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return null;
       const dueSummary = getStudentDueSummary(stu);
-      const { cyc, monthlyFee, totalPaid, totalDue, unpaidMonthsCount } = dueSummary;
+      const { cyc, monthlyFee, totalDue, unpaidMonthsCount } = dueSummary;
 
       const stuPayments = state.feePayments.filter(p => p.studentId === stu.id);
       const latestReceipt = stuPayments[0] || null;
@@ -3111,14 +3118,56 @@
       }
       const isReceipt = mode === 'receipt';
       const hasDue = totalDue > 0;
+      const theme = requestedTheme || getCardThemeSetting();
 
-      // Dynamic color theme: Red for Due, Green for Paid / Zero Due
-      const headerGradStart = hasDue ? '#7F1D1D' : '#14532D';
-      const headerGradEnd   = hasDue ? '#B91C1C' : '#15803D';
-      const badgeAccent     = hasDue ? '#FECACA' : '#BBF7D0';
-      const statusTextColor = hasDue ? '#DC2626' : '#15803D';
-      const boxFillColor    = hasDue ? '#FEF2F2' : '#F0FDF4';
-      const boxBorderColor  = hasDue ? '#FCA5A5' : '#86EFAC';
+      // Dynamic color theme per selected Option (1: Emerald, 2: Royal Navy & Gold, 3: Dual-Tone Minimalist)
+      // Automatically switches to Red alert accents whenever hasDue > 0
+      let outerGradStart, outerGradEnd, sheetBg, headerBg, accentText, statusTextColor, boxFillColor, boxBorderColor, frameBorderColor;
+
+      if (hasDue) {
+        outerGradStart   = '#7F1D1D';
+        outerGradEnd     = '#B91C1C';
+        sheetBg          = theme === 'minimal' ? '#FFFFFF' : '#FAF9F6';
+        headerBg         = '#7F1D1D';
+        accentText       = '#FECACA';
+        statusTextColor  = '#DC2626';
+        boxFillColor     = '#FEF2F2';
+        boxBorderColor   = '#FCA5A5';
+        frameBorderColor = theme === 'navy' ? '#F59E0B' : '#FCA5A5';
+      } else if (theme === 'navy') {
+        // Option 2: Royal Navy & Gold Academy
+        outerGradStart   = '#172554';
+        outerGradEnd     = '#1E3A8A';
+        sheetBg          = '#FAF9F6';
+        headerBg         = '#172554';
+        accentText       = '#FDE68A';
+        statusTextColor  = '#15803D';
+        boxFillColor     = '#F0FDF4';
+        boxBorderColor   = '#86EFAC';
+        frameBorderColor = '#D97706';
+      } else if (theme === 'minimal') {
+        // Option 3: Modern Dual-Tone Minimalist
+        outerGradStart   = '#0F766E';
+        outerGradEnd     = '#115E59';
+        sheetBg          = '#FFFFFF';
+        headerBg         = '#134E4A';
+        accentText       = '#99F6E4';
+        statusTextColor  = '#0F766E';
+        boxFillColor     = '#F0FDFA';
+        boxBorderColor   = '#5EEAD4';
+        frameBorderColor = '#99F6E4';
+      } else {
+        // Option 1: Classic Emerald Executive
+        outerGradStart   = '#14532D';
+        outerGradEnd     = '#15803D';
+        sheetBg          = '#FAF9F6';
+        headerBg         = '#14532D';
+        accentText       = '#BBF7D0';
+        statusTextColor  = '#15803D';
+        boxFillColor     = '#F0FDF4';
+        boxBorderColor   = '#86EFAC';
+        frameBorderColor = '#86EFAC';
+      }
 
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
@@ -3127,22 +3176,35 @@
 
       // Outer Frame Gradient
       const grad = ctx.createLinearGradient(0, 0, 1080, 700);
-      grad.addColorStop(0, headerGradStart);
-      grad.addColorStop(1, headerGradEnd);
+      grad.addColorStop(0, outerGradStart);
+      grad.addColorStop(1, outerGradEnd);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1080, 700);
 
       // Inner Card Sheet
-      ctx.fillStyle = '#FAF9F6';
+      ctx.fillStyle = sheetBg;
       ctx.beginPath();
       ctx.roundRect(34, 34, 1012, 632, 34);
       ctx.fill();
 
+      if (theme === 'navy' || theme === 'minimal') {
+        ctx.strokeStyle = frameBorderColor;
+        ctx.lineWidth = theme === 'navy' ? 3.5 : 2;
+        ctx.beginPath();
+        ctx.roundRect(34, 34, 1012, 632, 34);
+        ctx.stroke();
+      }
+
       // Header Banner
-      ctx.fillStyle = headerGradStart;
+      ctx.fillStyle = headerBg;
       ctx.beginPath();
       ctx.roundRect(34, 34, 1012, 124, [34, 34, 0, 0]);
       ctx.fill();
+
+      if (theme === 'navy') {
+        ctx.fillStyle = '#D97706';
+        ctx.fillRect(34, 154, 1012, 5);
+      }
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
@@ -3152,24 +3214,24 @@
         94
       );
 
-      // Crisp Custom Vector Phone Icon (High Contrast White/Gold so it is 100% visible)
+      // Crisp Custom Vector Phone Icon (High Contrast Badge)
       const storedPhone = localStorage.getItem('mk_sir_tuition_phone');
       const tuitionPhone = (storedPhone === null || storedPhone === '7870032649' ? '9162160865' : storedPhone).trim();
       let subX = 74;
       if (tuitionPhone) {
         ctx.save();
-        ctx.fillStyle = badgeAccent;
+        ctx.fillStyle = accentText;
         ctx.beginPath();
         ctx.roundRect(subX, 111, 26, 26, 7);
         ctx.fill();
-        ctx.strokeStyle = headerGradStart;
+        ctx.strokeStyle = headerBg;
         ctx.lineWidth = 2.6;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(subX + 8, 117);
         ctx.quadraticCurveTo(subX + 7, 128, subX + 18, 130);
         ctx.stroke();
-        ctx.fillStyle = headerGradStart;
+        ctx.fillStyle = headerBg;
         ctx.fillRect(subX + 7, 115, 5, 5);
         ctx.fillRect(subX + 15, 126, 5, 5);
         ctx.restore();
@@ -3179,7 +3241,7 @@
         ctx.fillText(tuitionPhone, subX + 34, 132);
         subX += 34 + ctx.measureText(tuitionPhone).width + 16;
 
-        ctx.fillStyle = badgeAccent;
+        ctx.fillStyle = accentText;
         ctx.fillText('•', subX, 132);
         subX += 22;
       }
@@ -3188,13 +3250,13 @@
       const headerSubLabel = isReceipt
         ? `${latestReceipt ? latestReceipt.mode : 'Cash'}${cleanCycle ? ' (' + cleanCycle + ')' : ''}`
         : (unpaidMonthsCount > 0 ? `${unpaidMonthsCount} Month${unpaidMonthsCount > 1 ? 's' : ''} Due` : 'All Clear');
-      ctx.fillStyle = badgeAccent;
+      ctx.fillStyle = accentText;
       ctx.font = 'bold 21px Inter, sans-serif';
       ctx.fillText(headerSubLabel, subX, 132);
 
       // Top-Right Badge & Date
       ctx.textAlign = 'right';
-      ctx.fillStyle = badgeAccent;
+      ctx.fillStyle = accentText;
       ctx.font = 'bold 24px Inter, sans-serif';
       ctx.fillText(isReceipt && latestReceipt ? latestReceipt.receiptNo : (hasDue ? 'DUE NOTICE' : 'PAID'), 1006, 94);
       ctx.fillStyle = '#FFFFFF';
@@ -3221,6 +3283,14 @@
           ctx.textAlign = 'left';
         }
         ctx.restore();
+
+        if (theme === 'navy') {
+          ctx.strokeStyle = '#D97706';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(74, 186, 184, 210, 26);
+          ctx.stroke();
+        }
 
         // Student Details Right of Photo
         ctx.fillStyle = '#1E293B';
@@ -3250,15 +3320,15 @@
         ctx.font = 'bold 21px Inter, sans-serif';
         ctx.fillText(`Last Pay: ${lastPayDateStr}  |  Due: ₹${totalDue.toLocaleString('en-IN')}`, 292 + joinW + dotW, 354);
 
-        // Last Payment Amount & Monthly Rate Pill Line
-        ctx.fillStyle = '#15803D';
+        // Current/Last Payment Amount & Monthly Rate Line (Zero-Awkwardness: no lifetime cumulative total)
+        ctx.fillStyle = statusTextColor;
         ctx.font = 'bold 20px Inter, sans-serif';
         const lastAmtText = lastPayAmt > 0
-          ? `Last Paid: ₹${lastPayAmt.toLocaleString('en-IN')}   •   Monthly Fee: ₹${monthlyFee.toLocaleString('en-IN')}`
-          : `Last Paid: ₹0   •   Monthly Fee: ₹${monthlyFee.toLocaleString('en-IN')}`;
+          ? `Paid Now: ₹${lastPayAmt.toLocaleString('en-IN')}   •   Monthly Fee: ₹${monthlyFee.toLocaleString('en-IN')}`
+          : `Paid Now: ₹0   •   Monthly Fee: ₹${monthlyFee.toLocaleString('en-IN')}`;
         ctx.fillText(lastAmtText, 292, 390);
 
-        // SINGLE UNIFIED CALCULATION BOX (Replacing 3 separate boxes)
+        // SINGLE UNIFIED CALCULATION BOX
         const boxX = 74;
         const boxY = 418;
         const boxW = 932;
@@ -3281,7 +3351,7 @@
         ctx.fillText(row1Label, boxX + 28, boxY + 46);
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = currentMonthDueAmt > 0 ? '#DC2626' : '#15803D';
+        ctx.fillStyle = currentMonthDueAmt > 0 ? '#DC2626' : statusTextColor;
         ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`₹${currentMonthDueAmt.toLocaleString('en-IN')}`, boxX + boxW - 28, boxY + 46);
         ctx.textAlign = 'left';
@@ -3292,7 +3362,7 @@
         ctx.fillText('Back Due (Pichhla Baki)', boxX + 28, boxY + 94);
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = backDueAmt > 0 ? '#DC2626' : '#15803D';
+        ctx.fillStyle = backDueAmt > 0 ? '#DC2626' : statusTextColor;
         ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`₹${backDueAmt.toLocaleString('en-IN')}`, boxX + boxW - 28, boxY + 94);
         ctx.textAlign = 'left';
@@ -3305,18 +3375,58 @@
         ctx.lineTo(boxX + boxW - 24, boxY + 118);
         ctx.stroke();
 
-        // Row 3: Total Due (Red) / Total Paid Receipt (Green)
+        // Row 3: Zero-Awkwardness Receipt/Due Summary (Shows only current Paid Now + Due ₹0, never lifetime cumulative sum)
         ctx.fillStyle = statusTextColor;
         ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
         const totalLabel = hasDue
           ? 'Total Due'
-          : (totalPaid > 0 ? `Total Paid: ₹${totalPaid.toLocaleString('en-IN')} • Due` : 'Total Due (All Paid)');
+          : (lastPayAmt > 0 ? `Paid: ₹${lastPayAmt.toLocaleString('en-IN')} • Balance Due` : 'Balance Due (All Paid)');
         ctx.fillText(totalLabel, boxX + 28, boxY + 166);
 
         ctx.textAlign = 'right';
         ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`₹${totalDue.toLocaleString('en-IN')}`, boxX + boxW - 28, boxY + 168);
         ctx.textAlign = 'left';
+
+        // Stamp / Pill Badge inside Calculation Box when Paid (Zero Due)
+        if (!hasDue) {
+          ctx.save();
+          if (theme === 'emerald') {
+            // Circular Executive PAID Stamp
+            const cx = boxX + boxW - 190;
+            const cy = boxY + 156;
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.14);
+            ctx.strokeStyle = 'rgba(21, 128, 61, 0.55)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 32, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, 26, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(21, 128, 61, 0.85)';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PAID ✓', 0, 4);
+          } else {
+            // Crisp Pill Badge for Navy / Minimalist themes
+            const bx = boxX + boxW - 260;
+            const by = boxY + 137;
+            ctx.fillStyle = theme === 'navy' ? '#FEF3C7' : '#CCFBF1';
+            ctx.strokeStyle = theme === 'navy' ? '#D97706' : '#0F766E';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, 118, 36, 12);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = theme === 'navy' ? '#92400E' : '#115E59';
+            ctx.font = 'bold 17px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('✓ PAID', bx + 59, by + 24);
+          }
+          ctx.restore();
+        }
 
         // Footer Note
         ctx.fillStyle = '#475569';
@@ -3347,7 +3457,8 @@
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return;
       const modeSel = document.getElementById('card-mode-select')?.value || 'auto';
-      const canvas = await generateStudentCardCanvas(stuId, modeSel);
+      const themeSel = document.getElementById('card-theme-select')?.value || getCardThemeSetting();
+      const canvas = await generateStudentCardCanvas(stuId, modeSel, themeSel);
       if (!canvas) return;
 
       const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
@@ -3396,9 +3507,22 @@
       localStorage.setItem('mk_sir_tuition_phone', (val || '').trim());
     }
 
+    function getCardThemeSetting() {
+      return localStorage.getItem('mk_sir_card_theme') || 'emerald';
+    }
+    function saveCardThemeSetting(val) {
+      const v = ['emerald', 'navy', 'minimal'].includes(val) ? val : 'emerald';
+      localStorage.setItem('mk_sir_card_theme', v);
+      const s1 = document.getElementById('card-theme-select');
+      const s2 = document.getElementById('a4-card-theme');
+      if (s1) s1.value = v;
+      if (s2) s2.value = v;
+    }
     function openA4CardPrintModal() {
       const phoneEl = document.getElementById('a4-tuition-phone');
       if (phoneEl) { const sp = localStorage.getItem('mk_sir_tuition_phone'); phoneEl.value = (sp === null || sp === '7870032649') ? '9162160865' : sp; }
+      const thEl = document.getElementById('a4-card-theme');
+      if (thEl) thEl.value = getCardThemeSetting();
       selectA4StudentsPreset('due', false);
       if (a4SelectedIds.size === 0) selectA4StudentsPreset('all', false);
       renderA4StudentChecklist();
@@ -3477,6 +3601,7 @@
       }
       const perPage = Math.max(1, Number(document.getElementById('a4-cards-per-page')?.value) || 8);
       const mode = document.getElementById('a4-card-mode')?.value || 'auto';
+      const theme = document.getElementById('a4-card-theme')?.value || getCardThemeSetting();
       const cols = perPage === 2 ? 1 : 2;
       const rowsPerPage = Math.ceil(perPage / cols);
       const isLandscape = perPage === 4;
@@ -3484,7 +3609,7 @@
       showToast(`${ids.length} cards A4 sheet par taiyar ho rahe hain...`, 'info');
       const imgUrls = [];
       for (const id of ids) {
-        const canvas = await generateStudentCardCanvas(id, mode);
+        const canvas = await generateStudentCardCanvas(id, mode, theme);
         if (canvas) imgUrls.push(canvas.toDataURL('image/jpeg', 0.90));
       }
 
@@ -3725,6 +3850,11 @@
                 <option value="auto">Auto (Receipt / Due)</option>
                 <option value="receipt">Receipt Mode (Rashid)</option>
                 <option value="due">Due Reminder Mode</option>
+              </select>
+              <select id="card-theme-select" onchange="saveCardThemeSetting(this.value)" class="px-3 py-2 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+                <option value="emerald" ${getCardThemeSetting() === 'emerald' ? 'selected' : ''}>Theme 1: Emerald Executive</option>
+                <option value="navy" ${getCardThemeSetting() === 'navy' ? 'selected' : ''}>Theme 2: Royal Navy & Gold</option>
+                <option value="minimal" ${getCardThemeSetting() === 'minimal' ? 'selected' : ''}>Theme 3: Dual-Tone Minimal</option>
               </select>
               <button onclick="printStudentReceipt('${stu.id}')" class="px-3.5 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">🖨 Receipt</button>
               <button type="button" onclick="shareStudentCardImage('${stu.id}','png')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">🖼 PNG</button>
@@ -5240,7 +5370,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.6'
+          appVersion: 'v24.7'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5854,7 +5984,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.6',
+            appVersion: 'v24.7',
             payload: state
           })
         });
@@ -6488,7 +6618,7 @@
     ${bodySectionsHtml}
 
     <div class="doc-footer">
-      <span>Generated by MK Sir Personal Life OS v24.6</span>
+      <span>Generated by MK Sir Personal Life OS v24.7</span>
       <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
     </div>
   </div>
