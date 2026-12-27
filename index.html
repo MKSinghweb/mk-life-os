@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.1</title>
+  <title>MK Sir — Personal Life OS v24.2</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -2596,6 +2596,17 @@
       return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
     }
 
+    function formatStudentTitleCase(name) {
+      return String(name || '').trim().replace(/\b([a-zA-Z])([a-zA-Z]*)/g, (_, first, rest) => first.toUpperCase() + rest.toLowerCase());
+    }
+
+    function formatCleanCycleLabel(raw) {
+      const s = String(raw || '').trim();
+      const m = s.match(/^Month\s*(\d+)\s*\(([^)]+)\)$/i);
+      if (m) return `Month ${m[1]} • ${m[2]}`;
+      return s;
+    }
+
     function formatDisplayDate(isoStr) {
       if (!isoStr || !isoStr.includes('-')) return isoStr || '-';
       const [y, m, d] = isoStr.split('-');
@@ -3091,7 +3102,7 @@
       ctx.fillStyle = '#FAF9F6';
       ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(
-        isReceipt ? 'MK Sir Tuition — Fee Receipt (Rashid)' : 'MK Sir Tuition — Current Due Notice',
+        isReceipt ? 'MK Sir Tuition — Fee Receipt' : 'MK Sir Tuition — Fee Due Notice',
         78,
         98
       );
@@ -3099,10 +3110,14 @@
       ctx.fillStyle = '#E1ECE7';
       ctx.font = '600 21px Inter, sans-serif';
       const subPrefix = tuitionPhone ? `📞 ${tuitionPhone}   •   ` : '';
+      const cleanCycle = latestReceipt ? formatCleanCycleLabel(latestReceipt.cycleLabel) : curYm;
+      const duePeriodText = cyc.completedMonths > 0
+        ? `${cyc.completedMonths} Month${cyc.completedMonths > 1 ? 's' : ''} Due • Next: ${formatDisplayDate(cyc.nextDueStr)}`
+        : `Next Cycle: ${formatDisplayDate(cyc.nextDueStr)}`;
       ctx.fillText(
         isReceipt
-          ? `${subPrefix}${latestReceipt ? latestReceipt.mode : 'Cash'} (${latestReceipt ? latestReceipt.cycleLabel : curYm})`
-          : `${subPrefix}Next Cycle: ${formatDisplayDate(cyc.nextDueStr)}`,
+          ? `${subPrefix}${latestReceipt ? latestReceipt.mode : 'Cash'} (${cleanCycle})`
+          : `${subPrefix}${duePeriodText}`,
         78,
         134
       );
@@ -3113,7 +3128,7 @@
       ctx.fillText(isReceipt && latestReceipt ? latestReceipt.receiptNo : (isReceipt ? 'RECEIPT' : 'DUE'), 1002, 96);
       ctx.fillStyle = '#E1ECE7';
       ctx.font = '500 20px Inter, sans-serif';
-      ctx.fillText(isReceipt && latestReceipt ? latestReceipt.date : getTodayStr(0), 1002, 132);
+      ctx.fillText(formatDisplayDate(isReceipt && latestReceipt ? latestReceipt.date : getTodayStr(0)), 1002, 132);
       ctx.textAlign = 'left';
 
       const drawPhotoBox = (imgEl) => {
@@ -3137,7 +3152,7 @@
 
         ctx.fillStyle = '#1F2E28';
         ctx.font = 'bold 42px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(stu.name || 'Student', 312, 256);
+        ctx.fillText(formatStudentTitleCase(stu.name || 'Student'), 312, 256);
 
         ctx.fillStyle = '#4A6B5D';
         ctx.font = 'bold 24px Inter, sans-serif';
@@ -3177,7 +3192,7 @@
         ctx.fillStyle = '#64748B';
         ctx.font = '500 20px Inter, sans-serif';
         ctx.fillText(
-          isReceipt ? 'Dhanyawad • MK Sir Tuition' : 'Namaste • Kripya baki fee jama karein',
+          isReceipt ? 'Dhanyawad • MK Sir Tuition, Salmari' : 'Namaste • Kripya baki fee jama karein • MK Sir Tuition, Salmari',
           78,
           622
         );
@@ -3727,7 +3742,7 @@
       if (!stu) return;
       document.getElementById('fee-amount-input').value = stu.monthlyFee || '';
       const cyc = computeStudentCycle(stu.startDate);
-      document.getElementById('fee-cycle-input').value = cyc.completedMonths > 0 ? `Month ${cyc.completedMonths} (${formatDisplayDate(addExactMonths(stu.startDate, cyc.completedMonths))})` : `Advance Month 1`;
+      document.getElementById('fee-cycle-input').value = cyc.completedMonths > 0 ? `Month ${cyc.completedMonths} • ${formatDisplayDate(addExactMonths(stu.startDate, cyc.completedMonths))}` : `Advance Month 1`;
     }
 
     function openFeePaymentModal(preselectId = '') {
@@ -5093,7 +5108,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.1'
+          appVersion: 'v24.2'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5707,7 +5722,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.1',
+            appVersion: 'v24.2',
             payload: state
           })
         });
