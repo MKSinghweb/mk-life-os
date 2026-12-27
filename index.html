@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.3</title>
+  <title>MK Sir — Personal Life OS v24.4</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -3069,161 +3069,263 @@
       const stu = state.tuitionStudents.find(s => s.id === stuId);
       if (!stu) return null;
       const dueSummary = getStudentDueSummary(stu);
-      const { cyc, monthlyFee, totalPaid, effPaidMonths, totalDue, unpaidMonthsCount } = dueSummary;
+      const { cyc, monthlyFee, totalPaid, totalDue, unpaidMonthsCount } = dueSummary;
 
       const stuPayments = state.feePayments.filter(p => p.studentId === stu.id);
       const latestReceipt = stuPayments[0] || null;
-      const curYm = getTodayStr(0).slice(0, 7);
-      const currentMonthPaid = stuPayments
-        .filter(p => (p.date || '').startsWith(curYm))
-        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const lastPayDateStr = latestReceipt && latestReceipt.date ? formatDisplayDate(latestReceipt.date) : 'Nil';
+      const lastPayAmt = latestReceipt ? (Number(latestReceipt.amount) || 0) : 0;
 
-      const currentMonthDue = totalDue > 0
-        ? totalDue
-        : (monthlyFee > 0 ? Math.max(0, monthlyFee - currentMonthPaid) : 0);
-      const displayPaid = latestReceipt ? (Number(latestReceipt.amount) || currentMonthPaid) : currentMonthPaid;
+      // Latest completed month date (jab student ka current month pura hua)
+      const latestCompletedDateIso = cyc.completedMonths > 0
+        ? addExactMonths(stu.startDate, cyc.completedMonths)
+        : cyc.nextDueStr;
+      const latestCompletedDateStr = formatDisplayDate(latestCompletedDateIso);
+
+      // Breakdown of totalDue into Current Month Fee vs Back Due (including partial payments)
+      let currentMonthDueAmt = 0;
+      let backDueAmt = 0;
+      if (totalDue > 0 && monthlyFee > 0) {
+        if (cyc.completedMonths >= 1) {
+          currentMonthDueAmt = Math.min(monthlyFee, totalDue);
+          backDueAmt = Math.max(0, totalDue - currentMonthDueAmt);
+        } else {
+          backDueAmt = totalDue;
+        }
+      } else if (totalDue > 0) {
+        backDueAmt = totalDue;
+      }
 
       let mode = requestedMode;
       if (mode === 'auto') {
         mode = totalDue > 0 ? 'due' : 'receipt';
       }
       const isReceipt = mode === 'receipt';
+      const hasDue = totalDue > 0;
+
+      // Dynamic color theme: Red for Due, Green for Paid / Zero Due
+      const headerGradStart = hasDue ? '#7F1D1D' : '#14532D';
+      const headerGradEnd   = hasDue ? '#B91C1C' : '#15803D';
+      const badgeAccent     = hasDue ? '#FECACA' : '#BBF7D0';
+      const statusTextColor = hasDue ? '#DC2626' : '#15803D';
+      const boxFillColor    = hasDue ? '#FEF2F2' : '#F0FDF4';
+      const boxBorderColor  = hasDue ? '#FCA5A5' : '#86EFAC';
 
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
-      canvas.height = 680;
+      canvas.height = 700;
       const ctx = canvas.getContext('2d');
 
-      const grad = ctx.createLinearGradient(0, 0, 1080, 680);
-      grad.addColorStop(0, isReceipt ? '#2D4239' : '#5C4632');
-      grad.addColorStop(1, isReceipt ? '#4A6B5D' : '#9C6A3E');
+      // Outer Frame Gradient
+      const grad = ctx.createLinearGradient(0, 0, 1080, 700);
+      grad.addColorStop(0, headerGradStart);
+      grad.addColorStop(1, headerGradEnd);
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 680);
+      ctx.fillRect(0, 0, 1080, 700);
 
+      // Inner Card Sheet
       ctx.fillStyle = '#FAF9F6';
       ctx.beginPath();
-      ctx.roundRect(36, 36, 1008, 608, 36);
+      ctx.roundRect(34, 34, 1012, 632, 34);
       ctx.fill();
 
-      ctx.fillStyle = isReceipt ? '#2D4239' : '#7C4D2B';
+      // Header Banner
+      ctx.fillStyle = headerGradStart;
       ctx.beginPath();
-      ctx.roundRect(36, 36, 1008, 128, [36, 36, 0, 0]);
+      ctx.roundRect(34, 34, 1012, 124, [34, 34, 0, 0]);
       ctx.fill();
 
-      ctx.fillStyle = '#FAF9F6';
+      ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(
         isReceipt ? 'MK Sir Tuition — Fee Receipt' : 'MK Sir Tuition — Fee Due Notice',
-        78,
-        98
-      );
-      const storedPhone = localStorage.getItem('mk_sir_tuition_phone'); const tuitionPhone = (storedPhone === null || storedPhone === '7870032649' ? '9162160865' : storedPhone).trim();
-      ctx.fillStyle = '#E1ECE7';
-      ctx.font = '600 21px Inter, sans-serif';
-      const subPrefix = tuitionPhone ? `📞 ${tuitionPhone}   •   ` : '';
-      const cleanCycle = latestReceipt ? formatCleanCycleLabel(latestReceipt.cycleLabel) : curYm;
-      const duePeriodText = unpaidMonthsCount > 0
-        ? `${unpaidMonthsCount} Month${unpaidMonthsCount > 1 ? 's' : ''} Due`
-        : 'Current Fee Status';
-      ctx.fillText(
-        isReceipt
-          ? `${subPrefix}${latestReceipt ? latestReceipt.mode : 'Cash'} (${cleanCycle})`
-          : `${subPrefix}${duePeriodText}`,
-        78,
-        134
+        74,
+        94
       );
 
+      // Crisp Custom Vector Phone Icon (High Contrast White/Gold so it is 100% visible)
+      const storedPhone = localStorage.getItem('mk_sir_tuition_phone');
+      const tuitionPhone = (storedPhone === null || storedPhone === '7870032649' ? '9162160865' : storedPhone).trim();
+      let subX = 74;
+      if (tuitionPhone) {
+        ctx.save();
+        ctx.fillStyle = badgeAccent;
+        ctx.beginPath();
+        ctx.roundRect(subX, 111, 26, 26, 7);
+        ctx.fill();
+        ctx.strokeStyle = headerGradStart;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(subX + 8, 117);
+        ctx.quadraticCurveTo(subX + 7, 128, subX + 18, 130);
+        ctx.stroke();
+        ctx.fillStyle = headerGradStart;
+        ctx.fillRect(subX + 7, 115, 5, 5);
+        ctx.fillRect(subX + 15, 126, 5, 5);
+        ctx.restore();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 21px Inter, sans-serif';
+        ctx.fillText(tuitionPhone, subX + 34, 132);
+        subX += 34 + ctx.measureText(tuitionPhone).width + 16;
+
+        ctx.fillStyle = badgeAccent;
+        ctx.fillText('•', subX, 132);
+        subX += 22;
+      }
+
+      const cleanCycle = latestReceipt ? formatCleanCycleLabel(latestReceipt.cycleLabel) : '';
+      const headerSubLabel = isReceipt
+        ? `${latestReceipt ? latestReceipt.mode : 'Cash'}${cleanCycle ? ' (' + cleanCycle + ')' : ''}`
+        : (unpaidMonthsCount > 0 ? `${unpaidMonthsCount} Month${unpaidMonthsCount > 1 ? 's' : ''} Due` : 'All Clear');
+      ctx.fillStyle = badgeAccent;
+      ctx.font = 'bold 21px Inter, sans-serif';
+      ctx.fillText(headerSubLabel, subX, 132);
+
+      // Top-Right Badge & Date
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#F9ECE2';
+      ctx.fillStyle = badgeAccent;
       ctx.font = 'bold 24px Inter, sans-serif';
-      ctx.fillText(isReceipt && latestReceipt ? latestReceipt.receiptNo : (isReceipt ? 'RECEIPT' : 'DUE'), 1002, 96);
-      ctx.fillStyle = '#E1ECE7';
-      ctx.font = '500 20px Inter, sans-serif';
-      ctx.fillText(formatDisplayDate(isReceipt && latestReceipt ? latestReceipt.date : getTodayStr(0)), 1002, 132);
+      ctx.fillText(isReceipt && latestReceipt ? latestReceipt.receiptNo : (hasDue ? 'DUE NOTICE' : 'PAID'), 1006, 94);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText(formatDisplayDate(isReceipt && latestReceipt ? latestReceipt.date : getTodayStr(0)), 1006, 132);
       ctx.textAlign = 'left';
 
-      const drawPhotoBox = (imgEl) => {
+      const drawPhotoAndBody = (imgEl) => {
+        // Student Photo Box
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(78, 204, 196, 224, 28);
+        ctx.roundRect(74, 186, 184, 210, 26);
         ctx.clip();
         if (imgEl) {
-          ctx.drawImage(imgEl, 78, 204, 196, 224);
+          ctx.drawImage(imgEl, 74, 186, 184, 210);
         } else {
           ctx.fillStyle = '#E1ECE7';
-          ctx.fillRect(78, 204, 196, 224);
-          ctx.fillStyle = '#2D4239';
-          ctx.font = 'bold 64px "Plus Jakarta Sans", sans-serif';
+          ctx.fillRect(74, 186, 184, 210);
+          ctx.fillStyle = '#1F2E28';
+          ctx.font = 'bold 60px "Plus Jakarta Sans", sans-serif';
           ctx.textAlign = 'center';
           const initials = (stu.name || 'S').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-          ctx.fillText(initials, 176, 338);
+          ctx.fillText(initials, 166, 312);
           ctx.textAlign = 'left';
         }
         ctx.restore();
 
-        ctx.fillStyle = '#1F2E28';
-        ctx.font = 'bold 42px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(formatStudentTitleCase(stu.name || 'Student'), 312, 256);
+        // Student Details Right of Photo
+        ctx.fillStyle = '#1E293B';
+        ctx.font = 'bold 40px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(formatStudentTitleCase(stu.name || 'Student'), 292, 232);
 
-        ctx.fillStyle = '#4A6B5D';
-        ctx.font = 'bold 24px Inter, sans-serif';
-        ctx.fillText(`Roll No: ${stu.rollNo || '-'}   •   Class: ${stu.cls || '-'}`, 312, 302);
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 23px Inter, sans-serif';
+        ctx.fillText(`Roll No: ${stu.rollNo || '-'}   •   Class: ${stu.cls || '-'}`, 292, 274);
 
         ctx.fillStyle = '#475569';
-        ctx.font = '500 23px Inter, sans-serif';
-        ctx.fillText(`Father: ${stu.fatherName || '-'}`, 312, 348);
-        const paidMonthsClean = Number(effPaidMonths.toFixed(1));
-        ctx.fillText(
-          isReceipt
-            ? `Join: ${formatDisplayDate(stu.startDate)}   •   Next: ${formatDisplayDate(cyc.nextDueStr)}`
-            : `Join: ${formatDisplayDate(stu.startDate)}   •   Paid Till Date: ₹${totalPaid.toLocaleString('en-IN')} (${paidMonthsClean} mo)`,
-          312,
-          390
-        );
+        ctx.font = '500 22px Inter, sans-serif';
+        ctx.fillText(`Father: ${stu.fatherName || '-'}`, 292, 314);
 
-        const boxes = isReceipt
-          ? [
-              { label: 'PAID (RECEIPT)', val: `₹${displayPaid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
-              { label: 'BAKI / DUE', val: `₹${totalDue.toLocaleString('en-IN')}`, bg: totalDue > 0 ? '#F9ECE2' : '#E1ECE7', fg: totalDue > 0 ? '#B07544' : '#2D4239' },
-              { label: 'MONTHLY FEE', val: `₹${monthlyFee.toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
-            ]
-          : [
-              { label: 'TOTAL DUE', val: `₹${currentMonthDue.toLocaleString('en-IN')}`, bg: '#F9ECE2', fg: '#B07544' },
-              { label: 'THIS MONTH PAID', val: `₹${currentMonthPaid.toLocaleString('en-IN')}`, bg: '#E1ECE7', fg: '#1F2E28' },
-              { label: 'MONTHLY FEE', val: `₹${monthlyFee.toLocaleString('en-IN')}`, bg: '#EFECE4', fg: '#2D4239' }
-            ];
-
-        boxes.forEach((b, i) => {
-          const x = 78 + i * 316;
-          ctx.fillStyle = b.bg;
-          ctx.beginPath();
-          ctx.roundRect(x, 466, 292, 122, 22);
-          ctx.fill();
-          ctx.fillStyle = '#55655E';
-          ctx.font = 'bold 18px Inter, sans-serif';
-          ctx.fillText(b.label, x + 24, 508);
-          ctx.fillStyle = b.fg;
-          ctx.font = 'bold 40px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(b.val, x + 24, 562);
-        });
+        // Join Date + Last Pay Date & Due (0 on full payment)
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 21px Inter, sans-serif';
+        const joinPart = `Join: ${formatDisplayDate(stu.startDate)}`;
+        ctx.fillText(joinPart, 292, 354);
+        const joinW = ctx.measureText(joinPart).width;
 
         ctx.fillStyle = '#64748B';
-        ctx.font = '500 20px Inter, sans-serif';
+        ctx.fillText('  •  ', 292 + joinW, 354);
+        const dotW = ctx.measureText('  •  ').width;
+
+        ctx.fillStyle = hasDue ? '#B91C1C' : '#15803D';
+        ctx.font = 'bold 21px Inter, sans-serif';
+        ctx.fillText(`Last Pay: ${lastPayDateStr}  |  Due: ₹${totalDue.toLocaleString('en-IN')}`, 292 + joinW + dotW, 354);
+
+        // Last Payment Amount & Monthly Rate Pill Line
+        ctx.fillStyle = '#15803D';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        const lastAmtText = lastPayAmt > 0
+          ? `Last Paid: ₹${lastPayAmt.toLocaleString('en-IN')} (${lastPayDateStr})   •   Monthly Fee: ₹${monthlyFee.toLocaleString('en-IN')}`
+          : `Last Paid: ₹0   •   Monthly Fee: ₹${monthlyFee.toLocaleString('en-IN')}`;
+        ctx.fillText(lastAmtText, 292, 390);
+
+        // SINGLE UNIFIED CALCULATION BOX (Replacing 3 separate boxes)
+        const boxX = 74;
+        const boxY = 418;
+        const boxW = 932;
+        const boxH = 192;
+
+        ctx.fillStyle = boxFillColor;
+        ctx.strokeStyle = boxBorderColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        // Row 1: Current Month Fee (month completion date)
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 22px Inter, sans-serif';
+        const row1Label = cyc.completedMonths > 0
+          ? `Current Month Fee (${latestCompletedDateStr})`
+          : `Current Month Fee (Next: ${latestCompletedDateStr})`;
+        ctx.fillText(row1Label, boxX + 28, boxY + 46);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = currentMonthDueAmt > 0 ? '#DC2626' : '#15803D';
+        ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`₹${currentMonthDueAmt.toLocaleString('en-IN')}`, boxX + boxW - 28, boxY + 46);
+        ctx.textAlign = 'left';
+
+        // Row 2: Back Due (previous unpaid / partial due, or 0)
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 22px Inter, sans-serif';
+        ctx.fillText('Back Due (Pichhla Baki)', boxX + 28, boxY + 94);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = backDueAmt > 0 ? '#DC2626' : '#15803D';
+        ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`₹${backDueAmt.toLocaleString('en-IN')}`, boxX + boxW - 28, boxY + 94);
+        ctx.textAlign = 'left';
+
+        // Divider Line before Total
+        ctx.strokeStyle = boxBorderColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(boxX + 24, boxY + 118);
+        ctx.lineTo(boxX + boxW - 24, boxY + 118);
+        ctx.stroke();
+
+        // Row 3: Total Due (Red) / Total Paid Receipt (Green)
+        ctx.fillStyle = statusTextColor;
+        ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(hasDue ? 'Total Due' : 'Total Due (All Paid)', boxX + 28, boxY + 166);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`₹${totalDue.toLocaleString('en-IN')}`, boxX + boxW - 28, boxY + 168);
+        ctx.textAlign = 'left';
+
+        // Footer Note
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 19px Inter, sans-serif';
         ctx.fillText(
-          isReceipt ? 'Dhanyawad • MK Sir Tuition, Salmari' : 'Namaste • Kripya baki fee jama karein • MK Sir Tuition, Salmari',
-          78,
-          622
+          hasDue
+            ? 'Namaste • Kripya baki fee jama karein • MK Sir Tuition, Salmari'
+            : 'Dhanyawad • Poora fee jama ho gaya • MK Sir Tuition, Salmari',
+          74,
+          644
         );
       };
 
       return new Promise((resolve) => {
         if (stu.dp) {
           const img = new Image();
-          img.onload = () => { drawPhotoBox(img); resolve(canvas); };
-          img.onerror = () => { drawPhotoBox(null); resolve(canvas); };
+          img.onload = () => { drawPhotoAndBody(img); resolve(canvas); };
+          img.onerror = () => { drawPhotoAndBody(null); resolve(canvas); };
           img.src = stu.dp;
         } else {
-          drawPhotoBox(null);
+          drawPhotoAndBody(null);
           resolve(canvas);
         }
       });
@@ -5126,7 +5228,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.3'
+          appVersion: 'v24.4'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5740,7 +5842,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.3',
+            appVersion: 'v24.4',
             payload: state
           })
         });
