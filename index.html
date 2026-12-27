@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.4</title>
+  <title>MK Sir — Personal Life OS v24.5</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -123,6 +123,10 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="openSyncModal()" id="header-auth-pill" title="Firebase Account & Sync" class="touch-target inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-500/30 hover:opacity-90 transition shrink-0">
           <span>☁️ Live</span>
+        </button>
+        <button onclick="printActiveTabReport()" title="Save / Print Current Tab as Multi-Page A4 PDF" class="touch-target inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs shadow-sanctuary transition shrink-0">
+          <span>🖨</span>
+          <span>PDF</span>
         </button>
         <button onclick="openQuickDumpModal()" title="Quick Capture (N)" class="touch-target inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-sanctuary transition shrink-0">
           <span>+</span>
@@ -566,7 +570,12 @@
           <!-- Summary & Budget Meter -->
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary flex flex-col justify-between">
             <div>
-              <h3 class="font-display font-bold text-base sm:text-lg">Is Mahine Ka Hisab (INR)</h3>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-base sm:text-lg">Is Mahine Ka Hisab (INR)</h3>
+                <button type="button" onclick="printTabPdfReport('finance')" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 shrink-0">
+                  <span>🖨</span><span>Hisab PDF</span>
+                </button>
+              </div>
               <div class="grid grid-cols-2 gap-3 mt-3.5">
                 <div class="p-3.5 rounded-2xl bg-sage-50 dark:bg-forest-950 border border-sage-200 dark:border-sage-800">
                   <span class="text-[11px] font-semibold text-sage-700 dark:text-sage-300">Total Income</span>
@@ -5228,7 +5237,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.4'
+          appVersion: 'v24.5'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5842,7 +5851,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.4',
+            appVersion: 'v24.5',
             payload: state
           })
         });
@@ -5901,6 +5910,589 @@
       renderAll();
       renderSoftTrashList();
       showToast(`"${entry.label}" wapas restore ho gaya!`);
+    }
+
+
+    // =========================================================
+    // UNIVERSAL MULTI-PAGE A4 PREMIUM PDF & PRINT ENGINE (v24.5)
+    // =========================================================
+    function printActiveTabReport() {
+      printTabPdfReport(state.activeTab || 'finance');
+    }
+
+    function printTabPdfReport(tabName) {
+      const todayFormatted = formatDisplayDate(getTodayStr(0));
+      const timeFormatted = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      let reportTitle = 'MK Sir — Personal Life OS Report';
+      let subtitle = 'Complete Structured A4 Document';
+      let kpiHtml = '';
+      let bodySectionsHtml = '';
+
+      if (tabName === 'finance') {
+        reportTitle = 'MK Sir — Zero-Effort Hisab & Financial Ledger (₹)';
+        subtitle = 'Income, Expenses, Category Breakdown, Monthly Bills & Personal Udhar Statement';
+
+        const txns = Array.isArray(state.transactions) ? state.transactions : [];
+        const income = txns.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const expense = txns.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const net = income - expense;
+
+        const udharArr = Array.isArray(state.personalUdhar) ? state.personalUdhar : [];
+        const lenaHai = udharArr.filter(u => !u.settled && u.type === 'given').reduce((s, u) => s + (Number(u.amount) || 0), 0);
+        const denaHai = udharArr.filter(u => !u.settled && u.type === 'taken').reduce((s, u) => s + (Number(u.amount) || 0), 0);
+
+        kpiHtml = `
+          <div class="kpi-grid">
+            <div class="kpi-card green"><span>Total Income</span><strong>₹${income.toLocaleString('en-IN')}</strong></div>
+            <div class="kpi-card red"><span>Total Expense</span><strong>₹${expense.toLocaleString('en-IN')}</strong></div>
+            <div class="kpi-card sage"><span>Net Balance</span><strong>₹${net.toLocaleString('en-IN')}</strong></div>
+            <div class="kpi-card amber"><span>Udhar (Lena / Dena)</span><strong>₹${lenaHai.toLocaleString('en-IN')} / ₹${denaHai.toLocaleString('en-IN')}</strong></div>
+          </div>
+        `;
+
+        // Category breakdown table
+        const catTotals = {};
+        txns.filter(t => t.type === 'expense').forEach(t => {
+          catTotals[t.category] = (catTotals[t.category] || 0) + (Number(t.amount) || 0);
+        });
+        const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        const catRows = sortedCats.length
+          ? sortedCats.map(([cat, amt]) => {
+              const share = expense ? Math.round((amt / expense) * 100) : 0;
+              return `<tr><td><strong>${escapeHtml(cat)}</strong></td><td>${share}%</td><td class="num red-txt">₹${amt.toLocaleString('en-IN')}</td></tr>`;
+            }).join('')
+          : `<tr><td colspan="3" class="empty">Koi kharcha record nahi hai.</td></tr>`;
+
+        // Bills table
+        const billsArr = Array.isArray(state.bills) ? state.bills : [];
+        const billRows = billsArr.length
+          ? billsArr.map(b => `<tr><td>${escapeHtml(b.name)}</td><td><span class="pill ${b.paid ? 'pill-green' : 'pill-red'}">${b.paid ? 'Paid ✓' : 'Pending'}</span></td><td class="num">₹${Number(b.amount || 0).toLocaleString('en-IN')}</td></tr>`).join('')
+          : `<tr><td colspan="3" class="empty">Koi monthly bill set nahi hai.</td></tr>`;
+
+        // All Transactions table (flows cleanly across 2, 3+ A4 pages)
+        const txnRows = txns.length
+          ? txns.map((t, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(formatDisplayDate(t.date))}</td>
+                <td><strong>${escapeHtml(t.desc)}</strong></td>
+                <td>${escapeHtml(t.category)}</td>
+                <td><span class="pill ${t.type === 'income' ? 'pill-green' : 'pill-red'}">${t.type === 'income' ? 'Income' : 'Expense'}</span></td>
+                <td class="num ${t.type === 'income' ? 'green-txt' : 'red-txt'}">${t.type === 'income' ? '+' : '-'}₹${Number(t.amount || 0).toLocaleString('en-IN')}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="6" class="empty">Abhi tak koi transaction darj nahi hai.</td></tr>`;
+
+        // Personal Udhar table
+        const udharRows = udharArr.length
+          ? udharArr.map((u, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(formatDisplayDate(u.date))}</td>
+                <td><strong>${escapeHtml(u.person)}</strong></td>
+                <td>${u.type === 'given' ? 'Udhar Diya (Lena Hai)' : 'Udhar Liya (Dena Hai)'}</td>
+                <td>${escapeHtml(u.note || '-')}</td>
+                <td><span class="pill ${u.settled ? 'pill-green' : 'pill-amber'}">${u.settled ? 'Settled (' + escapeHtml(formatDisplayDate(u.settledDate)) + ')' : 'Pending'}</span></td>
+                <td class="num">₹${Number(u.amount || 0).toLocaleString('en-IN')}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="7" class="empty">Koi personal udhar record nahi hai.</td></tr>`;
+
+        bodySectionsHtml = `
+          <div class="two-col">
+            <div class="section">
+              <h3>1. Category-Wise Expense Summary</h3>
+              <table>
+                <thead><tr><th>Category</th><th>Share</th><th class="num">Amount</th></tr></thead>
+                <tbody>${catRows}</tbody>
+              </table>
+            </div>
+            <div class="section">
+              <h3>2. Zaroori Monthly Bills Checklist</h3>
+              <table>
+                <thead><tr><th>Bill / Item</th><th>Status</th><th class="num">Amount</th></tr></thead>
+                <tbody>${billRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>3. Complete Transactions Ledger (${txns.length} Entries)</h3>
+            <table>
+              <thead><tr><th style="width:36px;">#</th><th style="width:92px;">Date</th><th>Description</th><th>Category</th><th style="width:82px;">Type</th><th class="num" style="width:105px;">Amount</th></tr></thead>
+              <tbody>${txnRows}</tbody>
+            </table>
+          </div>
+
+          <div class="section">
+            <h3>4. Personal Udhar / Lenden Ledger (${udharArr.length} Records)</h3>
+            <table>
+              <thead><tr><th style="width:36px;">#</th><th style="width:92px;">Date</th><th>Person</th><th>Type</th><th>Note</th><th>Status</th><th class="num" style="width:100px;">Amount</th></tr></thead>
+              <tbody>${udharRows}</tbody>
+            </table>
+          </div>
+        `;
+      } else if (tabName === 'work') {
+        reportTitle = 'MK Sir Tuition & Work Hub — Complete Register';
+        subtitle = 'Active Students, Fee Summary, Receipts, Stationery Ledger & School Records';
+        const activeStu = (state.tuitionStudents || []).filter(s => s.active !== false);
+        const leftStu = (state.tuitionStudents || []).filter(s => s.active === false);
+        const totalPaidAll = activeStu.reduce((s, stu) => s + getStudentTotalPaid(stu), 0);
+        const totalDueAll = activeStu.reduce((s, stu) => s + getStudentDueSummary(stu).totalDue, 0);
+        const stArr = Array.isArray(state.stationeryUdhar) ? state.stationeryUdhar : [];
+        const stDue = stArr.filter(r => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+        kpiHtml = `
+          <div class="kpi-grid">
+            <div class="kpi-card sage"><span>Active / Left Students</span><strong>${activeStu.length} / ${leftStu.length}</strong></div>
+            <div class="kpi-card green"><span>Fees Collected (Active)</span><strong>₹${totalPaidAll.toLocaleString('en-IN')}</strong></div>
+            <div class="kpi-card red"><span>Pending Tuition Due</span><strong>₹${totalDueAll.toLocaleString('en-IN')}</strong></div>
+            <div class="kpi-card amber"><span>Stationery Pending Due</span><strong>₹${stDue.toLocaleString('en-IN')}</strong></div>
+          </div>
+        `;
+
+        const stuRows = activeStu.length
+          ? activeStu.map(stu => {
+              const ds = getStudentDueSummary(stu);
+              const attVals = Object.values(stu.attendance || {});
+              const pCnt = attVals.filter(v => v === 'P').length;
+              const totM = attVals.filter(v => v === 'P' || v === 'A').length;
+              return `
+                <tr>
+                  <td><strong>${stu.rollNo}</strong></td>
+                  <td><strong>${escapeHtml(formatStudentTitleCase(stu.name))}</strong></td>
+                  <td>${escapeHtml(stu.cls || '-')}</td>
+                  <td>${escapeHtml(stu.fatherName || '-')}</td>
+                  <td>${escapeHtml(stu.phone || '-')}</td>
+                  <td>${escapeHtml(formatDisplayDate(stu.startDate))}</td>
+                  <td>${pCnt}/${totM} P</td>
+                  <td class="num">₹${ds.monthlyFee.toLocaleString('en-IN')}</td>
+                  <td class="num green-txt">₹${ds.totalPaid.toLocaleString('en-IN')}</td>
+                  <td class="num ${ds.totalDue > 0 ? 'red-txt' : 'green-txt'}">₹${ds.totalDue.toLocaleString('en-IN')}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="10" class="empty">Koi active student nahi hai.</td></tr>`;
+
+        const stRows = stArr.length
+          ? stArr.map((r, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${escapeHtml(formatDisplayDate(r.date))}</td>
+                <td><strong>${escapeHtml(r.studentName)}</strong> (${escapeHtml(r.cls || '-')})</td>
+                <td>${escapeHtml(r.items)}</td>
+                <td><span class="pill ${r.paid ? 'pill-green' : 'pill-red'}">${r.paid ? 'Paid' : 'Pending'}</span></td>
+                <td class="num">₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="6" class="empty">Stationery ledger khali hai.</td></tr>`;
+
+        bodySectionsHtml = `
+          <div class="section">
+            <h3>1. Active Students Fee & Attendance Register (${activeStu.length} Students)</h3>
+            <table>
+              <thead><tr><th>Roll</th><th>Student Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Join Date</th><th>Att</th><th class="num">Fee/Mo</th><th class="num">Paid</th><th class="num">Due</th></tr></thead>
+              <tbody>${stuRows}</tbody>
+            </table>
+          </div>
+          <div class="section">
+            <h3>2. Stationery Ledger (${stArr.length} Records)</h3>
+            <table>
+              <thead><tr><th>#</th><th>Date</th><th>Student</th><th>Items</th><th>Status</th><th class="num">Amount</th></tr></thead>
+              <tbody>${stRows}</tbody>
+            </table>
+          </div>
+        `;
+      } else if (tabName === 'routine') {
+        reportTitle = 'MK Sir — Daily Energy Routine & Habit Report';
+        subtitle = 'Energy Blocks Schedule, Daily Habits Check-in & Reflection';
+        const today = getTodayStr(0);
+        const tasks = (state.routineTasks || []).filter(t => t.date === today);
+        const doneCnt = tasks.filter(t => t.done).length;
+        const habits = state.dailyCheckin?.habits || {};
+        const habitsDone = Object.values(habits).filter(Boolean).length;
+
+        kpiHtml = `
+          <div class="kpi-grid">
+            <div class="kpi-card sage"><span>Today's Tasks</span><strong>${doneCnt} / ${tasks.length} Done</strong></div>
+            <div class="kpi-card green"><span>Deep Focus Today</span><strong>${state.focusMinutesToday || 0} mins</strong></div>
+            <div class="kpi-card amber"><span>Habits Checked</span><strong>${habitsDone} / ${Object.keys(habits).length}</strong></div>
+            <div class="kpi-card sage"><span>Energy Mood</span><strong>${escapeHtml(state.dailyCheckin?.mood || 'Steady')}</strong></div>
+          </div>
+        `;
+
+        const zoneMap = { peak: 'Peak Focus (5–9:30 AM)', active: 'Active Work (9:30–3 PM)', medium: 'Medium (3:30–7:30 PM)', low: 'Calm Wind-Down (7:30–10:30 PM)' };
+        const taskRows = tasks.length
+          ? tasks.map((t, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(zoneMap[t.zone] || t.zone)}</td><td><strong>${escapeHtml(t.title)}</strong></td><td><span class="pill ${t.done ? 'pill-green' : 'pill-amber'}">${t.done ? 'Done ✓' : 'Pending'}</span></td></tr>`).join('')
+          : `<tr><td colspan="4" class="empty">Aaj koi routine task nahi hai.</td></tr>`;
+
+        const habitRows = Object.entries(habits).map(([h, d]) => `<tr><td><strong>${escapeHtml(h)}</strong></td><td><span class="pill ${d ? 'pill-green' : 'pill-red'}">${d ? 'Completed ✓' : 'Missed'}</span></td></tr>`).join('');
+
+        bodySectionsHtml = `
+          <div class="section">
+            <h3>1. Today's Energy Zone Schedule (${todayFormatted})</h3>
+            <table>
+              <thead><tr><th>#</th><th>Energy Zone</th><th>Task</th><th>Status</th></tr></thead>
+              <tbody>${taskRows}</tbody>
+            </table>
+          </div>
+          <div class="two-col">
+            <div class="section">
+              <h3>2. Daily Habits Check-in</h3>
+              <table><thead><tr><th>Habit</th><th>Status</th></tr></thead><tbody>${habitRows}</tbody></table>
+            </div>
+            <div class="section">
+              <h3>3. Top Priority & Daily Reflection</h3>
+              <div class="note-box">
+                <p><strong>Top 1 Focus:</strong> ${escapeHtml(state.morningRitual?.topPriority || '-')}</p>
+                <p style="margin-top:8px;"><strong>Reflection:</strong> ${escapeHtml(state.dailyCheckin?.reflection || 'No reflection logged.')}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (tabName === 'study') {
+        reportTitle = 'MK Sir — Study & Spaced Repetition Vault (R1–R3)';
+        subtitle = 'Syllabus Revision Cycles, Mastery Status & Self-Test Scores';
+        const topics = state.studyTopics || [];
+        const tests = state.weeklyTests || [];
+        const mastered = topics.filter(t => t.stage >= 3).length;
+
+        kpiHtml = `
+          <div class="kpi-grid">
+            <div class="kpi-card sage"><span>Total Topics</span><strong>${topics.length}</strong></div>
+            <div class="kpi-card green"><span>Mastered (R3 Done)</span><strong>${mastered}</strong></div>
+            <div class="kpi-card amber"><span>In Revision Cycle</span><strong>${topics.length - mastered}</strong></div>
+            <div class="kpi-card sage"><span>Logged Self-Tests</span><strong>${tests.length}</strong></div>
+          </div>
+        `;
+
+        const topicRows = topics.length
+          ? topics.map((t, i) => `<tr><td>${i + 1}</td><td><strong>${escapeHtml(t.subject)}</strong></td><td>${escapeHtml(t.topic)}</td><td>${escapeHtml(t.notesLink || '-')}</td><td>R${t.stage}/3</td><td>${escapeHtml(t.nextDueDate)}</td></tr>`).join('')
+          : `<tr><td colspan="6" class="empty">Koi study topic add nahi hai.</td></tr>`;
+
+        const testRows = tests.length
+          ? tests.map((t, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(formatDisplayDate(t.date))}</td><td><strong>${escapeHtml(t.topic)}</strong></td><td class="num">${t.score} / ${t.max} (${Math.round((t.score / Math.max(1, t.max)) * 100)}%)</td></tr>`).join('')
+          : `<tr><td colspan="4" class="empty">Koi test score log nahi hai.</td></tr>`;
+
+        bodySectionsHtml = `
+          <div class="section">
+            <h3>1. Study Topics & Spaced Repetition Schedule</h3>
+            <table>
+              <thead><tr><th>#</th><th>Subject</th><th>Topic</th><th>Notes / Ref</th><th>Stage</th><th>Next Due</th></tr></thead>
+              <tbody>${topicRows}</tbody>
+            </table>
+          </div>
+          <div class="section">
+            <h3>2. Self-Test & Answer Writing Scores</h3>
+            <table>
+              <thead><tr><th>#</th><th>Date</th><th>Test / Subject</th><th class="num">Score</th></tr></thead>
+              <tbody>${testRows}</tbody>
+            </table>
+          </div>
+        `;
+      } else if (tabName === 'brain') {
+        reportTitle = 'MK Sir — Second Brain Inbox & Action Vault';
+        subtitle = 'Categorized Notes, Actionable To-Dos, Ideas & Shopping List';
+        const items = state.brainItems || [];
+        const rows = items.length
+          ? items.map((b, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(formatDisplayDate(b.date))}</td><td><span class="pill pill-sage">${escapeHtml(b.bucket.toUpperCase())}</span></td><td>${escapeHtml(b.text)}</td></tr>`).join('')
+          : `<tr><td colspan="4" class="empty">Second Brain khali hai.</td></tr>`;
+
+        kpiHtml = `
+          <div class="kpi-grid">
+            <div class="kpi-card sage"><span>Total Notes</span><strong>${items.length}</strong></div>
+            <div class="kpi-card amber"><span>Raw Inbox</span><strong>${items.filter(i => i.bucket === 'inbox').length}</strong></div>
+            <div class="kpi-card green"><span>Action To-Dos</span><strong>${items.filter(i => i.bucket === 'todo').length}</strong></div>
+            <div class="kpi-card sage"><span>Ideas & Shopping</span><strong>${items.filter(i => i.bucket === 'idea' || i.bucket === 'shopping').length}</strong></div>
+          </div>
+        `;
+
+        bodySectionsHtml = `
+          <div class="section">
+            <h3>All Captured Notes & Buckets</h3>
+            <table>
+              <thead><tr><th>#</th><th>Date</th><th>Bucket</th><th>Note Content</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        // Sunday Review Mirror
+        reportTitle = 'MK Sir — Sunday Weekly Review Mirror';
+        subtitle = 'Weekly Wins, Course-Corrections, Pending Carry-Forward & Next Week North Star';
+        const wins = document.getElementById('mirror-wins')?.innerHTML || '';
+        const leaks = document.getElementById('mirror-leaks')?.innerHTML || '';
+        const pending = document.getElementById('mirror-pending')?.innerHTML || '';
+        const focus = state.nextWeekFocus || '-';
+
+        bodySectionsHtml = `
+          <div class="two-col">
+            <div class="section"><h3>1. Wins & Momentum</h3><div class="note-box"><ul>${wins}</ul></div></div>
+            <div class="section"><h3>2. Gentle Course-Correction</h3><div class="note-box"><ul>${leaks}</ul></div></div>
+          </div>
+          <div class="two-col">
+            <div class="section"><h3>3. Carry-Forward Backlog</h3><div class="note-box"><ul>${pending}</ul></div></div>
+            <div class="section"><h3>4. Agle Hafte Ka Top 1 Focus</h3><div class="note-box"><strong>🎯 ${escapeHtml(focus)}</strong></div></div>
+          </div>
+        `;
+      }
+
+      const w = window.open('', '_blank');
+      if (!w) {
+        showToast('Popup allow karein PDF generate karne ke liye.', 'error');
+        return;
+      }
+
+      w.document.write(`<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(reportTitle)}</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 11mm 14mm 11mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #1E293B;
+      background: #E5E7EB;
+      font-size: 11.5px;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #1F2E28;
+      color: #FAF9F6;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .toolbar-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toolbar-tabs button {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toolbar-tabs button.active {
+      background: #4A6B5D;
+      border-color: #89A397;
+    }
+    .print-btn {
+      background: #C68B59;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto;
+      background: #FFFFFF;
+      padding: 12mm;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      border-radius: 6px;
+    }
+    .doc-header {
+      background: linear-gradient(135deg, #2D4239 0%, #4A6B5D 100%);
+      color: #FAF9F6;
+      padding: 18px 22px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .doc-header h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .doc-header p {
+      font-size: 11px;
+      color: #E1ECE7;
+      margin-top: 3px;
+    }
+    .doc-meta {
+      text-align: right;
+      font-size: 11px;
+      color: #F9ECE2;
+      line-height: 1.5;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      background: #FAF9F6;
+    }
+    .kpi-card span {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748B;
+    }
+    .kpi-card strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .kpi-card.green { background: #F0FDF4; border-color: #BBF7D0; }
+    .kpi-card.green strong { color: #15803D; }
+    .kpi-card.red { background: #FEF2F2; border-color: #FECACA; }
+    .kpi-card.red strong { color: #B91C1C; }
+    .kpi-card.sage { background: #F2F6F4; border-color: #C3D9CE; }
+    .kpi-card.sage strong { color: #2D4239; }
+    .kpi-card.amber { background: #FDF8F4; border-color: #F9ECE2; }
+    .kpi-card.amber strong { color: #B07544; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .section {
+      margin-bottom: 16px;
+    }
+    .section h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #2D4239;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #4A6B5D;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th {
+      background: #2D4239;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 8px;
+      font-size: 10.5px;
+    }
+    td {
+      padding: 6.5px 8px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: #FAF9F6; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .green-txt { color: #15803D; }
+    .red-txt { color: #B91C1C; }
+    .empty { text-align: center; color: #94A3B8; padding: 12px; font-style: italic; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+    .pill-green { background: #DCFCE7; color: #166534; }
+    .pill-red { background: #FEE2E2; color: #991B1B; }
+    .pill-amber { background: #FEF3C7; color: #92400E; }
+    .pill-sage { background: #E1ECE7; color: #2D4239; }
+    .note-box {
+      background: #FAF9F6;
+      border: 1px solid #E2DDD1;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .note-box ul { padding-left: 16px; }
+    .note-box li { margin-bottom: 6px; }
+    .doc-footer {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px dashed #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #64748B;
+    }
+    @media print {
+      body { background: #FFFFFF; }
+      .toolbar { display: none !important; }
+      .sheet {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-tabs">
+      <button class="${tabName === 'finance' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('finance'); window.close();">Hisab ₹ PDF</button>
+      <button class="${tabName === 'work' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('work'); window.close();">Work & Tuition PDF</button>
+      <button class="${tabName === 'routine' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('routine'); window.close();">Routine PDF</button>
+      <button class="${tabName === 'study' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('study'); window.close();">Study PDF</button>
+      <button class="${tabName === 'brain' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('brain'); window.close();">Brain PDF</button>
+      <button class="${tabName === 'review' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('review'); window.close();">Mirror PDF</button>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨 Save as PDF / Print</button>
+  </div>
+
+  <div class="sheet">
+    <div class="doc-header">
+      <div>
+        <h1>${escapeHtml(reportTitle)}</h1>
+        <p>${escapeHtml(subtitle)}</p>
+      </div>
+      <div class="doc-meta">
+        <strong>MK Sir • Life OS</strong><br>
+        Date: ${todayFormatted} • ${timeFormatted}<br>
+        Salmari, Katihar (Bihar)
+      </div>
+    </div>
+
+    ${kpiHtml}
+    ${bodySectionsHtml}
+
+    <div class="doc-footer">
+      <span>Generated by MK Sir Personal Life OS v24.5</span>
+      <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
+    </div>
+  </div>
+  <script>setTimeout(() => window.print(), 450);<\/script>
+</body>
+</html>`);
+      w.document.close();
     }
 
     function renderAll() {
