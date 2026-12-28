@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.9</title>
+  <title>MK Sir — Personal Life OS v24.10</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -2846,10 +2846,20 @@
       }
     }
 
+    function togglePastAttUnlock() {
+      window.__unlockPastAtt = !window.__unlockPastAtt;
+      showToast(window.__unlockPastAtt ? 'Purani attendance edit unlock ho gayi (sirf is session ke liye).' : 'Purani attendance phir se lock ho gayi.', 'info');
+      if (activeDetailStuId) openStudentDetailModal(activeDetailStuId, detailModalMonth);
+    }
+
     function cycleStudentDayAttendance(stuId, dKey, monthKey = '') {
       const todayStr = getTodayStr(0);
-      if (dKey !== todayStr) {
-        showToast(dKey < todayStr ? 'Purani date lock ho chuki hai — sirf aaj ki attendance edit ho sakti hai.' : 'Aane wali date par attendance mark nahi ho sakti.', 'info');
+      if (dKey > todayStr) {
+        showToast('Aane wali date par attendance mark nahi ho sakti.', 'info');
+        return;
+      }
+      if (dKey < todayStr && !window.__unlockPastAtt) {
+        showToast('Purani date lock hai — edit karne ke liye "Unlock Past" dabayein.', 'info');
         return;
       }
       const stu = state.tuitionStudents.find(s => s.id === stuId);
@@ -3779,7 +3789,8 @@
           : isMondayHoliday
           ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/70'
           : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-500';
-        const ringCls = isTodayCell ? 'ring-2 ring-terracotta-500 scale-[1.03]' : 'opacity-90 cursor-not-allowed';
+        const canEditCell = isTodayCell || (window.__unlockPastAtt && dKey <= todayIso);
+        const ringCls = isTodayCell ? 'ring-2 ring-terracotta-500 scale-[1.03]' : (canEditCell ? 'ring-1 ring-amber-400 cursor-pointer' : 'opacity-90 cursor-not-allowed');
         const titleTxt = isTodayCell ? 'Aaj ki date — Tap karke P / A / - badlein' : 'Locked (Purani/Aane wali date lock hai)';
         calCells += `<button type="button" onclick="cycleStudentDayAttendance('${stu.id}','${dKey}','${ym}')" title="${titleTxt}" class="p-1.5 rounded-xl text-center text-[10px] font-bold transition ${cls} ${ringCls}">${d}${isTodayCell ? '•' : ''}<br>${st}</button>`;
       }
@@ -3836,7 +3847,10 @@
             <!-- Month Switcher & Compact Calendar -->
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <p class="text-xs font-bold">${ym} • <span class="text-sage-700 dark:text-sage-300">${monthP} P / ${monthA} A</span></p>
+                <div class="flex items-center gap-2">
+                  <p class="text-xs font-bold">${ym} • <span class="text-sage-700 dark:text-sage-300">${monthP} P / ${monthA} A</span></p>
+                  <button type="button" onclick="togglePastAttUnlock()" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${window.__unlockPastAtt ? 'bg-amber-500 text-white' : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-600 dark:text-sage-200'}">${window.__unlockPastAtt ? '🔓 Past Unlocked' : '🔒 Unlock Past'}</button>
+                </div>
                 <div class="flex items-center gap-1">
                   <select onchange="openStudentDetailModal('${stu.id}', this.value)" class="px-2 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-[11px] font-bold">${monthOptions}</select>
                   <input type="month" value="${ym}" onchange="openStudentDetailModal('${stu.id}', this.value)" class="px-1.5 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-[11px] font-bold" />
@@ -4101,7 +4115,7 @@
       const dueRows = state.tuitionStudents.filter(s => s.active !== false).map(s => {
         const cyc = computeStudentCycle(s.startDate);
         const paid = getStudentTotalPaid(s);
-        const due = Math.max(0, s.monthlyFee * cyc.completedMonths - paid);
+        const due = getStudentDueSummary(s).totalDue;
         return { ...s, cyc, paid, due };
       }).filter(r => r.due > 0);
 
@@ -4202,11 +4216,12 @@
           const statusToday = attMap[attDate] || '';
           const paidSum = getStudentTotalPaid(stu);
           const effPaidMonths = getStudentEffectivePaidMonths(stu);
-          const totalEarnedFee = stu.monthlyFee * cyc.completedMonths;
-          const dueAmt = Math.max(0, totalEarnedFee - paidSum);
-          const isPaidUp = cyc.completedMonths > 0 && dueAmt === 0;
-          const hasUnpaidCompletedMonth = cyc.completedMonths > 0 && dueAmt > 0;
-          const unpaidMonthsCount = Math.max(0, Math.ceil(cyc.completedMonths - effPaidMonths));
+          const dueSummary = getStudentDueSummary(stu);
+          const dueAmt = dueSummary.totalDue;
+          const billableMo = dueSummary.billableMonths;
+          const isPaidUp = billableMo > 0 && dueAmt === 0;
+          const hasUnpaidCompletedMonth = billableMo > 0 && dueAmt > 0;
+          const unpaidMonthsCount = dueSummary.unpaidMonthsCount;
           const firstCompletedEnd = addExactMonths(stu.startDate, 1);
 
           return `
@@ -4220,6 +4235,7 @@
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-200">${escapeHtml(stu.cls)}</span>
                     ${isPaidUp ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">✓ PAID (${cyc.completedMonths} Mo)</span>` : ''}
                     ${hasUnpaidCompletedMonth ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-terracotta-500 text-white">🔔 ${unpaidMonthsCount} Month Due (Pura: ${formatDisplayDate(firstCompletedEnd)})</span>` : ''}
+                    ${dueSummary.waivedMonths > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">Waived: ${dueSummary.waivedMonths} Mo</span>` : ''}
                     ${cyc.completedMonths === 0 ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-oatmeal-200 dark:bg-forest-950 text-slate-600 dark:text-sage-200">Running (Pura: ${formatDisplayDate(cyc.nextDueStr)})</span>` : ''}
                   </div>
                   <p class="text-xs text-slate-500 dark:text-sage-200/75 truncate">
@@ -4714,11 +4730,7 @@
         + items.filter(i => i.type === 'fee' && i.done && !i.incomeLogged).reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const feesCollected = state.feePayments.filter(p => (p.date || '').startsWith(currentMonthPrefix)).reduce((s, p) => s + (Number(p.amount) || 0), 0)
         + items.filter(i => i.type === 'fee' && i.done && !i.incomeLogged && (i.date || '').startsWith(currentMonthPrefix)).reduce((s, i) => s + (Number(i.amount) || 0), 0);
-      const totalStudentDue = activeStudents.reduce((sum, s) => {
-        const cyc = computeStudentCycle(s.startDate);
-        const paid = getStudentTotalPaid(s);
-        return sum + Math.max(0, s.monthlyFee * cyc.completedMonths - paid);
-      }, 0);
+      const totalStudentDue = activeStudents.reduce((sum, s) => sum + getStudentDueSummary(s).totalDue, 0);
       const feesPending = totalStudentDue + items.filter(i => i.type === 'fee' && !i.done).reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const pendingAdmin = items.filter(i => (i.type === 'admin' || i.type === 'class') && !i.done).length;
       const projects = items.filter(i => i.type === 'project');
@@ -5399,7 +5411,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.9'
+          appVersion: 'v24.10'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -6013,7 +6025,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.9',
+            appVersion: 'v24.10',
             payload: state
           })
         });
@@ -6647,7 +6659,7 @@
     ${bodySectionsHtml}
 
     <div class="doc-footer">
-      <span>Generated by MK Sir Personal Life OS v24.9</span>
+      <span>Generated by MK Sir Personal Life OS v24.10</span>
       <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
     </div>
   </div>
