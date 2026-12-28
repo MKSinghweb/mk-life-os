@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.8</title>
+  <title>MK Sir — Personal Life OS v24.9</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -1033,6 +1033,10 @@
           <div>
             <label class="block text-xs font-bold text-slate-500 mb-1">Purane Paid Months (Opening)</label>
             <input id="sf-paid-months" type="number" min="0" max="60" placeholder="e.g. 2 (agar 2 mahine jama hain)" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Waived / Chhoot Months (Optional)</label>
+            <input id="sf-waived-months" type="number" min="0" max="60" step="0.5" placeholder="e.g. 1 (1st month maaf)" class="touch-target w-full px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-500 mb-1">Address / Notes</label>
@@ -2674,12 +2678,14 @@
       const monthlyFee = Number(stu.monthlyFee) || 0;
       const totalPaid = getStudentTotalPaid(stu);
       const effPaidMonths = getStudentEffectivePaidMonths(stu);
-      const totalEarnedFee = monthlyFee * cyc.completedMonths;
+      const waivedMonths = Math.max(0, Number(stu.waivedMonths) || 0);
+      const billableMonths = Math.max(0, cyc.completedMonths - waivedMonths);
+      const totalEarnedFee = monthlyFee * billableMonths;
       const totalDue = Math.max(0, totalEarnedFee - totalPaid);
       const unpaidMonthsCount = totalDue > 0
-        ? Math.max(1, Math.ceil(cyc.completedMonths - effPaidMonths))
+        ? Math.max(1, Math.ceil(billableMonths - effPaidMonths))
         : 0;
-      return { cyc, monthlyFee, totalPaid, effPaidMonths, totalDue, unpaidMonthsCount };
+      return { cyc, monthlyFee, totalPaid, effPaidMonths, waivedMonths, billableMonths, totalDue, unpaidMonthsCount };
     }
 
     function getAvatarHtml(stu, sizeClass = 'w-12 h-12 text-base') {
@@ -2734,6 +2740,7 @@
       document.getElementById('sf-start').value = stu ? stu.startDate : getTodayStr(0);
       document.getElementById('sf-fee').value = stu ? stu.monthlyFee : '';
       document.getElementById('sf-paid-months').value = stu ? (stu.openingPaidMonths || 0) : 0;
+      document.getElementById('sf-waived-months').value = stu ? (stu.waivedMonths || 0) : 0;
       document.getElementById('sf-notes').value = stu ? (stu.notes || '') : '';
       document.getElementById('stu-dp-file').value = '';
       tempStudentPhotoRaw = stu ? (stu.dp || '') : '';
@@ -3000,6 +3007,7 @@
         startDate: document.getElementById('sf-start').value || getTodayStr(0),
         monthlyFee: Math.max(0, Number(document.getElementById('sf-fee').value) || 0),
         openingPaidMonths: Math.max(0, Number(document.getElementById('sf-paid-months').value) || 0),
+        waivedMonths: Math.max(0, Number(document.getElementById('sf-waived-months').value) || 0),
         notes: document.getElementById('sf-notes').value.trim(),
         dp: tempStudentPhotoData
       };
@@ -3778,7 +3786,7 @@
 
       const monthOptions = availableMonths.map(mKey => `<option value="${mKey}" ${mKey === ym ? 'selected' : ''}>${mKey}</option>`).join('');
       const payRows = payments.length
-        ? payments.map(p => `<div class="flex justify-between text-xs p-2.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950"><span>${escapeHtml(p.receiptNo)} • ${escapeHtml(p.date)} (${escapeHtml(p.cycleLabel)})</span><strong>₹${Number(p.amount).toLocaleString('en-IN')} (${escapeHtml(p.mode)})</strong></div>`).join('')
+        ? payments.map(p => `<div class="flex items-center justify-between gap-2 text-xs p-2.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950"><span>${escapeHtml(p.receiptNo)} • ${escapeHtml(p.date)} (${escapeHtml(p.cycleLabel)})</span><div class="flex items-center gap-2"><strong>₹${Number(p.amount).toLocaleString('en-IN')} (${escapeHtml(p.mode)})</strong><button type="button" onclick="deleteFeeReceipt('${escapeHtml(p.id)}','${escapeHtml(stu.id)}')" title="Receipt Delete Karein" class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 font-bold text-[10px]">✕</button></div></div>`).join('')
         : `<p class="text-xs text-slate-400">Abhi tak koi fee jama nahi hai.</p>`;
 
       const cleanPhone = (stu.phone || '').replace(/[^0-9]/g, '');
@@ -3794,6 +3802,7 @@
                 <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-white/20 text-white">${stu.active !== false ? 'Roll ' + stu.rollNo : 'Left'}</span>
                 <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sage-600 text-white">${escapeHtml(stu.cls || '-')}</span>
                 ${isPaidUp ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-white">✓ PAID</span>` : ''}
+                ${(Number(stu.waivedMonths) || 0) > 0 ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-500 text-white">Waived: ${Number(stu.waivedMonths)} Mo</span>` : ''}
               </div>
               <h3 class="font-display font-extrabold text-lg leading-tight">${escapeHtml(stu.name)}</h3>
               <p class="text-[11px] text-sage-100/90"><strong>Father:</strong> ${escapeHtml(stu.fatherName || '-')} • <strong>Mother:</strong> ${escapeHtml(stu.motherName || '-')}</p>
@@ -4041,6 +4050,24 @@
       showToast(`Receipt ${receiptNo} ban gayi & Hisab ₹ me add ho gayi!`);
     }
 
+    function deleteFeeReceipt(receiptId, reopenStuId = '') {
+      const idx = state.feePayments.findIndex(p => p.id === receiptId);
+      if (idx === -1) return;
+      const rec = state.feePayments[idx];
+      moveToSoftTrash('feePayments', rec);
+      state.feePayments.splice(idx, 1);
+      if (rec.receiptNo) {
+        state.transactions = (state.transactions || []).filter(t => !(t.desc && t.desc.includes(rec.receiptNo)));
+      }
+      saveState();
+      renderAll();
+      if (reopenStuId) {
+        setDetailProfileSubtab('fees');
+        openStudentDetailModal(reopenStuId, detailModalMonth);
+      }
+      showToast(`Receipt ${rec.receiptNo || ''} delete ho gayi & Hisab adjust ho gaya!`);
+    }
+
     function openReceiptPrintWindow(payments) {
       const cards = payments.map(p => `
         <div style="border:2px solid #4A6B5D;border-radius:14px;padding:18px;margin-bottom:16px;font-family:Arial,sans-serif;background:#FAF9F6;">
@@ -4261,6 +4288,7 @@
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-emerald-700 dark:text-emerald-400">₹${Number(p.amount).toLocaleString('en-IN')}</span>
               <button onclick="printStudentReceipt('${escapeHtml(p.studentId)}')" class="px-2.5 py-1 rounded-lg bg-sage-100 dark:bg-sage-900 text-sage-800 dark:text-sage-200 font-bold">Print</button>
+              <button onclick="deleteFeeReceipt('${escapeHtml(p.id)}','')" title="Receipt Delete Karein" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">✕</button>
             </div>
           </div>
         `).join('');
@@ -5371,7 +5399,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.8'
+          appVersion: 'v24.9'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5985,7 +6013,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.8',
+            appVersion: 'v24.9',
             payload: state
           })
         });
@@ -6619,7 +6647,7 @@
     ${bodySectionsHtml}
 
     <div class="doc-footer">
-      <span>Generated by MK Sir Personal Life OS v24.8</span>
+      <span>Generated by MK Sir Personal Life OS v24.9</span>
       <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
     </div>
   </div>
