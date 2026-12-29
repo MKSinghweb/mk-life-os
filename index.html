@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.10</title>
+  <title>MK Sir — Personal Life OS v24.11</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -459,8 +459,12 @@
               </div>
               <h2 class="font-display font-bold text-xl sm:text-2xl mt-3">Study & Revision Vault</h2>
               <p class="text-sage-100/90 text-xs sm:text-sm mt-1.5 leading-relaxed">Auto +1, +7, +21 day revision.</p>
+            <div id="study-exam-countdown-strip" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3.5">
+              <!-- Populated dynamically by renderStudyModule() -->
+            </div>
             <div class="flex flex-wrap gap-2 mt-3">
               <button type="button" onclick="quickSeedStudySamples()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition">✨ Sample Topics Add</button>
+              <button type="button" onclick="editExamTargetDates()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-terracotta-100 transition">📅 Exam Dates Set</button>
             </div>
             </div>
             <div class="mt-5">
@@ -487,22 +491,28 @@
                 Log Test Score
               </button>
             </form>
+            <div id="study-test-history-list" class="mt-3 pt-2.5 border-t border-oatmeal-200 dark:border-sage-800 space-y-1.5 max-h-28 overflow-y-auto"></div>
           </div>
         </div>
 
         <!-- Add New Topic + Notes/PDF Link -->
         <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
           <h3 class="font-display font-bold text-base sm:text-lg mb-3.5">Naya Studied Topic Add Karein (Auto R1-R2-R3)</h3>
-          <form onsubmit="addStudyTopic(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <form onsubmit="addStudyTopic(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <select id="study-subject" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm font-semibold">
-              <option value="Subject 1">Subject 1</option>
-              <option value="Subject 2">Subject 2</option>
-              <option value="Subject 3">Subject 3</option>
-              <option value="Subject 4">Subject 4</option>
-              <option value="Daily Notes">Daily Notes</option>
+              <option value="72nd BPSC">72nd BPSC</option>
+              <option value="UPSC PSIR (Optional)">UPSC PSIR (Optional)</option>
+              <option value="UGC NET Political Science">UGC NET Political Science</option>
+              <option value="B.Ed. Course">B.Ed. Course</option>
+              <option value="GS / Polity / Current Affairs">GS / Polity / Current Affairs</option>
             </select>
-            <input id="study-topic-name" type="text" required placeholder="Topic Name" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
-            <input id="study-notes-link" type="text" placeholder="Register Page ya PDF Link (Optional)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <input id="study-topic-name" type="text" required placeholder="Topic Name (e.g. Plato Justice)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <input id="study-notes-link" type="text" placeholder="Samsung Notes / Register Pg (Optional)" class="touch-target px-4 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-sm" />
+            <select id="study-tag-select" class="touch-target px-3.5 py-2.5 rounded-2xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs sm:text-sm font-semibold">
+              <option value="Reading">📖 Reading</option>
+              <option value="Notes Ready">📝 Notes Ready</option>
+              <option value="PYQ Done">🎯 PYQ Done</option>
+            </select>
             <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm transition">
               + Start R1-R3 Cycle
             </button>
@@ -525,7 +535,20 @@
 
         <!-- Full Knowledge Vault List -->
         <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary">
-          <h3 class="font-display font-bold text-base sm:text-lg mb-3.5">All Study Topics & Revision Cycles</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+            <h3 class="font-display font-bold text-base sm:text-lg">All Study Topics & Revision Cycles</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="study-filter-subject" onchange="renderStudyModule()" class="px-3 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+                <option value="all">Sabhi Subjects</option>
+                <option value="72nd BPSC">72nd BPSC</option>
+                <option value="UPSC PSIR (Optional)">UPSC PSIR</option>
+                <option value="UGC NET Political Science">UGC NET</option>
+                <option value="B.Ed. Course">B.Ed.</option>
+                <option value="GS / Polity / Current Affairs">GS / Polity</option>
+              </select>
+              <input id="study-search-input" type="text" oninput="renderStudyModule()" placeholder="Topic search..." class="px-3 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs" />
+            </div>
+          </div>
           <div id="all-study-topics-list" class="space-y-2.5">
             <!-- Populated via JS -->
           </div>
@@ -4849,21 +4872,84 @@
     // =========================================================
     // MODULE 3 LOGIC: STUDY & SPACED REPETITION VAULT (R1-R3)
     // =========================================================
+    function getExamTargets() {
+      if (!state.examTargets) {
+        state.examTargets = {
+          bpscDate: '2027-01-30',
+          upscDate: '2027-05-23'
+        };
+      }
+      return state.examTargets;
+    }
+
+    function editExamTargetDates() {
+      const targets = getExamTargets();
+      const b = prompt('72nd BPSC Exam Target Date (YYYY-MM-DD):', targets.bpscDate);
+      if (b && /^\d{4}-\d{2}-\d{2}$/.test(b.trim())) targets.bpscDate = b.trim();
+      const u = prompt('UPSC Prelims 2027 Target Date (YYYY-MM-DD):', targets.upscDate);
+      if (u && /^\d{4}-\d{2}-\d{2}$/.test(u.trim())) targets.upscDate = u.trim();
+      saveState();
+      renderStudyModule();
+      showToast('Exam countdown dates update ho gayi!');
+    }
+
+    function getDaysRemaining(targetDateStr) {
+      const today = new Date(getTodayStr(0) + 'T00:00:00');
+      const target = new Date(targetDateStr + 'T00:00:00');
+      const diff = Math.ceil((target - today) / 86400000);
+      return isNaN(diff) ? 0 : diff;
+    }
+
     function quickSeedStudySamples() {
       const today = getTodayStr(0);
       const samples = [
-        { id: 's_seed_1_' + Date.now(), subject: 'Subject 1', topic: 'Plato: Theory of Justice & Philosopher King', notesLink: 'Register Note', stage: 0, nextDueDate: getTodayStr(1), createdDate: today },
-        { id: 's_seed_2_' + Date.now(), subject: 'Subject 3', topic: '1857 Revolt in Bihar & Kunwar Singh', notesLink: 'BPSC Notes', stage: 0, nextDueDate: getTodayStr(1), createdDate: today }
+        { id: 's_seed_1_' + Date.now(), subject: 'UPSC PSIR (Optional)', topic: 'Plato: Theory of Justice & Philosopher King', notesLink: 'Samsung Notes PSIR Pg 14', tag: 'Notes Ready', stage: 0, nextDueDate: getTodayStr(1), createdDate: today },
+        { id: 's_seed_2_' + Date.now(), subject: '72nd BPSC', topic: '1857 Revolt in Bihar & Veer Kunwar Singh', notesLink: 'Bihar Samagra Notes', tag: 'PYQ Done', stage: 0, nextDueDate: getTodayStr(1), createdDate: today },
+        { id: 's_seed_3_' + Date.now(), subject: 'UGC NET Political Science', topic: 'Behaviouralism & Post-Behaviouralism (David Easton)', notesLink: 'Unit 1 Register', tag: 'Reading', stage: 0, nextDueDate: getTodayStr(1), createdDate: today }
       ];
       state.studyTopics = [...samples, ...(state.studyTopics || [])];
       saveState();
       renderStudyModule();
-      showToast('2 sample revision topics add ho gaye (Kal R1 due hoga)!');
+      showToast('3 sample revision topics (UPSC PSIR, BPSC, UGC NET) add ho gaye!');
+    }
+
+    function cycleStudyTopicTag(id) {
+      const topic = state.studyTopics.find(t => t.id === id);
+      if (!topic) return;
+      const order = ['Reading', 'Notes Ready', 'PYQ Done'];
+      const curIdx = order.indexOf(topic.tag || 'Reading');
+      topic.tag = order[(curIdx + 1) % order.length];
+      saveState();
+      renderStudyModule();
+      showToast(`Tag updated: ${topic.tag}`);
     }
 
     function renderStudyModule() {
       const today = getTodayStr(0);
-      const topics = state.studyTopics;
+      const topics = state.studyTopics || [];
+      const targets = getExamTargets();
+
+      const bpscDays = getDaysRemaining(targets.bpscDate);
+      const upscDays = getDaysRemaining(targets.upscDate);
+      const dueTopics = topics.filter(t => t.stage < 3 && t.nextDueDate <= today);
+
+      const countdownEl = document.getElementById('study-exam-countdown-strip');
+      if (countdownEl) {
+        countdownEl.innerHTML = `
+          <div class="p-2.5 rounded-2xl bg-black/20 border border-white/10">
+            <span class="block text-[10px] uppercase tracking-wider text-sage-200/80">72nd BPSC Target</span>
+            <strong class="text-sm sm:text-base font-extrabold text-white">${bpscDays >= 0 ? bpscDays + ' Days Left' : 'Completed'}</strong>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-black/20 border border-white/10">
+            <span class="block text-[10px] uppercase tracking-wider text-sage-200/80">UPSC Prelims 2027</span>
+            <strong class="text-sm sm:text-base font-extrabold text-terracotta-100">${upscDays >= 0 ? upscDays + ' Days Left' : 'Completed'}</strong>
+          </div>
+          <div class="col-span-2 sm:col-span-1 p-2.5 rounded-2xl bg-black/20 border border-white/10">
+            <span class="block text-[10px] uppercase tracking-wider text-sage-200/80">Aaj Ka Target</span>
+            <strong class="text-sm sm:text-base font-extrabold text-emerald-300">${dueTopics.length} Revisions Due</strong>
+          </div>
+        `;
+      }
 
       const totalStages = topics.length * 3;
       const completedStages = topics.reduce((sum, t) => sum + Math.min(t.stage, 3), 0);
@@ -4874,10 +4960,26 @@
 
       if (state.weeklyTests && state.weeklyTests.length > 0) {
         const latest = state.weeklyTests[0];
-        document.getElementById('last-test-display').textContent = `Latest: ${latest.topic} (${latest.score}/${latest.max})`;
+        const lPct = Math.round((latest.score / Math.max(1, latest.max)) * 100);
+        document.getElementById('last-test-display').textContent = `Latest: ${latest.topic} (${latest.score}/${latest.max} • ${lPct}%)`;
       }
 
-      const dueTopics = topics.filter(t => t.stage < 3 && t.nextDueDate <= today);
+      const testHistEl = document.getElementById('study-test-history-list');
+      if (testHistEl) {
+        const tests = state.weeklyTests || [];
+        if (!tests.length) {
+          testHistEl.innerHTML = `<p class="text-[11px] text-slate-400">Koi test score abhi log nahi hai.</p>`;
+        } else {
+          testHistEl.innerHTML = tests.slice(0, 6).map(wt => {
+            const p = Math.round((wt.score / Math.max(1, wt.max)) * 100);
+            return `<div class="flex items-center justify-between text-[11px] px-2.5 py-1 rounded-xl bg-oatmeal-100 dark:bg-forest-950">
+              <span class="truncate pr-2 font-medium">${escapeHtml(wt.topic)} <span class="text-slate-400">(${formatDisplayDate(wt.date)})</span></span>
+              <span class="font-bold text-sage-700 dark:text-sage-300 shrink-0">${wt.score}/${wt.max} (${p}%)</span>
+            </div>`;
+          }).join('');
+        }
+      }
+
       document.getElementById('due-today-badge').textContent = dueTopics.length;
       const sbDue = document.getElementById('sidebar-due-count');
       if (sbDue) sbDue.textContent = `${dueTopics.length} Topics`;
@@ -4906,19 +5008,40 @@
         }).join('');
       }
 
+      const filterSubj = document.getElementById('study-filter-subject')?.value || 'all';
+      const searchQ = (document.getElementById('study-search-input')?.value || '').trim().toLowerCase();
+
+      const filteredTopics = topics.filter(t => {
+        const matchSubj = filterSubj === 'all' || t.subject === filterSubj;
+        const matchQ = !searchQ || (t.topic || '').toLowerCase().includes(searchQ) || (t.subject || '').toLowerCase().includes(searchQ) || (t.notesLink || '').toLowerCase().includes(searchQ);
+        return matchSubj && matchQ;
+      });
+
       const allEl = document.getElementById('all-study-topics-list');
-      allEl.innerHTML = topics.map(t => {
+      if (filteredTopics.length === 0) {
+        allEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Is filter me koi topic nahi mila.</p>`;
+        return;
+      }
+
+      allEl.innerHTML = filteredTopics.map(t => {
         const badges = [1, 2, 3].map(step => {
           const done = t.stage >= step;
           return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${done ? 'bg-sage-600 text-white' : 'bg-oatmeal-200 dark:bg-forest-950 text-slate-500 dark:text-sage-200/50'}">R${step}</span>`;
         }).join(' ');
+        const tagVal = t.tag || 'Reading';
+        const tagCls = tagVal === 'PYQ Done'
+          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'
+          : tagVal === 'Notes Ready'
+          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200'
+          : 'bg-oatmeal-200 text-slate-700 dark:bg-forest-900 dark:text-sage-200';
 
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-oatmeal-100/80 dark:bg-forest-950/80 border border-oatmeal-200 dark:border-sage-900">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] font-bold text-sage-700 dark:text-sage-300">${escapeHtml(t.subject)}</span>
                 <div class="flex gap-1">${badges}</div>
+                <button type="button" onclick="cycleStudyTopicTag('${t.id}')" title="Tag badalne ke liye tap karein" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${tagCls}">${escapeHtml(tagVal)}</button>
               </div>
               <p class="text-xs sm:text-sm font-semibold mt-1">${escapeHtml(t.topic)}</p>
               ${t.notesLink ? `<p class="text-[11px] text-slate-400 mt-0.5">Note/PDF: ${escapeHtml(t.notesLink)}</p>` : ''}
@@ -4940,6 +5063,7 @@
       const subject = document.getElementById('study-subject').value;
       const topic = document.getElementById('study-topic-name').value.trim();
       const notesLink = document.getElementById('study-notes-link').value.trim();
+      const tag = document.getElementById('study-tag-select')?.value || 'Reading';
       if (!topic) return;
 
       state.studyTopics.unshift({
@@ -4947,6 +5071,7 @@
         subject,
         topic,
         notesLink,
+        tag,
         stage: 0,
         nextDueDate: getTodayStr(1),
         createdDate: getTodayStr(0)
@@ -5411,7 +5536,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.10'
+          appVersion: 'v24.11'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -6025,7 +6150,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.10',
+            appVersion: 'v24.11',
             payload: state
           })
         });
@@ -6659,7 +6784,7 @@
     ${bodySectionsHtml}
 
     <div class="doc-footer">
-      <span>Generated by MK Sir Personal Life OS v24.10</span>
+      <span>Generated by MK Sir Personal Life OS v24.11</span>
       <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
     </div>
   </div>
