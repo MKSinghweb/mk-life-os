@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v25.0</title>
+  <title>MK Sir — Personal Life OS v25.1</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -932,8 +932,8 @@
           <span id="ambient-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oatmeal-200 dark:bg-sage-900 text-slate-600 dark:text-sage-200">Silent</span>
         </div>
 
-        <!-- Mood & Taste Based Relaxing Study Music (8 Options) -->
-        <div id="soundscape-pills-grid" class="grid grid-cols-2 gap-1.5 my-2.5">
+        <!-- Mood & Task-Based Relaxing Study & Meditation Music (13 Synthesized + Custom MP3) -->
+        <div id="soundscape-pills-grid" class="grid grid-cols-2 gap-1.5 my-2.5 max-h-48 overflow-y-auto pr-0.5">
           <button type="button" onclick="selectSoundscape('silent')" data-sound="silent" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🔇 Silent Mode</button>
           <button type="button" onclick="selectSoundscape('bansuri')" data-sound="bansuri" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🪈 Calm Flute & Drone</button>
           <button type="button" onclick="selectSoundscape('piano')" data-sound="piano" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🎹 Soft Felt Piano</button>
@@ -942,7 +942,15 @@
           <button type="button" onclick="selectSoundscape('ocean')" data-sound="ocean" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🌊 Ocean Waves & Harp</button>
           <button type="button" onclick="selectSoundscape('alpha')" data-sound="alpha" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🌌 Deep Space Zen</button>
           <button type="button" onclick="selectSoundscape('singingbowl')" data-sound="singingbowl" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🔔 Tibetan Singing Bowl</button>
+          <button type="button" onclick="selectSoundscape('om')" data-sound="om" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🕉️ Om Pranayama</button>
+          <button type="button" onclick="selectSoundscape('fireplace')" data-sound="fireplace" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🔥 Fireplace & Night</button>
+          <button type="button" onclick="selectSoundscape('cello')" data-sound="cello" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🎻 Warm Cello Writing</button>
+          <button type="button" onclick="selectSoundscape('foreststream')" data-sound="foreststream" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">🏞️ Forest Stream</button>
+          <button type="button" onclick="selectSoundscape('examtick')" data-sound="examtick" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">⏱️ Mock Test Pulse</button>
+          <button type="button" onclick="triggerCustomMp3Picker()" data-sound="custom_mp3" class="sound-pill px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left truncate">📂 Apna MP3 Track</button>
         </div>
+        <input id="custom-focus-mp3-input" type="file" accept="audio/*" onchange="handleCustomFocusMp3File(event)" class="hidden" />
+        <audio id="custom-focus-audio-el" loop class="hidden"></audio>
 
         <!-- Smooth Volume Slider -->
         <div class="flex items-center gap-2.5 mt-3 pt-2.5 border-t border-oatmeal-200 dark:border-sage-900">
@@ -1896,16 +1904,43 @@
     let activeAudioCleanup = null;
     let isAmbientPlaying = false;
 
+    let customMp3ObjectUrl = '';
+    let customMp3TrackName = '';
+
     const SOUNDSCAPE_META = {
-      silent:      { label: 'Silent', desc: 'Shant mahol — bina kisi background sound ke' },
-      bansuri:     { label: 'Calm Flute', desc: 'Meethi Bansuri dhun + shant Tanpura drone (relaxing & spiritual)' },
-      piano:       { label: 'Felt Piano', desc: 'Narm, warm grand piano chords — gehri padhai ke liye' },
-      nightrain:   { label: 'Rain & Keys', desc: 'Halki baarish ki boondein + soothing night piano' },
-      lofi:        { label: 'Chill Lo-Fi', desc: 'Soft Rhodes chords + gentle warm vinyl atmosphere' },
-      ocean:       { label: 'Ocean Harp', desc: 'Samundar ki dheemi lehrein + angelic harp notes' },
-      alpha:       { label: 'Space Zen', desc: 'Deep warm ambient pad — stress-free concentration' },
-      singingbowl: { label: 'Singing Bowl', desc: 'Tibetan meditation bells + peaceful harmonic resonance' }
+      silent:       { label: 'Silent', desc: 'Shant mahol — bina kisi background sound ke' },
+      bansuri:      { label: 'Calm Flute', desc: 'Meethi Bansuri dhun + shant Tanpura drone (relaxing & spiritual)' },
+      piano:        { label: 'Felt Piano', desc: 'Narm, warm grand piano chords — gehri padhai ke liye' },
+      nightrain:    { label: 'Rain & Keys', desc: 'Halki baarish ki boondein + soothing night piano' },
+      lofi:         { label: 'Chill Lo-Fi', desc: 'Soft Rhodes chords + gentle warm vinyl atmosphere' },
+      ocean:        { label: 'Ocean Harp', desc: 'Samundar ki dheemi lehrein + angelic harp notes' },
+      alpha:        { label: 'Space Zen', desc: 'Deep warm ambient pad — stress-free concentration' },
+      singingbowl:  { label: 'Singing Bowl', desc: 'Tibetan meditation bells + peaceful harmonic resonance' },
+      om:           { label: 'Om Pranayama', desc: '136.1 Hz Om drone + slow breathing wave (Morning Meditation)' },
+      fireplace:    { label: 'Fireplace Night', desc: 'Halki aag ki garmaahat + shant raat ke jhingur (Late Night Reading)' },
+      cello:        { label: 'Warm Cello', desc: 'Gehri shant cello harmony (UPSC/BPSC Answer Writing flow)' },
+      foreststream: { label: 'Forest Stream', desc: 'Behta jharna aur thandi hawa (Idea & Lesson Planning)' },
+      examtick:     { label: 'Mock Test Pulse', desc: 'Halki soft clock pulse + warm pad (Mock Test focus)' },
+      custom_mp3:   { label: 'Apna MP3', desc: 'Aapke device ka chuna hua audio track loop me' }
     };
+
+    function triggerCustomMp3Picker() {
+      const inp = document.getElementById('custom-focus-mp3-input');
+      if (inp) inp.click();
+    }
+
+    function handleCustomFocusMp3File(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (customMp3ObjectUrl) {
+        try { URL.revokeObjectURL(customMp3ObjectUrl); } catch {}
+      }
+      customMp3ObjectUrl = URL.createObjectURL(file);
+      customMp3TrackName = file.name.replace(/\.[^/.]+$/, '').slice(0, 26);
+      SOUNDSCAPE_META.custom_mp3.label = customMp3TrackName || 'Apna MP3';
+      SOUNDSCAPE_META.custom_mp3.desc = `Playing local file: ${file.name}`;
+      selectSoundscape('custom_mp3');
+    }
 
     function openFocusModal(preselectTopic = '') {
       const select = document.getElementById('focus-topic-select');
@@ -2069,12 +2104,18 @@
       if (masterGainNode && audioCtx) {
         masterGainNode.gain.setTargetAtTime((numeric / 100) * 0.58, audioCtx.currentTime, 0.08);
       }
+      const audioEl = document.getElementById('custom-focus-audio-el');
+      if (audioEl) audioEl.volume = numeric / 100;
     }
 
     function stopAmbientEngine() {
       if (activeAudioCleanup) {
         try { activeAudioCleanup(); } catch {}
         activeAudioCleanup = null;
+      }
+      const audioEl = document.getElementById('custom-focus-audio-el');
+      if (audioEl) {
+        try { audioEl.pause(); } catch {}
       }
       isAmbientPlaying = false;
       renderSoundscapeUI();
@@ -2377,6 +2418,161 @@
           };
           strikeBowl();
           timers.push(setInterval(strikeBowl, 4800));
+        }
+
+        else if (mode === 'om') {
+          // 136.1 Hz Earth-Year Om Drone + 5th harmonic + 0.1 Hz slow Pranayama breath swell
+          [136.10, 204.15, 272.20].forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            const breathLfo = audioCtx.createOscillator();
+            const breathGain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            const baseA = idx === 0 ? 0.13 : idx === 1 ? 0.055 : 0.03;
+            g.gain.value = baseA;
+
+            breathLfo.type = 'sine';
+            breathLfo.frequency.value = 0.09; // ~11 sec inhale-exhale cycle
+            breathGain.gain.value = baseA * 0.45;
+            breathLfo.connect(breathGain);
+            breathGain.connect(g.gain);
+
+            osc.connect(g);
+            g.connect(masterWarmth);
+            g.connect(delay1);
+            osc.start();
+            breathLfo.start();
+            nodes.push(osc, breathLfo);
+          });
+        }
+
+        else if (mode === 'fireplace') {
+          // Warm low rumble + occasional soft wood crackles + distant night cricket trill
+          createPinkNoise(0.11, 360, 0.25);
+          const crackleAndCricket = () => {
+            if (!audioCtx || !masterWarmth) return;
+            const now = audioCtx.currentTime;
+            // Soft wood pop
+            const popOsc = audioCtx.createOscillator();
+            const popG = audioCtx.createGain();
+            popOsc.type = 'triangle';
+            popOsc.frequency.setValueAtTime(180 + Math.random() * 240, now);
+            popOsc.frequency.exponentialRampToValueAtTime(60, now + 0.06);
+            popG.gain.setValueAtTime(0.0001, now);
+            popG.gain.linearRampToValueAtTime(0.07, now + 0.008);
+            popG.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+            popOsc.connect(popG);
+            popG.connect(masterWarmth);
+            popOsc.start(now);
+            popOsc.stop(now + 0.08);
+
+            // Gentle distant night cricket pulse
+            if (Math.random() > 0.45) {
+              const cOsc = audioCtx.createOscillator();
+              const cG = audioCtx.createGain();
+              cOsc.type = 'sine';
+              cOsc.frequency.value = 3400;
+              cG.gain.setValueAtTime(0.0001, now + 0.4);
+              cG.gain.linearRampToValueAtTime(0.012, now + 0.55);
+              cG.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+              cOsc.connect(cG);
+              cG.connect(delay1);
+              cOsc.start(now + 0.4);
+              cOsc.stop(now + 1.15);
+            }
+          };
+          crackleAndCricket();
+          timers.push(setInterval(crackleAndCricket, 2600));
+        }
+
+        else if (mode === 'cello') {
+          // Deep expressive Cello chords (D minor / F major / C major / G major)
+          const celloProg = [
+            [73.42, 146.83, 220.00],
+            [87.31, 174.61, 261.63],
+            [65.41, 130.81, 196.00],
+            [98.00, 146.83, 246.94]
+          ];
+          let cBar = 0;
+          const playCelloBar = () => {
+            if (!audioCtx || !masterWarmth) return;
+            const now = audioCtx.currentTime;
+            const chord = celloProg[cBar % celloProg.length];
+            cBar++;
+            chord.forEach((f, idx) => {
+              const osc = audioCtx.createOscillator();
+              const lp = audioCtx.createBiquadFilter();
+              const g = audioCtx.createGain();
+              osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+              osc.frequency.value = f;
+              lp.type = 'lowpass';
+              lp.frequency.value = 460;
+              const amp = idx === 0 ? 0.08 : 0.075;
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(amp, now + 0.85);
+              g.gain.setValueAtTime(amp * 0.9, now + 3.4);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 4.7);
+              osc.connect(lp);
+              lp.connect(g);
+              g.connect(masterWarmth);
+              g.connect(delay1);
+              osc.start(now);
+              osc.stop(now + 4.8);
+            });
+          };
+          playCelloBar();
+          timers.push(setInterval(playCelloBar, 4600));
+        }
+
+        else if (mode === 'foreststream') {
+          // Flowing brook + gentle wind sweep
+          createPinkNoise(0.17, 920, 0.18);
+          createPinkNoise(0.08, 420, 0.07);
+        }
+
+        else if (mode === 'examtick') {
+          // Warm low ambient pad + ultra-soft wooden clock pulse every 1 second
+          const pad = audioCtx.createOscillator();
+          const padG = audioCtx.createGain();
+          pad.type = 'sine';
+          pad.frequency.value = 146.83;
+          padG.gain.value = 0.06;
+          pad.connect(padG);
+          padG.connect(masterWarmth);
+          pad.start();
+          nodes.push(pad);
+
+          const softTick = () => {
+            if (!audioCtx || !masterWarmth) return;
+            const now = audioCtx.currentTime;
+            const tOsc = audioCtx.createOscillator();
+            const tG = audioCtx.createGain();
+            tOsc.type = 'sine';
+            tOsc.frequency.setValueAtTime(620, now);
+            tOsc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+            tG.gain.setValueAtTime(0.0001, now);
+            tG.gain.linearRampToValueAtTime(0.065, now + 0.005);
+            tG.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+            tOsc.connect(tG);
+            tG.connect(masterWarmth);
+            tOsc.start(now);
+            tOsc.stop(now + 0.05);
+          };
+          softTick();
+          timers.push(setInterval(softTick, 1000));
+        }
+
+        else if (mode === 'custom_mp3') {
+          const audioEl = document.getElementById('custom-focus-audio-el');
+          if (!customMp3ObjectUrl || !audioEl) {
+            showToast('Pehle apne device se koi MP3 file chunein.', 'info');
+            triggerCustomMp3Picker();
+            return;
+          }
+          audioEl.src = customMp3ObjectUrl;
+          audioEl.volume = (state.ambientVolume !== undefined ? state.ambientVolume : 55) / 100;
+          audioEl.play().catch(() => showToast('Play karne ke liye screen par tap karein.', 'info'));
         }
 
         isAmbientPlaying = true;
@@ -6003,7 +6199,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v25.0'
+          appVersion: 'v25.1'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -6543,7 +6739,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v25.0',
+            appVersion: 'v25.1',
             payload: state
           })
         });
@@ -7190,7 +7386,7 @@
     ${bodySectionsHtml}
 
     <div class="doc-footer">
-      <span>Generated by MK Sir Personal Life OS v25.0</span>
+      <span>Generated by MK Sir Personal Life OS v25.1</span>
       <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
     </div>
   </div>
