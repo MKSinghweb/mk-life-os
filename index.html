@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v24.11</title>
+  <title>MK Sir — Personal Life OS v24.12</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -559,32 +559,35 @@
       <!-- MODULE 4: ZERO-EFFORT FINANCE & EXPENSE MANAGER (₹ INR)   -->
       <!-- ========================================================= -->
       <section id="view-finance" class="tab-view hidden animate-view space-y-6">
-        <!-- Smart Natural-Language + Voice Input Card -->
-        <div class="bg-sage-800 dark:bg-sage-900 text-oatmeal-50 rounded-3xl p-6 sm:p-7 shadow-sanctuary border border-sage-700">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="px-3 py-1 rounded-full bg-white/15 text-sage-100 text-xs font-semibold tracking-wide">Zero-Effort Smart Hisab</span>
-            <span class="text-xs text-sage-200/80">Type ya mic: amount + item</span>
+        <!-- Compact Smart Hisab Card -->
+        <div class="bg-sage-800 dark:bg-sage-900 text-oatmeal-50 rounded-3xl p-4 sm:p-5 shadow-sanctuary border border-sage-700">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 class="font-display font-bold text-base sm:text-lg">Quick Hisab ₹</h2>
+            <div class="flex items-center gap-1 bg-black/20 p-1 rounded-xl text-[11px] font-bold">
+              <button type="button" id="fin-mode-auto" onclick="setFinanceEntryMode('auto')" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white transition">Auto</button>
+              <button type="button" id="fin-mode-expense" onclick="setFinanceEntryMode('expense')" class="px-2.5 py-1 rounded-lg text-sage-200 hover:bg-white/10 transition">Kharch (-)</button>
+              <button type="button" id="fin-mode-income" onclick="setFinanceEntryMode('income')" class="px-2.5 py-1 rounded-lg text-sage-200 hover:bg-white/10 transition">Aaya (+)</button>
+            </div>
           </div>
-          <h2 class="font-display font-bold text-xl sm:text-2xl">Bolein ya Type Karein — Auto Categorize Hoga</h2>
 
-          <form onsubmit="handleSmartFinanceSubmit(event)" class="mt-4 flex flex-col sm:flex-row gap-3">
+          <form onsubmit="handleSmartFinanceSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1 flex items-center">
-              <input id="finance-smart-input" type="text" required placeholder="Jaise: 200 petrol, 80 sattu, 5000 school salary..." class="touch-target w-full pl-4 pr-12 py-3 rounded-2xl bg-oatmeal-50 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
-              <button type="button" id="finance-mic-btn" onclick="startVoiceCapture('finance-smart-input', 'finance-mic-btn')" title="Voice Input (Hindi/English)" class="absolute right-2 p-2.5 rounded-xl bg-oatmeal-200 hover:bg-terracotta-100 text-slate-700 hover:text-terracotta-600 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+              <input id="finance-smart-input" type="text" required placeholder="200 petrol, +5000 salary, 500 mila..." class="touch-target w-full pl-3.5 pr-11 py-2.5 rounded-2xl bg-oatmeal-50 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
+              <button type="button" id="finance-mic-btn" onclick="startVoiceCapture('finance-smart-input', 'finance-mic-btn')" title="Voice Input" class="absolute right-2 p-2 rounded-xl bg-oatmeal-200 hover:bg-terracotta-100 text-slate-700 hover:text-terracotta-600 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
               </button>
             </div>
-            <button type="submit" class="touch-target px-6 py-3 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm sm:text-base transition shadow-sm shrink-0">
-              Instant Log ₹
+            <button type="submit" class="touch-target px-5 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm transition shadow-sm shrink-0">
+              Log ₹
             </button>
           </form>
 
-          <!-- One-Tap Frequent Chips -->
-          <div class="flex flex-wrap gap-2 mt-3.5">
-            <button type="button" onclick="quickFillFinance('200 petrol')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition">+ ₹200 Petrol</button>
-            <button type="button" onclick="quickFillFinance('100 sabzi & fruits')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition">+ ₹100 Sabzi</button>
-            <button type="button" onclick="quickFillFinance('60 sattu & nashta')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition">+ ₹60 Sattu</button>
-            <button type="button" onclick="quickFillFinance('1500 tuition fee received')" class="px-3 py-1.5 rounded-xl bg-sage-600/80 hover:bg-sage-600 text-white text-xs font-medium transition">+ ₹1500 Fee Received</button>
+          <!-- Compact Quick Chips -->
+          <div class="flex flex-wrap gap-1.5 mt-2.5">
+            <button type="button" onclick="quickFillFinance('200 petrol', 'expense')" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">₹200 Petrol</button>
+            <button type="button" onclick="quickFillFinance('100 sabzi', 'expense')" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">₹100 Sabzi</button>
+            <button type="button" onclick="quickFillFinance('60 sattu', 'expense')" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">₹60 Sattu</button>
+            <button type="button" onclick="quickFillFinance('+1500 fee mila', 'income')" class="px-2.5 py-1 rounded-xl bg-emerald-600/85 hover:bg-emerald-600 text-white text-[11px] font-semibold transition">+ ₹1500 Income</button>
           </div>
         </div>
 
@@ -593,11 +596,22 @@
           <!-- Summary & Budget Meter -->
           <div class="bg-oatmeal-50 dark:bg-forest-900 rounded-3xl border border-oatmeal-300/80 dark:border-sage-900 p-6 shadow-sanctuary flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-bold text-base sm:text-lg">Is Mahine Ka Hisab (INR)</h3>
-                <button type="button" onclick="printTabPdfReport('finance')" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 shrink-0">
-                  <span>🖨</span><span>Hisab PDF</span>
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 id="fin-summary-heading" class="font-display font-bold text-base sm:text-lg">Is Mahine Ka Hisab (₹)</h3>
+                  <p id="fin-alltime-sub" class="text-[11px] text-slate-400">All-Time Net: ₹0</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select id="fin-month-select" onchange="onFinanceMonthFilterChange(this.value)" class="px-2.5 py-1.5 rounded-xl bg-oatmeal-100 dark:bg-forest-950 border border-oatmeal-300 dark:border-sage-800 text-xs font-bold">
+                    <!-- Populated dynamically -->
+                  </select>
+                  <button type="button" onclick="printTabPdfReport('finance', getSelectedFinanceMonth())" class="px-2.5 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-sm transition">
+                    🖨 Month PDF
+                  </button>
+                  <button type="button" onclick="printTabPdfReport('finance', 'all')" class="px-2.5 py-1.5 rounded-xl bg-oatmeal-200 dark:bg-forest-950 text-slate-700 dark:text-sage-200 font-bold text-xs transition">
+                    All PDF
+                  </button>
+                </div>
               </div>
               <div class="grid grid-cols-2 gap-3 mt-3.5">
                 <div class="p-3.5 rounded-2xl bg-sage-50 dark:bg-forest-950 border border-sage-200 dark:border-sage-800">
@@ -4773,7 +4787,7 @@
       document.getElementById('work-stat-due-students').textContent = `${dueCycles} Students Due`;
       document.getElementById('work-stat-today-att').textContent = `${todayP} P`;
       document.getElementById('work-stat-today-unmarked').textContent = `${todayA} A • ${todayUnmarked} Pending`;
-      const stArr = Array.isArray(state.stationeryUdhar) ? state.stationeryUdhar : [];
+      const stArr = byMonth(state.stationeryUdhar, 'date');
       const stDueTotal = stArr.filter(r => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
       const stTabEl = document.getElementById('stationery-due-tab');
       if (stTabEl) stTabEl.textContent = `₹${stDueTotal.toLocaleString('en-IN')}`;
@@ -5134,24 +5148,69 @@
     // =========================================================
     // MODULE 4 LOGIC: ZERO-EFFORT FINANCE & SMART PARSER
     // =========================================================
+    let financeEntryMode = 'auto'; // 'auto' | 'expense' | 'income'
+    let selectedFinanceMonth = ''; // '' means auto-init to current YYYY-MM
+
+    function setFinanceEntryMode(mode) {
+      financeEntryMode = mode;
+      ['auto', 'expense', 'income'].forEach(m => {
+        const btn = document.getElementById('fin-mode-' + m);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-2.5 py-1 rounded-lg bg-sage-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-sage-200 hover:bg-white/10 transition';
+      });
+    }
+
+    function getSelectedFinanceMonth() {
+      const curYm = getTodayStr(0).slice(0, 7);
+      if (!selectedFinanceMonth) selectedFinanceMonth = curYm;
+      return selectedFinanceMonth;
+    }
+
+    function onFinanceMonthFilterChange(val) {
+      selectedFinanceMonth = val || getTodayStr(0).slice(0, 7);
+      renderFinanceModule();
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym === 'all') return 'All-Time (Sabhi Mahine)';
+      const [y, m] = ym.split('-').map(Number);
+      if (!y || !m) return ym;
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    }
+
     function parseSmartFinanceText(rawText) {
       const text = rawText.trim();
+      const startsWithPlus = /^\+/.test(text);
       const amountMatch = text.match(/(\d+(?:\.\d+)?)/);
       const amount = amountMatch ? parseFloat(amountMatch[1]) : 0;
       const lower = text.toLowerCase();
 
-      const isIncome = /(fee|fees|salary|received|income|mila|aaya|credit|payment received)/i.test(lower);
+      const incomePattern = /(fee|fees|salary|received|income|mila|mili|mile|aaya|aayi|aaye|credit|payment received|wapas|refund|bonus|kamai|bheja|jama hua|मिला|मिली|मिले|आया|आई|आए|कमाई|वापस|सैलरी|फ़ीस|फीस)/i;
+      const autoIsIncome = startsWithPlus || incomePattern.test(text);
+      const isIncome = financeEntryMode === 'income' ? true : financeEntryMode === 'expense' ? false : autoIsIncome;
 
-      let category = isIncome ? 'Tuition & School Income' : 'General & Misc';
+      let category = isIncome ? 'Tuition & Income' : 'General & Misc';
       if (!isIncome) {
         if (/(petrol|diesel|fuel|auto|bus|train|ticket|bike|travel)/i.test(lower)) category = 'Fuel & Travel';
         else if (/(sabzi|sattu|milk|doodh|food|nashta|chai|lunch|dinner|fruit|grocery|ration)/i.test(lower)) category = 'Food & Health';
         else if (/(book|notes|print|xerox|pen|copy|course|exam|form|upsc|bpsc|bed)/i.test(lower)) category = 'Study & Books';
         else if (/(recharge|bill|electricity|bijli|wifi|internet|mobile|sip|savings)/i.test(lower)) category = 'Bills & Recharge';
         else if (/(garden|plant|gamla|compost|seed|neem|ghar|home)/i.test(lower)) category = 'Garden & Home';
+      } else {
+        if (/(tuition|fee|fees|फ़ीस|फीस)/i.test(text)) category = 'Tuition & School Income';
+        else if (/(salary|सैलरी)/i.test(text)) category = 'Salary Income';
+        else if (/(wapas|refund|वापस)/i.test(text)) category = 'Refund / Return';
       }
 
-      const cleanDesc = text.replace(/(\d+(?:\.\d+)?)/, '').replace(/rs\.?|₹/gi, '').trim() || category;
+      const cleanDesc = text
+        .replace(/^\+\s*/, '')
+        .replace(/(\d+(?:\.\d+)?)/, '')
+        .replace(/rs\.?|₹/gi, '')
+        .trim() || category;
+
       return {
         amount,
         type: isIncome ? 'income' : 'expense',
@@ -5165,26 +5224,30 @@
       const input = document.getElementById('finance-smart-input');
       const parsed = parseSmartFinanceText(input.value);
       if (parsed.amount <= 0) {
-        showToast('Amount (jaise "200 petrol") zaroor likhein!', 'error');
+        showToast('Amount (jaise "200 petrol" ya "+500 mila") zaroor likhein!', 'error');
         return;
       }
 
+      const today = getTodayStr(0);
+      selectedFinanceMonth = today.slice(0, 7);
       state.transactions.unshift({
         id: 'f_' + Date.now(),
         desc: parsed.desc,
         amount: parsed.amount,
         category: parsed.category,
         type: parsed.type,
-        date: getTodayStr(0)
+        date: today
       });
 
       input.value = '';
+      setFinanceEntryMode('auto');
       saveState();
       renderFinanceModule();
-      showToast(`₹${parsed.amount} → [${parsed.category}] me auto-save hua!`);
+      showToast(`${parsed.type === 'income' ? '+' : '-'}₹${parsed.amount} → [${parsed.category}] me save hua!`);
     }
 
-    function quickFillFinance(sampleText) {
+    function quickFillFinance(sampleText, mode = 'auto') {
+      setFinanceEntryMode(mode);
       const input = document.getElementById('finance-smart-input');
       input.value = sampleText;
       input.focus();
@@ -5199,6 +5262,113 @@
       }
     }
 
+    function renderFinanceModule() {
+      renderPersonalUdhar();
+      const allTxns = Array.isArray(state.transactions) ? state.transactions : [];
+      const curYm = getTodayStr(0).slice(0, 7);
+      const activeYm = getSelectedFinanceMonth();
+
+      // Build Month Dropdown (Current Month + all months present in transactions + All-Time)
+      const monthSet = new Set([curYm]);
+      allTxns.forEach(t => { if (t.date && t.date.length >= 7) monthSet.add(t.date.slice(0, 7)); });
+      const sortedMonths = Array.from(monthSet).sort().reverse();
+      const monthSel = document.getElementById('fin-month-select');
+      if (monthSel) {
+        monthSel.innerHTML = sortedMonths.map(m => `<option value="${m}" ${m === activeYm ? 'selected' : ''}>${m === curYm ? 'This Month (' + formatMonthLabel(m) + ')' : formatMonthLabel(m)}</option>`).join('')
+          + `<option value="all" ${activeYm === 'all' ? 'selected' : ''}>All-Time (Sabhi)</option>`;
+      }
+
+      const txns = activeYm === 'all'
+        ? allTxns
+        : allTxns.filter(t => (t.date || '').startsWith(activeYm));
+
+      const income = txns.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const expense = txns.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const net = income - expense;
+
+      const allIncome = allTxns.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const allExpense = allTxns.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      const headingEl = document.getElementById('fin-summary-heading');
+      if (headingEl) {
+        headingEl.textContent = activeYm === 'all' ? 'All-Time Hisab (₹)' : `${formatMonthLabel(activeYm)} Hisab (₹)`;
+      }
+      const subEl = document.getElementById('fin-alltime-sub');
+      if (subEl) {
+        subEl.textContent = `All-Time: In ₹${allIncome.toLocaleString('en-IN')} • Out ₹${allExpense.toLocaleString('en-IN')}`;
+      }
+
+      document.getElementById('fin-total-income').textContent = `₹${income.toLocaleString('en-IN')}`;
+      document.getElementById('fin-total-expense').textContent = `₹${expense.toLocaleString('en-IN')}`;
+      document.getElementById('fin-net-savings').textContent = `Net Balance: ₹${net.toLocaleString('en-IN')}`;
+
+      const budgetLimit = 15000;
+      const pct = Math.min(Math.round((expense / budgetLimit) * 100), 100);
+      document.getElementById('fin-budget-pct').textContent = `${pct}%`;
+      const bar = document.getElementById('fin-budget-bar');
+      bar.style.width = `${pct}%`;
+
+      document.getElementById('bills-checklist').innerHTML = state.bills.map(b => `
+        <button onclick="toggleBillPaid('${b.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-oatmeal-100 dark:bg-forest-950 hover:bg-oatmeal-200 transition">
+          <span class="${b.paid ? 'line-through text-slate-400' : ''}">${b.paid ? '✓' : '○'} ${escapeHtml(b.name)}</span>
+          <span class="font-bold">₹${b.amount}</span>
+        </button>
+      `).join('');
+
+      const catTotals = {};
+      txns.filter(t => t.type === 'expense').forEach(t => {
+        catTotals[t.category] = (catTotals[t.category] || 0) + (Number(t.amount) || 0);
+      });
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const catEl = document.getElementById('finance-category-bars');
+
+      if (sortedCats.length === 0) {
+        catEl.innerHTML = `<p class="text-xs text-slate-400">Is mahine abhi tak koi kharcha log nahi hua hai.</p>`;
+      } else {
+        catEl.innerHTML = sortedCats.map(([cat, amt]) => {
+          const share = expense ? Math.round((amt / expense) * 100) : 0;
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>${escapeHtml(cat)}</span>
+                <span>₹${amt.toLocaleString('en-IN')} (${share}%)</span>
+              </div>
+              <div class="w-full bg-oatmeal-200 dark:bg-forest-950 rounded-full h-2 overflow-hidden">
+                <div class="bg-terracotta-500 h-2 rounded-full" style="width: ${share}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const txnListEl = document.getElementById('finance-transactions-list');
+      if (txns.length === 0) {
+        txnListEl.innerHTML = `<p class="text-xs text-slate-400 py-2">Is mahine koi transaction darj nahi hai.</p>`;
+      } else {
+        txnListEl.innerHTML = txns.map(t => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-oatmeal-100/80 dark:bg-forest-950/80 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold truncate">${escapeHtml(t.desc)}</p>
+              <span class="text-[11px] text-slate-400">${escapeHtml(t.category)} • ${formatDisplayDate(t.date)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold ${t.type === 'income' ? 'text-sage-700 dark:text-sage-300' : 'text-terracotta-600 dark:text-terracotta-100'}">
+                ${t.type === 'income' ? '+' : '-'}₹${Number(t.amount).toLocaleString('en-IN')}
+              </span>
+              <button onclick="deleteTransaction('${t.id}')" class="text-slate-400 hover:text-rose-500">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function deleteTransaction(id) {
+      const found = state.transactions.find(t => t.id === id);
+      if (found) moveToSoftTrash('transactions', found);
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderFinanceModule();
+    }
 
     // =========================================================
     // PERSONAL UDHAR / LENDEN LEDGER (HISAB ₹ MODULE)
@@ -5536,7 +5706,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v24.11'
+          appVersion: 'v24.12'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -5657,80 +5827,6 @@
           setTimeout(() => showToast(`Backup Reminder: Last .JSON backup ${daysAgo} din pehle liya gaya tha!`, 'info'), 2000);
         }
       } catch {}
-    }
-
-    function renderFinanceModule() {
-      renderPersonalUdhar();
-      const txns = state.transactions;
-      const income = txns.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-      const expense = txns.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-      const net = income - expense;
-
-      document.getElementById('fin-total-income').textContent = `₹${income.toLocaleString('en-IN')}`;
-      document.getElementById('fin-total-expense').textContent = `₹${expense.toLocaleString('en-IN')}`;
-      document.getElementById('fin-net-savings').textContent = `Net Balance: ₹${net.toLocaleString('en-IN')}`;
-
-      const budgetLimit = 15000;
-      const pct = Math.min(Math.round((expense / budgetLimit) * 100), 100);
-      document.getElementById('fin-budget-pct').textContent = `${pct}%`;
-      const bar = document.getElementById('fin-budget-bar');
-      bar.style.width = `${pct}%`;
-
-      document.getElementById('bills-checklist').innerHTML = state.bills.map(b => `
-        <button onclick="toggleBillPaid('${b.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-oatmeal-100 dark:bg-forest-950 hover:bg-oatmeal-200 transition">
-          <span class="${b.paid ? 'line-through text-slate-400' : ''}">${b.paid ? '✓' : '○'} ${escapeHtml(b.name)}</span>
-          <span class="font-bold">₹${b.amount}</span>
-        </button>
-      `).join('');
-
-      const catTotals = {};
-      txns.filter(t => t.type === 'expense').forEach(t => {
-        catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
-      });
-      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-      const catEl = document.getElementById('finance-category-bars');
-
-      if (sortedCats.length === 0) {
-        catEl.innerHTML = `<p class="text-xs text-slate-400">Abhi tak koi kharcha log nahi hua hai.</p>`;
-      } else {
-        catEl.innerHTML = sortedCats.map(([cat, amt]) => {
-          const share = expense ? Math.round((amt / expense) * 100) : 0;
-          return `
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span>${escapeHtml(cat)}</span>
-                <span>₹${amt.toLocaleString('en-IN')} (${share}%)</span>
-              </div>
-              <div class="w-full bg-oatmeal-200 dark:bg-forest-950 rounded-full h-2 overflow-hidden">
-                <div class="bg-terracotta-500 h-2 rounded-full" style="width: ${share}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('finance-transactions-list').innerHTML = txns.map(t => `
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-oatmeal-100/80 dark:bg-forest-950/80 text-xs">
-          <div class="min-w-0">
-            <p class="font-bold truncate">${escapeHtml(t.desc)}</p>
-            <span class="text-[11px] text-slate-400">${escapeHtml(t.category)} • ${t.date}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="font-extrabold ${t.type === 'income' ? 'text-sage-700 dark:text-sage-300' : 'text-terracotta-600 dark:text-terracotta-100'}">
-              ${t.type === 'income' ? '+' : '-'}₹${t.amount.toLocaleString('en-IN')}
-            </span>
-            <button onclick="deleteTransaction('${t.id}')" class="text-slate-400 hover:text-rose-500">✕</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function deleteTransaction(id) {
-      const found = state.transactions.find(t => t.id === id);
-      if (found) moveToSoftTrash('transactions', found);
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveState();
-      renderFinanceModule();
     }
 
     // =========================================================
@@ -6150,7 +6246,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v24.11',
+            appVersion: 'v24.12',
             payload: state
           })
         });
@@ -6213,13 +6309,24 @@
 
 
     // =========================================================
-    // UNIVERSAL MULTI-PAGE A4 PREMIUM PDF & PRINT ENGINE (v24.5)
+    // UNIVERSAL MULTI-PAGE A4 PREMIUM PDF & PRINT ENGINE (v24.12)
     // =========================================================
     function printActiveTabReport() {
-      printTabPdfReport(state.activeTab || 'finance');
+      const active = state.activeTab || 'finance';
+      const defaultMonth = getTodayStr(0).slice(0, 7);
+      printTabPdfReport(active, defaultMonth);
     }
 
-    function printTabPdfReport(tabName) {
+    function printTabPdfReport(tabName, monthFilter = 'all') {
+      const curYm = getTodayStr(0).slice(0, 7);
+      const isMonthly = monthFilter && monthFilter !== 'all';
+      const ymPrefix = isMonthly ? monthFilter : '';
+      const periodTag = isMonthly ? ` (${formatMonthLabel(ymPrefix)})` : ' (All-Time Records)';
+      const byMonth = (arr, dateField = 'date') => {
+        const list = Array.isArray(arr) ? arr : [];
+        if (!isMonthly) return list;
+        return list.filter(item => String(item[dateField] || '').startsWith(ymPrefix));
+      };
       const todayFormatted = formatDisplayDate(getTodayStr(0));
       const timeFormatted = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
       let reportTitle = 'MK Sir — Personal Life OS Report';
@@ -6228,15 +6335,15 @@
       let bodySectionsHtml = '';
 
       if (tabName === 'finance') {
-        reportTitle = 'MK Sir — Zero-Effort Hisab & Financial Ledger (₹)';
+        reportTitle = `MK Sir — Hisab & Financial Ledger (₹)${periodTag}`;
         subtitle = 'Income, Expenses, Category Breakdown, Monthly Bills & Personal Udhar Statement';
 
-        const txns = Array.isArray(state.transactions) ? state.transactions : [];
+        const txns = byMonth(state.transactions, 'date');
         const income = txns.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const expense = txns.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const net = income - expense;
 
-        const udharArr = Array.isArray(state.personalUdhar) ? state.personalUdhar : [];
+        const udharArr = byMonth(state.personalUdhar, 'date');
         const lenaHai = udharArr.filter(u => !u.settled && u.type === 'given').reduce((s, u) => s + (Number(u.amount) || 0), 0);
         const denaHai = udharArr.filter(u => !u.settled && u.type === 'taken').reduce((s, u) => s + (Number(u.amount) || 0), 0);
 
@@ -6332,13 +6439,13 @@
           </div>
         `;
       } else if (tabName === 'work') {
-        reportTitle = 'MK Sir Tuition & Work Hub — Complete Register';
+        reportTitle = `MK Sir Tuition & Work Hub — Register${periodTag}`;
         subtitle = 'Active Students, Fee Summary, Receipts, Stationery Ledger & School Records';
         const activeStu = (state.tuitionStudents || []).filter(s => s.active !== false);
         const leftStu = (state.tuitionStudents || []).filter(s => s.active === false);
         const totalPaidAll = activeStu.reduce((s, stu) => s + getStudentTotalPaid(stu), 0);
         const totalDueAll = activeStu.reduce((s, stu) => s + getStudentDueSummary(stu).totalDue, 0);
-        const stArr = Array.isArray(state.stationeryUdhar) ? state.stationeryUdhar : [];
+        const stArr = byMonth(state.stationeryUdhar, 'date');
         const stDue = stArr.filter(r => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
 
         kpiHtml = `
@@ -6403,10 +6510,10 @@
           </div>
         `;
       } else if (tabName === 'routine') {
-        reportTitle = 'MK Sir — Daily Energy Routine & Habit Report';
+        reportTitle = `MK Sir — Daily Energy Routine & Habit Report${periodTag}`;
         subtitle = 'Energy Blocks Schedule, Daily Habits Check-in & Reflection';
         const today = getTodayStr(0);
-        const tasks = (state.routineTasks || []).filter(t => t.date === today);
+        const tasks = isMonthly ? byMonth(state.routineTasks, 'date') : (state.routineTasks || []).filter(t => t.date === today);
         const doneCnt = tasks.filter(t => t.done).length;
         const habits = state.dailyCheckin?.habits || {};
         const habitsDone = Object.values(habits).filter(Boolean).length;
@@ -6450,10 +6557,10 @@
           </div>
         `;
       } else if (tabName === 'study') {
-        reportTitle = 'MK Sir — Study & Spaced Repetition Vault (R1–R3)';
+        reportTitle = `MK Sir — Study & Revision Vault (R1–R3)${periodTag}`;
         subtitle = 'Syllabus Revision Cycles, Mastery Status & Self-Test Scores';
-        const topics = state.studyTopics || [];
-        const tests = state.weeklyTests || [];
+        const topics = byMonth(state.studyTopics, 'createdDate');
+        const tests = byMonth(state.weeklyTests, 'date');
         const mastered = topics.filter(t => t.stage >= 3).length;
 
         kpiHtml = `
@@ -6490,9 +6597,9 @@
           </div>
         `;
       } else if (tabName === 'brain') {
-        reportTitle = 'MK Sir — Second Brain Inbox & Action Vault';
+        reportTitle = `MK Sir — Second Brain Inbox & Action Vault${periodTag}`;
         subtitle = 'Categorized Notes, Actionable To-Dos, Ideas & Shopping List';
-        const items = state.brainItems || [];
+        const items = byMonth(state.brainItems, 'date');
         const rows = items.length
           ? items.map((b, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(formatDisplayDate(b.date))}</td><td><span class="pill pill-sage">${escapeHtml(b.bucket.toUpperCase())}</span></td><td>${escapeHtml(b.text)}</td></tr>`).join('')
           : `<tr><td colspan="4" class="empty">Second Brain khali hai.</td></tr>`;
@@ -6517,7 +6624,7 @@
         `;
       } else {
         // Sunday Review Mirror
-        reportTitle = 'MK Sir — Sunday Weekly Review Mirror';
+        reportTitle = `MK Sir — Sunday Weekly Review Mirror${periodTag}`;
         subtitle = 'Weekly Wins, Course-Corrections, Pending Carry-Forward & Next Week North Star';
         const wins = document.getElementById('mirror-wins')?.innerHTML || '';
         const leaks = document.getElementById('mirror-leaks')?.innerHTML || '';
@@ -6757,12 +6864,14 @@
 <body>
   <div class="toolbar">
     <div class="toolbar-tabs">
-      <button class="${tabName === 'finance' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('finance'); window.close();">Hisab ₹ PDF</button>
-      <button class="${tabName === 'work' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('work'); window.close();">Work & Tuition PDF</button>
-      <button class="${tabName === 'routine' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('routine'); window.close();">Routine PDF</button>
-      <button class="${tabName === 'study' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('study'); window.close();">Study PDF</button>
-      <button class="${tabName === 'brain' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('brain'); window.close();">Brain PDF</button>
-      <button class="${tabName === 'review' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('review'); window.close();">Mirror PDF</button>
+      <button class="${isMonthly ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('${tabName}', '${curYm}'); window.close();">📅 This Month (${curYm})</button>
+      <button class="${!isMonthly ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('${tabName}', 'all'); window.close();">📚 All Records</button>
+      <button class="${tabName === 'finance' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('finance', '${monthFilter}'); window.close();">Hisab ₹</button>
+      <button class="${tabName === 'work' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('work', '${monthFilter}'); window.close();">Work</button>
+      <button class="${tabName === 'routine' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('routine', '${monthFilter}'); window.close();">Routine</button>
+      <button class="${tabName === 'study' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('study', '${monthFilter}'); window.close();">Study</button>
+      <button class="${tabName === 'brain' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('brain', '${monthFilter}'); window.close();">Brain</button>
+      <button class="${tabName === 'review' ? 'active' : ''}" onclick="window.opener && window.opener.printTabPdfReport('review', '${monthFilter}'); window.close();">Mirror</button>
     </div>
     <button class="print-btn" onclick="window.print()">🖨 Save as PDF / Print</button>
   </div>
@@ -6784,7 +6893,7 @@
     ${bodySectionsHtml}
 
     <div class="doc-footer">
-      <span>Generated by MK Sir Personal Life OS v24.11</span>
+      <span>Generated by MK Sir Personal Life OS v24.12</span>
       <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
     </div>
   </div>
