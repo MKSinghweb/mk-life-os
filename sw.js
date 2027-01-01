@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mk-life-os-v24-13';
+const CACHE_NAME = 'mk-life-os-v25-0';
 const ASSETS = [
   './',
   './index.html',
