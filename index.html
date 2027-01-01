@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MK Sir — Personal Life OS v25.1</title>
+  <title>MK Sir — Personal Life OS v25.2</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Lora (Calm Editorial Serif) -->
@@ -1557,8 +1557,13 @@
             <p class="text-[10px] text-slate-400" id="fb-version-diff-label">Local Saved: - • Cloud Timestamp: -</p>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="pushStateToFirestore(true)" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">🔄 Sync Now</button>
+            <button type="button" onclick="safeSyncNow()" class="touch-target py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">🔄 Safe Merge Sync</button>
             <button type="button" onclick="firebaseSignOutUser()" class="touch-target py-2.5 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs">Sign Out</button>
+          </div>
+          <div id="pre-sync-undo-box" class="hidden pt-1">
+            <button type="button" onclick="restorePreSyncSnapshot()" class="touch-target w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-900 dark:text-amber-100 border border-amber-400/50 font-bold text-[11px]">
+              ⏪ Undo Last Sync (<span id="pre-sync-undo-time">-</span>)
+            </button>
           </div>
         </div>
       </div>
@@ -6074,6 +6079,7 @@
         const remoteTs = data.updatedAt || remoteState._updatedAt || '';
 
         if (!localTs || remoteTs > localTs) {
+          savePreSyncUndoSnapshot('Cloud Auto-Merge');
           isApplyingRemoteSnapshot = true;
           try {
             state = mergeStatesSafely(state, remoteState, true);
@@ -6117,6 +6123,7 @@
         if (emailLbl) emailLbl.textContent = `ID: ${formatDisplayLoginId(currentFbUser.email)}`;
         const savedSync = localStorage.getItem('mk_sir_last_cloud_sync') || 'Synced';
         if (lastSyncLbl) lastSyncLbl.textContent = `Last Cloud Sync: ${savedSync}`;
+        updatePreSyncUndoUI();
         const diffLbl = document.getElementById('fb-version-diff-label');
         if (diffLbl) {
           const localTime = state._updatedAt ? new Date(state._updatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Just now';
@@ -6199,7 +6206,7 @@
           payload: serialized,
           updatedAt: nowIso,
           lastWriter: CLIENT_TAB_ID,
-          appVersion: 'v25.1'
+          appVersion: 'v25.2'
         }, { merge: true });
 
         lastPushedHash = serialized;
@@ -6261,6 +6268,86 @@
       return Array.from(map.values());
     }
 
+    const PRE_SYNC_SNAPSHOT_KEY = 'mk_sir_pre_sync_undo_snapshot_v1';
+
+    function savePreSyncUndoSnapshot(reason = 'Auto-Sync') {
+      try {
+        const snapObj = {
+          savedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          reason,
+          payload: JSON.stringify(state)
+        };
+        localStorage.setItem(PRE_SYNC_SNAPSHOT_KEY, JSON.stringify(snapObj));
+        updatePreSyncUndoUI();
+      } catch {}
+    }
+
+    function updatePreSyncUndoUI() {
+      const box = document.getElementById('pre-sync-undo-box');
+      const timeEl = document.getElementById('pre-sync-undo-time');
+      if (!box) return;
+      try {
+        const raw = localStorage.getItem(PRE_SYNC_SNAPSHOT_KEY);
+        if (!raw) {
+          box.classList.add('hidden');
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.payload) {
+          box.classList.remove('hidden');
+          if (timeEl) timeEl.textContent = `${parsed.reason} • ${parsed.savedAt}`;
+        } else {
+          box.classList.add('hidden');
+        }
+      } catch {
+        box.classList.add('hidden');
+      }
+    }
+
+    function restorePreSyncSnapshot() {
+      try {
+        const raw = localStorage.getItem(PRE_SYNC_SNAPSHOT_KEY);
+        if (!raw) {
+          showToast('Koi pre-sync undo snapshot उपलब्ध nahi hai.', 'info');
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        const restored = JSON.parse(parsed.payload || '{}');
+        if (!restored || !restored.routineTasks) return;
+        state = restored;
+        state._updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        showToast(`Pre-sync snapshot (${parsed.savedAt}) wapas restore ho gaya!`);
+      } catch {
+        showToast('Snapshot restore karne me error aaya.', 'error');
+      }
+    }
+
+    function mergeRoutineTasksSafely(baseArr, incomingArr) {
+      const map = new Map();
+      (Array.isArray(baseArr) ? baseArr : []).forEach(item => {
+        if (item && item.id) map.set(item.id, { ...item });
+      });
+      (Array.isArray(incomingArr) ? incomingArr : []).forEach(item => {
+        if (!item || !item.id) return;
+        const prev = map.get(item.id);
+        if (!prev) {
+          map.set(item.id, { ...item });
+        } else {
+          // Preserve done: true if completed on either device, and prefer the later date
+          const latestDate = (item.date || '') >= (prev.date || '') ? (item.date || prev.date) : prev.date;
+          map.set(item.id, {
+            ...prev,
+            ...item,
+            done: !!(prev.done || item.done),
+            date: latestDate
+          });
+        }
+      });
+      return Array.from(map.values());
+    }
+
     function mergeStatesSafely(localObj, incomingObj, preferIncoming = true) {
       const primary = preferIncoming ? incomingObj : localObj;
       const secondary = preferIncoming ? localObj : incomingObj;
@@ -6283,12 +6370,18 @@
         }
       });
 
+      const mergedHabitHistory = { ...(secondary.habitHistory || {}) };
+      Object.entries(primary.habitHistory || {}).forEach(([dKey, hObj]) => {
+        mergedHabitHistory[dKey] = { ...(mergedHabitHistory[dKey] || {}), ...(hObj || {}) };
+      });
+
       return {
         ...secondary,
         ...primary,
-        routineTasks: mergeById(secondary.routineTasks, primary.routineTasks),
+        routineTasks: mergeRoutineTasksSafely(secondary.routineTasks, primary.routineTasks),
         workItems: mergeById(secondary.workItems, primary.workItems),
         studyTopics: mergeById(secondary.studyTopics, primary.studyTopics),
+        studyMistakes: mergeById(secondary.studyMistakes, primary.studyMistakes),
         weeklyTests: mergeById(secondary.weeklyTests, primary.weeklyTests),
         transactions: mergeById(secondary.transactions, primary.transactions),
         bills: mergeById(secondary.bills, primary.bills),
@@ -6299,8 +6392,46 @@
         examMarksheets: mergeById(secondary.examMarksheets, primary.examMarksheets),
         personalUdhar: mergeById(secondary.personalUdhar, primary.personalUdhar),
         consistencyHistory: { ...(secondary.consistencyHistory || {}), ...(primary.consistencyHistory || {}) },
+        habitHistory: mergedHabitHistory,
         _updatedAt: new Date().toISOString()
       };
+    }
+
+    async function safeSyncNow() {
+      if (!currentFbUser || !fbDb) {
+        showToast('Pehle Login ID & Password se Sign In karein.', 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast('Abhi offline hain — internet aate hi auto-merge sync ho jayega.', 'info');
+        return;
+      }
+      savePreSyncUndoSnapshot('Manual Safe Sync');
+      try {
+        const docRef = fbDb.collection('users').doc(currentFbUser.uid).collection('lifeOsState').doc('main');
+        const snap = await docRef.get();
+        if (snap.exists) {
+          const data = snap.data() || {};
+          if (data.payload) {
+            const remoteState = JSON.parse(data.payload);
+            if (remoteState && remoteState.routineTasks) {
+              const localTs = state._updatedAt || '';
+              const remoteTs = data.updatedAt || remoteState._updatedAt || '';
+              isApplyingRemoteSnapshot = true;
+              try {
+                state = mergeStatesSafely(state, remoteState, remoteTs >= localTs);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderAll();
+              } finally {
+                isApplyingRemoteSnapshot = false;
+              }
+            }
+          }
+        }
+        await pushStateToFirestore(true);
+      } catch (err) {
+        showToast('Safe sync error: ' + (err.message || ''), 'error');
+      }
     }
 
     function checkBackupReminder() {
@@ -6739,7 +6870,7 @@
           body: JSON.stringify({
             token,
             uid,
-            appVersion: 'v25.1',
+            appVersion: 'v25.2',
             payload: state
           })
         });
@@ -7386,7 +7517,7 @@
     ${bodySectionsHtml}
 
     <div class="doc-footer">
-      <span>Generated by MK Sir Personal Life OS v25.1</span>
+      <span>Generated by MK Sir Personal Life OS v25.2</span>
       <span>Multi-Page A4 Layout • Auto Page Break Enabled</span>
     </div>
   </div>
@@ -7439,12 +7570,14 @@
           }
         }
       });
-      window.addEventListener('online', () => {
+      window.addEventListener('online', async () => {
         updateNetworkAndClock();
         updateAuthUI();
-        if (currentFbUser && (localStorage.getItem('mk_sir_pending_cloud_sync') === '1' || state._updatedAt)) {
-          pushStateToFirestore(false);
-          showToast('Internet connected — offline changes Firebase par sync ho gaye!');
+        if (currentFbUser && fbDb) {
+          savePreSyncUndoSnapshot('Online Auto-Sync');
+          await pullStateFromFirestore(false);
+          await pushStateToFirestore(false);
+          showToast('Internet connected — dono devices ka data safely merge & sync ho gaya!');
         }
       });
       window.addEventListener('offline', () => {
